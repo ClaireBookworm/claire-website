@@ -64,6 +64,14 @@ export default function Desktop({ os, route, path, party, setParty }) {
   const [city, setCity] = useState(null);
   const [docs, setDocs] = useState({});
   const [dragging, setDragging] = useState(false);
+  // worm cursor on/off (remembered). Party mode still lives in the terminal.
+  const [wormOn, setWormOn] = useState(() => {
+    try { return window.localStorage.getItem('claireos-worm') !== '0'; } catch (e) { return true; }
+  });
+  const toggleWorm = () => setWormOn((on) => {
+    try { window.localStorage.setItem('claireos-worm', on ? '0' : '1'); } catch (e) { /* ignore */ }
+    return !on;
+  });
 
   const iconEls = useRef({});
   const topZ = useRef(20);
@@ -284,8 +292,8 @@ export default function Desktop({ os, route, path, party, setParty }) {
             {listen.isPlaying ? <span className={s.eq} aria-hidden="true"><i /><i /><i /></span> : '♪'} {listen.artist} — {listen.track}
           </button>
           <span className={s.mbItem} style={{ gap: 8 }}>
-            <span style={{ fontSize: 12, opacity: 0.85 }}>{party ? 'party' : 'calm'}</span>
-            <button type="button" className={`${s.switch} ${party ? s.switchOn : ''}`} onClick={() => setParty(!party)} aria-label={party ? 'switch to calm mode' : 'switch to party mode'} aria-pressed={party}><span className={s.knob} /></button>
+            <span style={{ fontSize: 12, opacity: 0.85 }}>{wormOn ? 'worm cursor' : 'normal cursor'}</span>
+            <button type="button" className={`${s.switch} ${wormOn ? s.switchOn : ''}`} onClick={toggleWorm} aria-label={wormOn ? 'use a normal cursor' : 'use the worm cursor'} aria-pressed={wormOn}><span className={s.knob} /></button>
           </span>
           <span className={s.mbItem}>{timeFull}</span>
           {unlocked ? (
@@ -448,7 +456,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
         </div>
       )}
 
-      <WormLayer active={unlocked} color={wormColor} label={city || (demo ? 'you' : '')} demo={demo} getSpots={getSpots} />
+      <WormLayer active={unlocked} color={wormColor} label={city || (demo ? 'you' : '')} demo={demo} getSpots={getSpots} showWorm={wormOn} />
     </div>
   );
 }

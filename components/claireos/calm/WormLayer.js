@@ -31,7 +31,7 @@ function follow(pts) {
   }
 }
 
-export default function WormLayer({ active, color, label, demo, getSpots }) {
+export default function WormLayer({ active, color, label, demo, getSpots, showWorm = true }) {
   const mine = useWormRefs();
   const o0 = useWormRefs();
   const o1 = useWormRefs();
@@ -136,12 +136,12 @@ export default function WormLayer({ active, color, label, demo, getSpots }) {
       ))}
       <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
         {demo ? DEMO.map((d, i) => <WormShape key={d.name} refs={otherRefs[i]} color={d.color} width={12} />) : null}
-        <WormShape refs={mine} color={color} width={13} />
+        {showWorm ? <WormShape refs={mine} color={color} width={13} /> : null}
       </svg>
       {demo ? DEMO.map((d, i) => (
         <span key={d.name} ref={otherTags[i]} className={s.tag} style={{ background: d.color }}>{d.name}</span>
       )) : null}
-      {label ? (
+      {label && showWorm ? (
         <span ref={tagRef} className={s.tag} style={{ background: color, opacity: 0 }}>{label}</span>
       ) : null}
     </div>
