@@ -83,7 +83,7 @@ export function Terminal({ actions, posts, compact }) {
     const arg = rest.join(' ').toLowerCase();
     const say = [{ t: 'in', v: `claire@os ~ % ${line}` }];
     switch (c.toLowerCase()) {
-      case 'whoami': say.push({ t: 'out', v: 'claire wang. neuro + cs. builds brain-computer interfaces. likes worms.' }); break;
+      case 'whoami': say.push({ t: 'out', v: "hi ^-^. I'm claire! i'm making next-gen brain-computer interfaces that help us understand and work with the brain better! i also enjoy concerts, long drives, fancy jeans, and dancing with gusto." }); break;
       case 'ls': say.push({ t: 'out', v: 'about  projects/  writing/  radio  recs/  notes/  contact' }); break;
       case 'cat':
         if (arg.startsWith('latest')) say.push({ t: 'out', v: posts && posts[0] ? `newest post: “${posts[0].title}”` : 'no posts yet' });
