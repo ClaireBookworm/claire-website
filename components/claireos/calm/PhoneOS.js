@@ -4,7 +4,7 @@ import p from './phone.module.css';
 import VaporwaveBackdrop from '../VaporwaveBackdrop';
 import { randomWormColor } from './Worm';
 import { APPS, appById, AppIcon, PhoneBody, PixelFace, RADIO, NOW_LINE } from './apps';
-import { PhoneReader, ProjectsBody } from './docs';
+import { PhoneReader, ProjectsBody, PhotosBody } from './docs';
 import { URL_APPS } from './Desktop';
 import { useListening, listenLabel } from './useListening';
 
@@ -125,6 +125,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
     if (app === 'writing') return <PhoneReader kind="writing" list={posts} doc={docs.writing} single={single} />;
     if (app === 'notes') return <PhoneReader kind="notes" list={notes} doc={docs.notes} single={single} />;
     if (app === 'projects') return <ProjectsBody compact />;
+    if (app === 'photos') return <PhotosBody compact />;
     return <PhoneBody id={app} posts={posts} notes={notes} actions={actions} />;
   };
   const back = single

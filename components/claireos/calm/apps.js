@@ -13,7 +13,10 @@ export const APPS = [
   { id: 'notes', label: 'notes', title: 'notes/', color: '#b9a6ff', d: 'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h3' },
   { id: 'terminal', label: 'terminal', title: 'terminal — claire@os', color: '#2a2440', fg: '#9cf0c8', d: 'M4 6l6 6-6 6 M12 18h8' },
   { id: 'contact', label: 'contact', title: 'say hi', color: '#fdfbff', d: 'M3 6h18v12H3z M3 6l9 7 9-7' },
+  // lives on the desktop as a folder, not in the dock
+  { id: 'photos', label: 'photos', title: 'photos/', color: '#ffb3c7', dock: false },
 ];
+export const DOCK_APPS = APPS.filter((a) => a.dock !== false);
 export const appById = (id) => APPS.find((a) => a.id === id);
 
 export const LINKS = [
@@ -84,7 +87,7 @@ export function Terminal({ actions, posts, compact }) {
     const say = [{ t: 'in', v: `claire@os ~ % ${line}` }];
     switch (c.toLowerCase()) {
       case 'whoami': say.push({ t: 'out', v: "hi ^-^. I'm claire! i'm making next-gen brain-computer interfaces that help us understand and work with the brain better! i also enjoy concerts, long drives, fancy jeans, and dancing with gusto." }); break;
-      case 'ls': say.push({ t: 'out', v: 'about  projects/  writing/  radio  recs/  notes/  contact' }); break;
+      case 'ls': say.push({ t: 'out', v: 'about  projects/  writing/  radio  recs/  notes/  photos/  contact' }); break;
       case 'cat':
         if (arg.startsWith('latest')) say.push({ t: 'out', v: posts && posts[0] ? `newest post: “${posts[0].title}”` : 'no posts yet' });
         else say.push({ t: 'err', v: `cat: ${arg || '(nothing)'}: try 'cat latest-post'` });

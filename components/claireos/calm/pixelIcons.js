@@ -184,6 +184,30 @@ export const PIXEL_ICONS = {
   },
 };
 
+// photos: a little polaroid of a sunset over hills
+PIXEL_ICONS.photos = {
+  bg: 'linear-gradient(160deg,#ffe0f0,#ffb3c7)',
+  pal: { k: '#2a1630', w: '#ffffff', g: '#e9e4f2', s: '#ffb36b', y: '#ffd23f', p: '#ff6f91', b: '#7fb4ff', h: '#5ce6b5', H: '#2fa37a' },
+  map: [
+    '................',
+    '..kkkkkkkkkkkk..',
+    '..kwwwwwwwwwwk..',
+    '..kwbbbbbbbbwk..',
+    '..kwbbbbyybbwk..',
+    '..kwbbbyyyybwk..',
+    '..kwssyyyysswk..',
+    '..kwppppppppwk..',
+    '..kwhhpphhppwk..',
+    '..kwHhhhHhhhwk..',
+    '..kwHHHHHHHHwk..',
+    '..kwwwwwwwwwwk..',
+    '..kwwwwwwwwwwk..',
+    '..kwgggggwwwwk..',
+    '..kkkkkkkkkkkk..',
+    '................',
+  ],
+};
+
 export function PixelIcon({ id, size = 32 }) {
   const ic = PIXEL_ICONS[id];
   if (!ic) return null;

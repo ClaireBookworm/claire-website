@@ -4,8 +4,9 @@ import s from './calm.module.css';
 import VaporwaveBackdrop from '../VaporwaveBackdrop';
 import WormLayer from './WormLayer';
 import { IdleWorm, randomWormColor } from './Worm';
-import { APPS, appById, AppIcon, WindowBody, ON_REPEAT, RADIO, NOW_LINE } from './apps';
-import { ReaderBody, ProjectsBody } from './docs';
+import { APPS, DOCK_APPS, appById, AppIcon, WindowBody, ON_REPEAT, RADIO, NOW_LINE } from './apps';
+import { ReaderBody, ProjectsBody, PhotosBody } from './docs';
+import { PixelIcon } from './pixelIcons';
 import { useListening, listenLabel } from './useListening';
 
 
@@ -14,7 +15,7 @@ export const URL_APPS = { writing: '/writing', notes: '/notes', projects: '/gall
 
 const SIZES = {
   about: [640, 660], projects: [920, 640], writing: [980, 680], notes: [920, 660],
-  radio: [480, 320], recs: [480, 330], terminal: [600, 420], contact: [460, 320],
+  radio: [480, 320], recs: [480, 330], terminal: [600, 420], contact: [460, 320], photos: [860, 640],
 };
 const MIN_W = 360;
 const MIN_H = 240;
@@ -252,6 +253,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
       return <ReaderBody kind={w.id} list={w.id === 'writing' ? posts : notes} doc={d.doc} view={d.view || 'list'} />;
     }
     if (w.id === 'projects') return <ProjectsBody />;
+    if (w.id === 'photos') return <PhotosBody />;
     return <WindowBody id={w.id} posts={posts} notes={notes} actions={actions} />;
   };
   const title = (w) => {
@@ -352,10 +354,18 @@ export default function Desktop({ os, route, path, party, setParty }) {
           <div style={{ color: '#ff6ec7', fontSize: 10, letterSpacing: '.5em', marginTop: 3 }}>FOREVER</div>
         </div>
 
+        {/* DESKTOP FOLDERS */}
+        <div className={s.folders}>
+          <button type="button" className={s.folder} onClick={() => launch('photos')} aria-label="open the photos folder">
+            <span ref={(el) => { iconEls.current.photos = el; }} className={s.folderIcon}><PixelIcon id="photos" size={56} /></span>
+            <span className={s.folderLabel}>photos</span>
+          </button>
+        </div>
+
         {/* WINDOWS */}
         {wins.map((w) => {
           const cls = [s.win, party ? s.winParty : '', w.anim === 'none' ? s.winStill : '', w.leaving === 'close' ? s.winClose : '', w.leaving === 'min' ? s.winMin : '', w.id === topWin?.id ? '' : s.winBack, w.id === 'terminal' ? s.winDark : ''].join(' ');
-          const docApp = ['writing', 'notes', 'projects'].includes(w.id);
+          const docApp = ['writing', 'notes', 'projects', 'photos'].includes(w.id);
           return (
             <div
               key={w.key}
@@ -386,9 +396,9 @@ export default function Desktop({ os, route, path, party, setParty }) {
         {/* DOCK */}
         <div className={s.dockWrap}>
           <nav className={`${s.dock} ${s.glass}`} aria-label="apps">
-            {APPS.map((a, i) => (
+            {DOCK_APPS.map((a, i) => (
               <div key={a.id} style={{ display: 'contents' }}>
-                {i === APPS.length - 1 ? <span className={s.dockSep} aria-hidden="true" /> : null}
+                {i === DOCK_APPS.length - 1 ? <span className={s.dockSep} aria-hidden="true" /> : null}
                 <button type="button" className={s.dockBtn} onClick={() => launch(a.id)} aria-label={`open ${a.label}`}>
                   <span ref={(el) => { iconEls.current[a.id] = el; }} className={`${s.dockIcon} ${bounce === a.id ? s.bounce : ''}`}>
                     <AppIcon app={a} size={52} />

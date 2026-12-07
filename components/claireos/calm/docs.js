@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { PROJECTS, FILTERS } from '../../../lib/projects';
+import PHOTOS from '../../../lib/photos.json';
 
 // Windows with real content: the writing + notes readers and the projects
 // gallery. Same data as the old full-screen pages, now living in a window.
@@ -143,4 +144,43 @@ export function PhoneReader({ kind, list, doc, single }) {
     );
   }
   return <IndexList kind={kind} list={list} phone />;
+}
+
+// photos/: a grid of thumbnails; click one for a big view with ← → to browse.
+export function PhotosBody({ compact }) {
+  const [sel, setSel] = useState(null);
+  const box = useRef(null);
+  const go = (d) => setSel((i) => (i == null ? i : (i + d + PHOTOS.length) % PHOTOS.length));
+  useEffect(() => { if (sel != null && box.current) box.current.focus(); }, [sel]);
+  const onKey = (e) => {
+    if (sel == null) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    if (e.key === 'Escape') setSel(null);
+  };
+  const btn = { border: 0, borderRadius: 999, background: 'rgba(255,255,255,.14)', color: '#fff', width: 44, height: 44, fontSize: 20, cursor: 'pointer', backdropFilter: 'blur(10px)' };
+  return (
+    <div ref={box} tabIndex={-1} onKeyDown={onKey} style={{ position: 'relative', height: compact ? 'auto' : '100%', outline: 'none' }}>
+      <div style={{ height: compact ? 'auto' : '100%', overflowY: compact ? 'visible' : 'auto', padding: compact ? '0 12px 24px' : 14, background: compact ? 'transparent' : 'rgba(245,241,250,.6)' }}>
+        <div style={{ columns: compact ? '2 140px' : '3 180px', columnGap: 10 }}>
+          {PHOTOS.map((ph, i) => (
+            <button key={ph.id} type="button" onClick={() => setSel(i)} aria-label={`open photo ${i + 1} of ${PHOTOS.length}`} className="cos-photo" style={{ display: 'block', width: '100%', padding: 0, border: 0, margin: '0 0 10px', borderRadius: 10, overflow: 'hidden', cursor: 'zoom-in', background: '#e8e2f2', breakInside: 'avoid', aspectRatio: `${ph.w} / ${ph.h}` }}>
+              <img src={`/photos/thumb/${ph.id}.webp`} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+            </button>
+          ))}
+        </div>
+      </div>
+      {sel != null ? (
+        <div style={{ position: compact ? 'fixed' : 'absolute', inset: 0, zIndex: compact ? 60 : 5, background: 'rgba(14,8,24,.94)', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: compact ? 0 : '0 0 16px 16px', overflow: 'hidden' }} onClick={() => setSel(null)}>
+          {/* the same photo, blurred, fills the empty sides — vertical shots stop floating in black */}
+          <img src={`/photos/thumb/${PHOTOS[sel].id}.webp`} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(40px) saturate(1.3) brightness(.55)', transform: 'scale(1.15)', pointerEvents: 'none' }} />
+          <img key={PHOTOS[sel].id} className="cos-photo-in" src={`/photos/full/${PHOTOS[sel].id}.webp`} alt="" style={{ position: 'relative', maxWidth: 'calc(100% - 120px)', maxHeight: 'calc(100% - 60px)', objectFit: 'contain', borderRadius: 10, boxShadow: '0 20px 60px rgba(0,0,0,.5)' }} onClick={(e) => e.stopPropagation()} />
+          <button type="button" aria-label="previous photo" onClick={(e) => { e.stopPropagation(); go(-1); }} style={{ ...btn, position: 'absolute', left: 12, top: '50%', marginTop: -22 }}>‹</button>
+          <button type="button" aria-label="next photo" onClick={(e) => { e.stopPropagation(); go(1); }} style={{ ...btn, position: 'absolute', right: 12, top: '50%', marginTop: -22 }}>›</button>
+          <button type="button" aria-label="close photo" onClick={() => setSel(null)} style={{ ...btn, position: 'absolute', right: 12, top: 12, width: 36, height: 36, fontSize: 16 }}>×</button>
+          <span style={{ position: 'absolute', bottom: 12, left: 0, right: 0, textAlign: 'center', color: 'rgba(255,255,255,.7)', fontSize: 12.5 }}>{sel + 1} / {PHOTOS.length}</span>
+        </div>
+      ) : null}
+    </div>
+  );
 }

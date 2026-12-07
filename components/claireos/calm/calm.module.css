@@ -809,3 +809,45 @@ button.popRow:hover {
   0%, 100% { transform: scaleY(0.3); }
   50% { transform: scaleY(1); }
 }
+
+/* desktop folders (right side, under the sticker) */
+.folders {
+  position: absolute;
+  right: 40px;
+  top: 170px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.folder {
+  border: 0;
+  background: none;
+  padding: 6px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #fff;
+  font: inherit;
+}
+.folder:hover,
+.folder:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+}
+.folderIcon {
+  filter: drop-shadow(0 6px 10px rgba(10, 0, 30, 0.35));
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.folder:hover .folderIcon {
+  transform: translateY(-3px) rotate(-3deg);
+}
+.folderLabel {
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 13px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
