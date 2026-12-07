@@ -108,14 +108,14 @@ export function Terminal({ actions, posts, compact }) {
   const col = { in: '#9fd9ff', out: '#9cf0c8', sys: '#6a8f80', err: '#ff8a8a' };
   const btns = ['whoami', 'ls', 'cat latest-post', 'open writing', 'mail claire', 'party'];
   return (
-    <div style={{ background: '#110d1c', color: '#9cf0c8', fontFamily: "'VT323', monospace", fontSize: 18, padding: compact ? 14 : 16, borderRadius: compact ? 14 : 0, minHeight: compact ? 300 : 320, display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div style={{ background: '#110d1c', color: '#9cf0c8', fontFamily: "'VT323', monospace", fontSize: 18, padding: compact ? 14 : 16, borderRadius: compact ? 14 : 0, minHeight: compact ? 300 : 0, height: compact ? 'auto' : '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         {btns.map((b) => (
           <button key={b} type="button" onClick={() => run(b)} style={{ background: 'transparent', color: '#9cf0c8', border: '1px solid rgba(156,240,200,.5)', borderRadius: 8, padding: '4px 10px', fontFamily: 'inherit', fontSize: 17, cursor: 'pointer', minHeight: 32 }}>{b}</button>
         ))}
       </div>
-      <div style={{ flex: 1, minHeight: 150, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', userSelect: 'text' }}>
-        {lines.slice(-10).map((l, i) => <div key={i} style={{ color: col[l.t], lineHeight: 1.25, whiteSpace: 'pre-wrap' }}>{l.v}</div>)}
+      <div style={{ flex: 1, minHeight: compact ? 150 : 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', userSelect: 'text' }}>
+        {lines.slice(-14).map((l, i) => <div key={i} style={{ color: col[l.t], lineHeight: 1.25, whiteSpace: 'pre-wrap' }}>{l.v}</div>)}
       </div>
       <form onSubmit={(e) => { e.preventDefault(); const v = cmd; setCmd(''); run(v); }} style={{ display: 'flex', gap: 8, alignItems: 'center', borderTop: '1px solid #262038', paddingTop: 8 }}>
         <span style={{ color: '#ff6ec7' }}>claire@os ~ %</span>

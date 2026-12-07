@@ -12,9 +12,9 @@ import { WormShape, drawWorm, useWormRefs } from './Worm';
 const SEG = 9;
 const N = 10;
 const DEMO = [
-  { name: 'worm · tokyo', color: '#5ce6b5' },
-  { name: 'worm · nyc', color: '#7fb4ff' },
-  { name: 'worm · berlin', color: '#ff8ad1' },
+  { name: 'tokyo', color: '#5ce6b5' },
+  { name: 'nyc', color: '#7fb4ff' },
+  { name: 'berlin', color: '#ff8ad1' },
 ];
 
 function follow(pts) {

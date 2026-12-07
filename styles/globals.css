@@ -1230,3 +1230,7 @@ body:has(.radio-page) {
 
 /* ClaireOS: hide secondary menu items on narrow screens */
 @media (max-width: 760px) { .cc-hide-sm { display: none !important; } }
+
+/* ClaireOS calm: list rows in the writing / notes windows */
+.cos-row { transition: background-color .15s; }
+.cos-row:hover { background-color: rgba(47, 91, 255, .06); }

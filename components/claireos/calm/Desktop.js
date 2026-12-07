@@ -79,7 +79,8 @@ export default function Desktop({ os, route, path, party, setParty }) {
   const mood = MOODS[moodIdx];
 
   const glanceOn = vp.w >= 1180;
-  const area = { l: glanceOn ? 500 : 16, t: 44, r: vp.w - 16, b: vp.h - 118 };
+  const areaFor = (w, h, avoidGlance) => ({ l: avoidGlance && w >= 1180 ? 500 : 16, t: 44, r: w - 16, b: h - 118 });
+  const area = areaFor(vp.w, vp.h, true);
 
   const iconCenter = (id) => {
     const el = iconEls.current[id];
@@ -91,11 +92,13 @@ export default function Desktop({ os, route, path, party, setParty }) {
   // ---------- windows ----------
   const makeWin = (id, anim, count) => {
     const [dw, dh] = SIZES[id] || [560, 400];
-    const w = Math.min(dw, area.r - area.l);
-    const h = Math.min(dh, area.b - area.t);
+    // measured now, not from state: the first window can open before state catches up
+    const A = areaFor(window.innerWidth, window.innerHeight, count === 0);
+    const w = Math.min(dw, A.r - A.l);
+    const h = Math.min(dh, A.b - A.t);
     const off = (count % 5) * 28;
-    const x = Math.max(area.l, Math.min(area.l + Math.max(0, (area.r - area.l - w) / 2) + off, area.r - w));
-    const y = Math.max(area.t, Math.min(area.t + 16 + off, area.b - h));
+    const x = Math.max(A.l, Math.min(A.l + Math.max(0, (A.r - A.l - w) / 2) + off, A.r - w));
+    const y = Math.max(A.t, Math.min(A.t + 16 + off, A.b - h));
     const c = iconCenter(id);
     topZ.current += 1;
     return { id, x, y, w, h, z: topZ.current, anim, fx: `${Math.round(c.x - (x + w / 2))}px`, fy: `${Math.round(c.y - (y + h / 2))}px`, leaving: null, max: false, prev: null, key: `${id}-${Date.now()}` };
@@ -144,11 +147,19 @@ export default function Desktop({ os, route, path, party, setParty }) {
     return { ...w, prev: { x: w.x, y: w.y, w: w.w, h: w.h }, x: area.l, y: area.t, w: area.r - area.l, h: area.b - area.t, max: true, anim: 'none' };
   }));
 
+  useEffect(() => {
+    setWins((ws) => ws.map((w) => {
+      const nw = Math.min(w.w, vp.w - 32);
+      const nh = Math.min(w.h, vp.h - 44 - 118);
+      return { ...w, w: nw, h: nh, x: Math.max(16, Math.min(w.x, vp.w - nw - 16)), y: Math.max(44, Math.min(w.y, vp.h - 118 - nh)) };
+    }));
+  }, [vp.w, vp.h]);
+
   // ---------- the URL decides which document window is open ----------
   useEffect(() => {
     if (!route || !route.app) return;
     const id = route.app;
-    if (route.doc) setDocs((d) => ({ ...d, [id]: route.doc }));
+    setDocs((d) => ({ ...d, [id]: { doc: route.doc || (d[id] && d[id].doc), view: route.single ? 'doc' : 'list' } }));
     const anim = pendingAnim.current === id || booted.current ? 'dock' : 'none';
     pendingAnim.current = null;
     openLocal(id, anim);
@@ -162,8 +173,23 @@ export default function Desktop({ os, route, path, party, setParty }) {
     try { window.sessionStorage.setItem('claireos-in', '1'); } catch (e) { /* ignore */ }
     fetch('/api/whereami').then((r) => r.json()).then((d) => { if (d && d.city) setCity(d.city); }).catch(() => {});
     booted.current = true;
-    setTimeout(() => launch(app || 'about'), 480);
-  }, [unlocked, launch]);
+    setTimeout(() => {
+      if (app && app.startsWith('/')) router.push(app, undefined, { scroll: false });
+      else launch(app || 'about');
+    }, 480);
+  }, [unlocked, launch, router]);
+
+  // log out: close everything and go back to the lock screen
+  const logout = () => {
+    setNp(false);
+    setWins([]);
+    setDocs({});
+    setLockGone(false);
+    setUnlocked(false);
+    booted.current = false;
+    try { window.sessionStorage.removeItem('claireos-in'); } catch (e) { /* ignore */ }
+    if (path && path.split('?')[0] !== '/') router.push('/', undefined, { scroll: false });
+  };
 
   useEffect(() => {
     if (!startIn) return;
@@ -222,14 +248,16 @@ export default function Desktop({ os, route, path, party, setParty }) {
   const presence = demo ? 4 : 1;
 
   const body = (w) => {
-    if (w.id === 'writing') return <ReaderBody kind="writing" list={posts} doc={docs.writing} width={w.w} />;
-    if (w.id === 'notes') return <ReaderBody kind="notes" list={notes} doc={docs.notes} width={w.w} />;
+    if (w.id === 'writing' || w.id === 'notes') {
+      const d = docs[w.id] || {};
+      return <ReaderBody kind={w.id} list={w.id === 'writing' ? posts : notes} doc={d.doc} view={d.view || 'list'} />;
+    }
     if (w.id === 'projects') return <ProjectsBody />;
     return <WindowBody id={w.id} posts={posts} notes={notes} actions={actions} />;
   };
   const title = (w) => {
     const d = docs[w.id];
-    if ((w.id === 'writing' || w.id === 'notes') && d) return `${TITLE[w.id]} — ${d.title}`;
+    if ((w.id === 'writing' || w.id === 'notes') && d && d.view === 'doc' && d.doc) return `${TITLE[w.id]} — ${d.doc.title}`;
     return TITLE[w.id] || appById(w.id).title;
   };
 
@@ -258,6 +286,12 @@ export default function Desktop({ os, route, path, party, setParty }) {
             <button type="button" className={`${s.switch} ${party ? s.switchOn : ''}`} onClick={() => setParty(!party)} aria-label={party ? 'switch to calm mode' : 'switch to party mode'} aria-pressed={party}><span className={s.knob} /></button>
           </span>
           <span className={s.mbItem}>{timeFull}</span>
+          {unlocked ? (
+            <button type="button" className={s.mbItem} onClick={logout} title="log out (back to the lock screen)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 3v8" /><path d="M6.3 6.8a8 8 0 1 0 11.4 0" /></svg>
+              log out
+            </button>
+          ) : null}
           {np ? (
             <div className={`${s.pop} ${s.popSolid}`} style={{ right: 170 }}>
               <div style={{ padding: '6px 10px 4px', fontSize: 11.5, color: '#7a6f92', letterSpacing: '.06em' }}>ON REPEAT</div>
@@ -302,7 +336,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
 
         {/* WINDOWS */}
         {wins.map((w) => {
-          const cls = [s.win, party ? s.winParty : '', w.anim === 'none' ? s.winStill : '', w.leaving === 'close' ? s.winClose : '', w.leaving === 'min' ? s.winMin : '', w.id === topWin?.id ? '' : s.winBack].join(' ');
+          const cls = [s.win, party ? s.winParty : '', w.anim === 'none' ? s.winStill : '', w.leaving === 'close' ? s.winClose : '', w.leaving === 'min' ? s.winMin : '', w.id === topWin?.id ? '' : s.winBack, w.id === 'terminal' ? s.winDark : ''].join(' ');
           const docApp = ['writing', 'notes', 'projects'].includes(w.id);
           return (
             <div
@@ -321,7 +355,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
                 </div>
                 <span className={s.winTitle}>{title(w)}</span>
               </div>
-              <div className={s.winBody} style={{ flex: 1, minHeight: 0, overflowY: docApp ? 'hidden' : 'auto' }}>
+              <div className={s.winBody} style={{ flex: 1, minHeight: 0, overflowY: docApp || w.id === 'terminal' ? 'hidden' : 'auto' }}>
                 {body(w)}
               </div>
               <span className={s.edgeR} aria-hidden="true" {...handles(w.id, 'r')} />
@@ -366,7 +400,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
           <div className={s.lockClock} suppressHydrationWarning>{time}</div>
           <div className={s.notes}>
             {[
-              { app: 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `new post: “${latest.title}”` : 'new post' },
+              { app: latest ? `/posts/${latest.id}` : 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `new post: “${latest.title}”` : 'new post' },
               { app: 'about', icon: 'radio', meta: 'now playing', text: `${ON_REPEAT[0].artist} — ${ON_REPEAT[0].track}` },
               { app: 'about', icon: 'about', meta: 'right now', text: NOW_LINE },
               { app: 'radio', icon: 'radio', meta: 'on air weekly', text: `${RADIO.name} · ${RADIO.when}` },
@@ -392,7 +426,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
         </div>
       )}
 
-      <WormLayer active={unlocked} color={wormColor} label={city ? `worm · ${city}` : (demo ? 'you' : '')} demo={demo} getSpots={getSpots} />
+      <WormLayer active={unlocked} color={wormColor} label={city || (demo ? 'you' : '')} demo={demo} getSpots={getSpots} />
     </div>
   );
 }

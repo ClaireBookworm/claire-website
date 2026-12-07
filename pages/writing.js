@@ -1,11 +1,9 @@
 import Head from 'next/head';
-import { osBase, postDoc } from '../lib/osProps';
+import { osBase } from '../lib/osProps';
 
-// Opens the cold-brew-blog window (newest post) inside ClaireOS.
+// Opens the cold-brew-blog window (the list of posts) inside ClaireOS.
 export async function getStaticProps() {
-  const os = osBase();
-  const doc = await postDoc(os.posts[0].id, os.posts);
-  return { props: { os, route: { app: 'writing', doc } } };
+  return { props: { os: osBase(), route: { app: 'writing' } } };
 }
 
 export default function Writing() {

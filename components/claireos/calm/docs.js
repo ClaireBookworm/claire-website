@@ -29,37 +29,45 @@ function Article({ doc, accent, footer, pad = '40px 44px 64px' }) {
   );
 }
 
-// Desktop: list on the left, article on the right. Narrow window → one pane.
-export function ReaderBody({ kind, list, doc, width }) {
+function Dot({ i }) {
+  return <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: '50%', flex: 'none', background: BARS[i % BARS.length], marginTop: 7 }} />;
+}
+
+// The index: one row per post — colored dot, title, date.
+function IndexList({ kind, list, phone }) {
   const k = KINDS[kind];
-  const narrow = width < 720;
-  const [showList, setShowList] = useState(false);
-  const scroller = useRef(null);
-  useEffect(() => { setShowList(false); if (scroller.current) scroller.current.scrollTop = 0; }, [doc && doc.id]);
-  const listPane = (
-    <div style={{ width: narrow ? '100%' : 260, flex: 'none', overflowY: 'auto', borderRight: narrow ? 0 : '1px solid rgba(29,20,48,.08)', background: 'rgba(245,241,250,.7)' }}>
-      <div style={{ padding: '12px 16px 6px', fontSize: 11.5, letterSpacing: '.08em', color: '#7a6f92', textTransform: 'uppercase' }}>{list.length} {k.label}</div>
-      {list.map((p, i) => {
-        const on = doc && p.id === doc.id;
-        return (
-          <Link key={p.id} href={`${k.base}/${p.id}`} scroll={false} onClick={() => setShowList(false)} style={{ display: 'block', textDecoration: 'none', padding: '10px 14px 10px 13px', margin: '0 8px 2px', borderRadius: 10, borderLeft: `3px solid ${BARS[i % BARS.length]}`, background: on ? '#fff' : 'transparent', boxShadow: on ? '0 1px 4px rgba(29,20,48,.08)' : 'none' }}>
-            <div style={{ fontFamily: kind === 'writing' ? "'Newsreader', serif" : 'inherit', fontWeight: kind === 'writing' ? 600 : 500, fontSize: kind === 'writing' ? 16 : 14.5, color: '#1d1430', lineHeight: 1.2 }}>{p.title}</div>
-            <div style={{ fontSize: 12, color: '#7a6f92', marginTop: 3 }}>{p.meta}</div>
-          </Link>
-        );
-      })}
+  const serif = kind === 'writing';
+  return (
+    <div style={phone ? { background: '#fff', borderRadius: 14, margin: '0 16px 24px', overflow: 'hidden' } : { padding: '8px 22px 24px' }}>
+      {phone ? null : <div style={{ fontSize: 13, color: '#7a6f92', padding: '10px 0 6px' }}>{kind === 'writing' ? 'essays, notes, and bad music reviews' : 'lists, recs & musings — a working scratchpad'} · {list.length}</div>}
+      {list.map((p, i) => (
+        <Link key={p.id} href={`${k.base}/${p.id}`} scroll={false} className="cos-row" style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: phone ? '12px 16px' : '11px 8px', margin: phone ? 0 : '0 -8px', borderRadius: phone ? 0 : 10, borderBottom: '1px solid rgba(29,20,48,.07)', textDecoration: 'none', color: '#1d1430' }}>
+          <Dot i={i} />
+          <span style={{ flex: 1, fontFamily: serif ? "'Newsreader', serif" : 'inherit', fontSize: serif ? 19 : 16, lineHeight: 1.25 }}>{p.title}</span>
+          <span style={{ fontSize: 12, color: '#7a6f92', whiteSpace: 'nowrap', marginTop: serif ? 4 : 2 }}>{phone ? p.date : p.meta}</span>
+        </Link>
+      ))}
     </div>
   );
-  if (narrow && showList) return <div style={{ display: 'flex', height: '100%' }}>{listPane}</div>;
+}
+
+// Desktop window: the index (/writing, /notes) or a single post (/posts/…).
+export function ReaderBody({ kind, list, doc, view }) {
+  const k = KINDS[kind];
+  const scroller = useRef(null);
+  useEffect(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [view, doc && doc.id]);
   return (
-    <div style={{ display: 'flex', height: '100%' }}>
-      {narrow ? null : listPane}
-      <div ref={scroller} style={{ flex: 1, minWidth: 0, overflowY: 'auto', background: '#fbfaf5', userSelect: 'text' }}>
-        {narrow ? (
-          <button type="button" onClick={() => setShowList(true)} style={{ margin: '12px 0 0 16px', border: 0, background: 'rgba(47,91,255,.08)', color: '#2f5bff', borderRadius: 999, padding: '6px 12px', font: 'inherit', fontSize: 13, cursor: 'pointer' }}>‹ all {k.label}</button>
-        ) : null}
-        <Article doc={doc} accent={k.accent} footer={k.footer} pad={narrow ? '22px 24px 48px' : undefined} />
-      </div>
+    <div ref={scroller} style={{ height: '100%', overflowY: 'auto', background: view === 'doc' ? '#fbfaf5' : 'transparent', userSelect: 'text' }}>
+      {view === 'doc' && doc ? (
+        <>
+          <div style={{ position: 'sticky', top: 0, zIndex: 1, padding: '10px 16px', background: 'linear-gradient(#fbfaf5 70%, rgba(251,250,245,0))' }}>
+            <Link href={kind === 'writing' ? '/writing' : '/notes'} scroll={false} style={{ display: 'inline-block', textDecoration: 'none', background: 'rgba(47,91,255,.08)', color: '#2f5bff', borderRadius: 999, padding: '6px 13px', fontSize: 13.5 }}>‹ all {k.label}</Link>
+          </div>
+          <Article doc={doc} accent={k.accent} footer={k.footer} pad="8px 44px 64px" />
+        </>
+      ) : (
+        <IndexList kind={kind} list={list} />
+      )}
     </div>
   );
 }
@@ -99,24 +107,15 @@ export function ProjectsBody({ compact }) {
   );
 }
 
-// Phone: list page, or the article when the URL is a single post / note.
+// Phone: the index, or the article when the URL is a single post / note.
 export function PhoneReader({ kind, list, doc, single }) {
   const k = KINDS[kind];
   if (single && doc) {
     return (
-      <div style={{ background: '#fbfaf5', margin: '0 0 0', minHeight: '100%' }}>
+      <div style={{ background: '#fbfaf5', minHeight: '100%' }}>
         <Article doc={doc} accent={k.accent} footer={k.footer} pad="8px 20px 60px" />
       </div>
     );
   }
-  return (
-    <div style={{ background: '#fff', borderRadius: 14, margin: '0 16px 24px', overflow: 'hidden' }}>
-      {list.map((p) => (
-        <Link key={p.id} href={`${k.base}/${p.id}`} scroll={false} style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 50, padding: '10px 16px', borderBottom: '0.5px solid rgba(60,60,67,.18)', textDecoration: 'none', color: '#1d1430' }}>
-          <span style={{ flex: 1, fontFamily: kind === 'writing' ? "'Newsreader', serif" : 'inherit', fontSize: kind === 'writing' ? 18 : 16, lineHeight: 1.25 }}>{p.title}</span>
-          <span style={{ fontSize: 12.5, color: 'rgba(60,60,67,.6)', whiteSpace: 'nowrap' }}>{p.date}</span>
-        </Link>
-      ))}
-    </div>
-  );
+  return <IndexList kind={kind} list={list} phone />;
 }

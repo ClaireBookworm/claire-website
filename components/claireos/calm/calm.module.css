@@ -279,6 +279,20 @@ button.popRow:hover {
   -webkit-user-select: text;
   animation: winIn 0.5s cubic-bezier(0.2, 1, 0.3, 1) both;
 }
+.winDark {
+  background: #110d1c;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.winDark .titlebar {
+  background: #1d1730;
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+.winDark .winTitle {
+  color: #c9c2e6;
+}
+.winDark .grip {
+  background: linear-gradient(135deg, transparent 55%, rgba(255, 255, 255, 0.25) 55% 62%, transparent 62% 72%, rgba(255, 255, 255, 0.25) 72% 79%, transparent 79%);
+}
 .winStill {
   animation: none;
 }
@@ -538,6 +552,13 @@ button.popRow:hover {
   backdrop-filter: blur(9px) saturate(140%);
   transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.6, 0, 0.2, 1);
   user-select: none;
+  animation: lockIn 0.45s ease both;
+}
+@keyframes lockIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3%);
+  }
 }
 .lockGone {
   opacity: 0;
@@ -553,7 +574,7 @@ button.popRow:hover {
   transform: scale(1.05);
 }
 .lockDate {
-  margin-top: 9vh;
+  margin-top: 7vh;
   font-size: 19px;
   font-weight: 500;
   opacity: 0.9;
@@ -563,7 +584,7 @@ button.popRow:hover {
   font-weight: 600;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
-  font-size: clamp(88px, 13vw, 150px);
+  font-size: clamp(72px, min(13vw, 16vh), 150px);
   line-height: 1;
   margin-top: 4px;
   text-shadow: 0 6px 30px rgba(20, 0, 50, 0.35);
@@ -611,6 +632,7 @@ button.popRow:hover {
 }
 .login {
   margin-top: auto;
+  padding-top: 18px;
   margin-bottom: 7vh;
   display: flex;
   flex-direction: column;

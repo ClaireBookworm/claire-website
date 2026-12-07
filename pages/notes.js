@@ -1,11 +1,9 @@
 import Head from 'next/head';
-import { osBase, noteDoc } from '../lib/osProps';
+import { osBase } from '../lib/osProps';
 
-// Opens the notes/ window (newest note) inside ClaireOS.
+// Opens the notes/ window (the list of notes) inside ClaireOS.
 export async function getStaticProps() {
-  const os = osBase();
-  const doc = await noteDoc(os.notes[0].id);
-  return { props: { os, route: { app: 'notes', doc } } };
+  return { props: { os: osBase(), route: { app: 'notes' } } };
 }
 
 export default function Notes() {
