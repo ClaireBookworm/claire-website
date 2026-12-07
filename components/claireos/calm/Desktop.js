@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/router';
 import s from './calm.module.css';
 import VaporwaveBackdrop from '../VaporwaveBackdrop';
 import WormLayer from './WormLayer';
 import { IdleWorm, randomWormColor } from './Worm';
-import { APPS, appById, AppGlyph, WindowBody, PixelFace, ON_REPEAT, RADIO } from './apps';
+import { APPS, appById, AppIcon, WindowBody, PixelFace, ON_REPEAT, RADIO, NOW_LINE } from './apps';
+import { ReaderBody, ProjectsBody } from './docs';
 
 const MOODS = [
   { name: 'happy', color: '#ff9f43', face: '♥' },
@@ -12,27 +14,16 @@ const MOODS = [
   { name: 'sleepy', color: '#b9a6ff', face: 'z' },
 ];
 
-const HINTS = {
-  hello: 'hi! everything lives in the dock ↓',
-  about: 'that’s claire. the dock has the rest ↓',
-  writing: 'start with the newest one',
-  projects: 'the full portfolio has pictures',
-  radio: 'you found the radio ♥',
-  recs: 'the shelf is a whole room. go look',
-  notes: 'shorter than the blog, weirder too',
-  terminal: 'tap a command. typing works too',
-  contact: 'she does reply',
-  closed: 'pick something from the dock ↓',
-  fed: '*nom* thank you',
-};
+// Apps that have their own URL. Opening them navigates; the URL opens the window.
+export const URL_APPS = { writing: '/writing', notes: '/notes', projects: '/gallery' };
 
-const BASE = 50; // dock icon size
-const LOCK_NOTES = [
-  { app: 'writing', icon: 'writing', meta: 'cold-brew-blog', text: (p) => (p ? `new post: “${p.title}”` : 'new post') },
-  { app: 'about', icon: 'radio', meta: 'now playing', text: () => `${ON_REPEAT[0].artist} — ${ON_REPEAT[0].track}` },
-  { app: 'about', icon: 'about', meta: 'this week', text: () => 'building brain-computer interfaces @ axo neurotech' },
-  { app: 'radio', icon: 'radio', meta: 'on air weekly', text: () => `${RADIO.name} · ${RADIO.when}` },
-];
+const SIZES = {
+  about: [640, 660], projects: [920, 640], writing: [980, 680], notes: [920, 660],
+  radio: [480, 320], recs: [480, 330], terminal: [600, 420], contact: [460, 320],
+};
+const MIN_W = 360;
+const MIN_H = 240;
+const TITLE = { writing: 'cold-brew-blog', notes: 'notes/', projects: 'projects/' };
 
 function useNow(ms) {
   const [now, setNow] = useState(() => new Date());
@@ -54,38 +45,41 @@ function useViewport() {
   return vp;
 }
 
-export default function Desktop({ posts, notes, party, setParty }) {
+export default function Desktop({ os, route, path, party, setParty }) {
+  const router = useRouter();
   const now = useNow(10000);
   const vp = useViewport();
-  const [unlocked, setUnlocked] = useState(false);
-  const [open, setOpen] = useState(null);
-  const [mountKey, setMountKey] = useState(0);
-  const [leaving, setLeaving] = useState(null);
-  const [from, setFrom] = useState({ fx: '0px', fy: '300px' });
+  const posts = os.posts || [];
+  const notes = os.notes || [];
+  const firstPath = useRef(path);
+
+  // straight in (no lock screen) when deep-linking or coming back this session
+  const [startIn] = useState(() => {
+    let back = false;
+    try { back = window.sessionStorage.getItem('claireos-in') === '1'; } catch (e) { /* ignore */ }
+    return back || (path && path.split('?')[0] !== '/');
+  });
+  const [unlocked, setUnlocked] = useState(startIn);
+  const [lockGone, setLockGone] = useState(startIn);
+  const [wins, setWins] = useState([]);
   const [bounce, setBounce] = useState(null);
-  const [scales, setScales] = useState({});
-  const [pos, setPos] = useState(null);
-  const [zoomed, setZoomed] = useState(false);
   const [np, setNp] = useState(false);
-  const [hint, setHint] = useState('');
   const [moodIdx, setMoodIdx] = useState(0);
   const [wormColor] = useState(randomWormColor);
   const [city, setCity] = useState(null);
-  const [lockGone, setLockGone] = useState(false);
+  const [docs, setDocs] = useState({});
+  const [dragging, setDragging] = useState(false);
 
   const iconEls = useRef({});
-  const centers = useRef(null);
-  const drag = useRef(null);
+  const topZ = useRef(20);
+  const op = useRef(null); // current drag / resize
+  const pendingAnim = useRef(null);
+  const booted = useRef(false);
   const demo = useMemo(() => typeof window !== 'undefined' && /[?&]worms=demo/.test(window.location.search), []);
   const mood = MOODS[moodIdx];
 
-  // ---------- window geometry ----------
-  const W = zoomed ? Math.min(900, vp.w - 80) : 620;
   const glanceOn = vp.w >= 1180;
-  const defX = glanceOn ? Math.max(520, (vp.w - W) / 2 + 130) : (vp.w - W) / 2;
-  const x = Math.min(Math.max(12, pos ? pos.x : defX), vp.w - W - 12);
-  const y = Math.max(44, pos ? pos.y : 64);
-  const maxH = vp.h - y - 132;
+  const area = { l: glanceOn ? 500 : 16, t: 44, r: vp.w - 16, b: vp.h - 118 };
 
   const iconCenter = (id) => {
     const el = iconEls.current[id];
@@ -93,105 +87,151 @@ export default function Desktop({ posts, notes, party, setParty }) {
     const r = el.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   };
-  const vecFromIcon = (id) => {
+
+  // ---------- windows ----------
+  const makeWin = (id, anim, count) => {
+    const [dw, dh] = SIZES[id] || [560, 400];
+    const w = Math.min(dw, area.r - area.l);
+    const h = Math.min(dh, area.b - area.t);
+    const off = (count % 5) * 28;
+    const x = Math.max(area.l, Math.min(area.l + Math.max(0, (area.r - area.l - w) / 2) + off, area.r - w));
+    const y = Math.max(area.t, Math.min(area.t + 16 + off, area.b - h));
     const c = iconCenter(id);
-    return { fx: `${Math.round(c.x - (x + W / 2))}px`, fy: `${Math.round(c.y - (y + Math.min(maxH, 520) / 2))}px` };
+    topZ.current += 1;
+    return { id, x, y, w, h, z: topZ.current, anim, fx: `${Math.round(c.x - (x + w / 2))}px`, fy: `${Math.round(c.y - (y + h / 2))}px`, leaving: null, max: false, prev: null, key: `${id}-${Date.now()}` };
   };
 
-  // ---------- open / close ----------
+  const focus = (id) => setWins((ws) => {
+    const top = ws.reduce((m, w) => Math.max(m, w.z), 0);
+    const me = ws.find((w) => w.id === id);
+    if (!me || me.z === top) return ws;
+    topZ.current = top + 1;
+    return ws.map((w) => (w.id === id ? { ...w, z: topZ.current } : w));
+  });
+
+  const openLocal = (id, anim) => setWins((ws) => {
+    if (ws.find((w) => w.id === id && !w.leaving)) {
+      topZ.current += 1;
+      return ws.map((w) => (w.id === id ? { ...w, z: topZ.current } : w));
+    }
+    return [...ws.filter((w) => w.id !== id), makeWin(id, anim, ws.length)];
+  });
+
   const launch = useCallback((id) => {
     setNp(false);
-    if (open === id && !leaving) return;
+    const open = wins.find((w) => w.id === id && !w.leaving);
+    if (open) { focus(id); return; }
     setBounce(id);
     setTimeout(() => setBounce(null), 720);
-    setTimeout(() => {
-      setFrom(vecFromIcon(id));
-      setLeaving(null);
-      setOpen(id);
-      setMountKey((k) => k + 1);
-      setHint(HINTS[id] || '');
-    }, 240);
-  }, [open, leaving, x, y, W, maxH]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (URL_APPS[id]) {
+      pendingAnim.current = id;
+      router.push(URL_APPS[id], undefined, { scroll: false });
+    } else {
+      setTimeout(() => openLocal(id, 'dock'), 220);
+    }
+  }, [wins, router]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const closeWin = () => {
-    setLeaving('close');
-    setTimeout(() => { setOpen(null); setLeaving(null); setHint(HINTS.closed); }, 180);
-  };
-  const minWin = () => {
-    setFrom(vecFromIcon(open));
-    setLeaving('min');
-    setTimeout(() => { setOpen(null); setLeaving(null); setHint(HINTS.closed); }, 380);
+  const remove = (id, how) => {
+    const c = iconCenter(id);
+    setWins((ws) => ws.map((x) => (x.id === id ? { ...x, leaving: how, fx: `${Math.round(c.x - (x.x + x.w / 2))}px`, fy: `${Math.round(c.y - (x.y + x.h / 2))}px` } : x)));
+    setTimeout(() => setWins((ws) => ws.filter((x) => !(x.id === id && x.leaving))), how === 'min' ? 380 : 180);
+    if (URL_APPS[id] && route && route.app === id) router.push('/', undefined, { scroll: false });
   };
 
+  const toggleMax = (id) => setWins((ws) => ws.map((w) => {
+    if (w.id !== id) return w;
+    if (w.max && w.prev) return { ...w, ...w.prev, max: false, prev: null, anim: 'none' };
+    return { ...w, prev: { x: w.x, y: w.y, w: w.w, h: w.h }, x: area.l, y: area.t, w: area.r - area.l, h: area.b - area.t, max: true, anim: 'none' };
+  }));
+
+  // ---------- the URL decides which document window is open ----------
+  useEffect(() => {
+    if (!route || !route.app) return;
+    const id = route.app;
+    if (route.doc) setDocs((d) => ({ ...d, [id]: route.doc }));
+    const anim = pendingAnim.current === id || booted.current ? 'dock' : 'none';
+    pendingAnim.current = null;
+    openLocal(id, anim);
+  }, [path]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---------- lock screen ----------
   const unlock = useCallback((app) => {
     if (unlocked) return;
     setUnlocked(true);
     setTimeout(() => setLockGone(true), 700);
     try { window.sessionStorage.setItem('claireos-in', '1'); } catch (e) { /* ignore */ }
-    setHint(HINTS.hello);
     fetch('/api/whereami').then((r) => r.json()).then((d) => { if (d && d.city) setCity(d.city); }).catch(() => {});
-    setTimeout(() => launch(app || 'about'), 520);
+    booted.current = true;
+    setTimeout(() => launch(app || 'about'), 480);
   }, [unlocked, launch]);
 
-  // returning in the same session skips the lock screen
   useEffect(() => {
-    let back = false;
-    try { back = window.sessionStorage.getItem('claireos-in') === '1'; } catch (e) { /* ignore */ }
-    if (back) unlock('about');
+    if (!startIn) return;
+    const deepLink = firstPath.current && firstPath.current.split('?')[0] !== '/';
+    try { window.sessionStorage.setItem('claireos-in', '1'); } catch (e) { /* ignore */ }
+    fetch('/api/whereami').then((r) => r.json()).then((d) => { if (d && d.city) setCity(d.city); }).catch(() => {});
+    if (!deepLink) openLocal('about', 'none');
+    setTimeout(() => { booted.current = true; }, 50);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // any key on the lock screen logs you in
   useEffect(() => {
     if (unlocked) return undefined;
-    const onKey = (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unlock('about'); }
-    };
+    const onKey = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unlock('about'); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [unlocked, unlock]);
 
-  // ---------- dock magnification ----------
-  const onDockEnter = () => {
-    const c = {};
-    APPS.forEach((a) => { const el = iconEls.current[a.id]; if (el) { const r = el.getBoundingClientRect(); c[a.id] = r.left + r.width / 2; } });
-    centers.current = c;
-  };
-  const onDockMove = (e) => {
-    if (!centers.current) onDockEnter();
-    const next = {};
-    APPS.forEach((a) => {
-      const dx = Math.abs(e.clientX - (centers.current[a.id] || 0));
-      next[a.id] = dx < 140 ? 1 + 0.42 * ((Math.cos((dx / 140) * Math.PI) + 1) / 2) : 1;
-    });
-    setScales(next);
-  };
-  const onDockLeave = () => { setScales({}); centers.current = null; };
-
-  // ---------- window drag ----------
-  const onTitleDown = (e) => {
-    if (e.target.closest('button')) return;
-    drag.current = { dx: e.clientX - x, dy: e.clientY - y };
+  // ---------- drag + resize ----------
+  const startOp = (e, id, kind) => {
+    if (kind === 'move' && e.target.closest('button')) return;
+    const w = wins.find((x) => x.id === id);
+    if (!w) return;
+    e.preventDefault();
+    e.stopPropagation();
+    focus(id);
+    op.current = { id, kind, sx: e.clientX, sy: e.clientY, x: w.x, y: w.y, w: w.w, h: w.h };
+    setDragging(true);
     e.currentTarget.setPointerCapture(e.pointerId);
   };
-  const onTitleMove = (e) => {
-    if (!drag.current) return;
-    setPos({ x: e.clientX - drag.current.dx, y: e.clientY - drag.current.dy });
+  const moveOp = (e) => {
+    const o = op.current;
+    if (!o) return;
+    const dx = e.clientX - o.sx;
+    const dy = e.clientY - o.sy;
+    setWins((ws) => ws.map((w) => {
+      if (w.id !== o.id) return w;
+      if (o.kind === 'move') return { ...w, x: o.x + dx, y: Math.max(36, o.y + dy), max: false, anim: 'none' };
+      const nw = o.kind.includes('r') ? Math.max(MIN_W, o.w + dx) : w.w;
+      const nh = o.kind.includes('b') ? Math.max(MIN_H, o.h + dy) : w.h;
+      return { ...w, w: nw, h: nh, max: false, anim: 'none' };
+    }));
   };
-  const onTitleUp = () => { drag.current = null; };
+  const endOp = () => { op.current = null; setDragging(false); };
+  const handles = (id, kind) => ({ onPointerDown: (e) => startOp(e, id, kind), onPointerMove: moveOp, onPointerUp: endOp, onPointerCancel: endOp });
 
-  const feed = () => {
-    setMoodIdx((m) => (m + 1) % MOODS.length);
-    setHint(HINTS.fed);
-  };
+  const feed = () => setMoodIdx((m) => (m + 1) % MOODS.length);
   const actions = { open: launch, party: setParty, feed };
-  const getSpots = () => APPS.map((a) => iconCenter(a.id)).concat([{ x: x + W / 2, y: y + 120 }, { x: x + 80, y: y + 220 }]);
+  const getSpots = () => APPS.map((a) => iconCenter(a.id)).concat(wins.map((w) => ({ x: w.x + w.w / 2, y: w.y + 80 })));
 
   const time = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
   const timeFull = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase();
   const date = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
-  const app = open ? appById(open) : null;
   const latest = posts[0];
+  const live = wins.filter((w) => !w.leaving);
+  const topWin = live.reduce((m, w) => (!m || w.z > m.z ? w : m), null);
   const presence = demo ? 4 : 1;
+
+  const body = (w) => {
+    if (w.id === 'writing') return <ReaderBody kind="writing" list={posts} doc={docs.writing} width={w.w} />;
+    if (w.id === 'notes') return <ReaderBody kind="notes" list={notes} doc={docs.notes} width={w.w} />;
+    if (w.id === 'projects') return <ProjectsBody />;
+    return <WindowBody id={w.id} posts={posts} notes={notes} actions={actions} />;
+  };
+  const title = (w) => {
+    const d = docs[w.id];
+    if ((w.id === 'writing' || w.id === 'notes') && d) return `${TITLE[w.id]} — ${d.title}`;
+    return TITLE[w.id] || appById(w.id).title;
+  };
 
   return (
     <div className={s.root}>
@@ -204,7 +244,7 @@ export default function Desktop({ posts, notes, party, setParty }) {
         <div className={s.menubar}>
           <span className={s.mbItem} aria-hidden="true"><IdleWorm length={26} width={7} color={mood.color} speed={0.6} /></span>
           <span className={`${s.mbItem} ${s.brand}`}>claire os</span>
-          {app ? <span className={s.mbItem} style={{ fontWeight: 600 }}>{app.label}</span> : null}
+          {topWin ? <span className={s.mbItem} style={{ fontWeight: 600 }}>{appById(topWin.id).label}</span> : null}
           <span style={{ marginLeft: 'auto' }} />
           <span className={s.mbItem} title={demo ? 'simulated visitors (demo)' : 'other visitors show up here once multiplayer is on'}>
             <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#6fe0b0', boxShadow: '0 0 6px #6fe0b0' }} />
@@ -219,7 +259,7 @@ export default function Desktop({ posts, notes, party, setParty }) {
           </span>
           <span className={s.mbItem}>{timeFull}</span>
           {np ? (
-            <div className={`${s.pop} ${s.glassLight}`} style={{ right: 170 }}>
+            <div className={`${s.pop} ${s.popSolid}`} style={{ right: 170 }}>
               <div style={{ padding: '6px 10px 4px', fontSize: 11.5, color: '#7a6f92', letterSpacing: '.06em' }}>ON REPEAT</div>
               {ON_REPEAT.map((t, i) => (
                 <div key={t.track} className={s.popRow}>
@@ -240,14 +280,14 @@ export default function Desktop({ posts, notes, party, setParty }) {
           </div>
         ) : null}
 
-        {/* GLANCE: who claire is, no clicks needed */}
+        {/* GLANCE */}
         {glanceOn ? (
           <div className={s.glance}>
             {party ? null : (<><div className={s.wordmark}>CLAIRE<br />OS</div><div className={s.kana}>クレア・オーエス</div></>)}
             <div className={s.glanceRows} style={party ? { marginTop: 160 } : null}>
-              <div className={s.glanceRow}><span className={s.glanceKey}>now</span><span>building brain-computer interfaces @ axo neurotech</span></div>
+              <div className={s.glanceRow}><span className={s.glanceKey}>now</span><span>{NOW_LINE}</span></div>
               {latest ? (
-                <div className={s.glanceRow}><span className={s.glanceKey}>wrote</span><button type="button" className={s.glanceLink} onClick={() => launch('writing')} style={{ fontFamily: "'Newsreader', serif", fontSize: 18 }}>“{latest.title}”</button></div>
+                <div className={s.glanceRow}><span className={s.glanceKey}>wrote</span><button type="button" className={s.glanceLink} onClick={() => { pendingAnim.current = 'writing'; router.push(`/posts/${latest.id}`, undefined, { scroll: false }); }} style={{ fontFamily: "'Newsreader', serif", fontSize: 18 }}>“{latest.title}”</button></div>
               ) : null}
               <div className={s.glanceRow}><span className={s.glanceKey}>on air</span><button type="button" className={s.glanceLink} onClick={() => launch('radio')}>{RADIO.name}</button></div>
               <div className={s.glanceRow}><span className={s.glanceKey}>worm</span><span>{mood.name} {mood.face}</span></div>
@@ -260,90 +300,96 @@ export default function Desktop({ posts, notes, party, setParty }) {
           <div style={{ color: '#ff6ec7', fontSize: 10, letterSpacing: '.5em', marginTop: 3 }}>FOREVER</div>
         </div>
 
-        {/* THE ONE WINDOW */}
-        {app ? (
-          <div
-            key={mountKey}
-            role="dialog"
-            aria-label={app.title}
-            className={`${s.win} ${party ? s.winParty : ''} ${leaving === 'close' ? s.winClose : ''} ${leaving === 'min' ? s.winMin : ''}`}
-            style={{ left: x, top: y, width: W, maxHeight: maxH, '--fx': from.fx, '--fy': from.fy }}
-          >
-            <div className={s.titlebar} onPointerDown={onTitleDown} onPointerMove={onTitleMove} onPointerUp={onTitleUp} onDoubleClick={() => setZoomed((z) => !z)}>
-              <div className={s.lights}>
-                <button type="button" className={s.light} style={{ background: '#ff6f91' }} onClick={closeWin} aria-label="close">×</button>
-                <button type="button" className={s.light} style={{ background: '#ffd84d' }} onClick={minWin} aria-label="minimize">–</button>
-                <button type="button" className={s.light} style={{ background: '#6fe0b0' }} onClick={() => setZoomed((z) => !z)} aria-label={zoomed ? 'make smaller' : 'make bigger'}>+</button>
-              </div>
-              <span className={s.winTitle}>{app.title}</span>
-            </div>
-            <div className={s.winBody} style={{ maxHeight: maxH - 42 }}>
-              <WindowBody id={app.id} posts={posts} notes={notes} actions={actions} />
-            </div>
-          </div>
-        ) : null}
-
-        {/* DOCK — the one way to open things */}
-        <div className={s.dockWrap}>
-          <nav className={`${s.dock} ${s.glass}`} onMouseEnter={onDockEnter} onMouseMove={onDockMove} onMouseLeave={onDockLeave} aria-label="apps">
-            {APPS.map((a, i) => {
-              const k = scales[a.id] || 1;
-              return (
-                <div key={a.id} style={{ display: 'contents' }}>
-                  {i === APPS.length - 1 ? <span className={s.dockSep} aria-hidden="true" /> : null}
-                  <button type="button" className={s.dockBtn} onClick={() => launch(a.id)} aria-label={`open ${a.label}`}>
-                    <span ref={(el) => { iconEls.current[a.id] = el; }} className={`${s.dockIcon} ${bounce === a.id ? s.bounce : ''}`} style={{ width: BASE * k, height: BASE * k, background: a.color }}>
-                      <AppGlyph app={a} size={24 * k} />
-                    </span>
-                    <span className={s.dockLabel}>{a.label}</span>
-                    <span className={s.dot} style={{ opacity: open === a.id ? 1 : 0 }} />
-                  </button>
+        {/* WINDOWS */}
+        {wins.map((w) => {
+          const cls = [s.win, party ? s.winParty : '', w.anim === 'none' ? s.winStill : '', w.leaving === 'close' ? s.winClose : '', w.leaving === 'min' ? s.winMin : '', w.id === topWin?.id ? '' : s.winBack].join(' ');
+          const docApp = ['writing', 'notes', 'projects'].includes(w.id);
+          return (
+            <div
+              key={w.key}
+              role="dialog"
+              aria-label={title(w)}
+              className={cls}
+              onPointerDownCapture={() => focus(w.id)}
+              style={{ left: w.x, top: w.y, width: w.w, height: w.h, zIndex: w.z, '--fx': w.fx, '--fy': w.fy, transition: dragging ? 'none' : undefined }}
+            >
+              <div className={s.titlebar} {...handles(w.id, 'move')} onDoubleClick={() => toggleMax(w.id)}>
+                <div className={s.lights}>
+                  <button type="button" className={s.light} style={{ background: '#ff6f91' }} onClick={() => remove(w.id, 'close')} aria-label="close">×</button>
+                  <button type="button" className={s.light} style={{ background: '#ffd84d' }} onClick={() => remove(w.id, 'min')} aria-label="minimize">–</button>
+                  <button type="button" className={s.light} style={{ background: '#6fe0b0' }} onClick={() => toggleMax(w.id)} aria-label={w.max ? 'restore size' : 'fill the screen'}>+</button>
                 </div>
-              );
-            })}
+                <span className={s.winTitle}>{title(w)}</span>
+              </div>
+              <div className={s.winBody} style={{ flex: 1, minHeight: 0, overflowY: docApp ? 'hidden' : 'auto' }}>
+                {body(w)}
+              </div>
+              <span className={s.edgeR} aria-hidden="true" {...handles(w.id, 'r')} />
+              <span className={s.edgeB} aria-hidden="true" {...handles(w.id, 'b')} />
+              <span className={s.grip} aria-hidden="true" {...handles(w.id, 'rb')} />
+            </div>
+          );
+        })}
+
+        {/* DOCK */}
+        <div className={s.dockWrap}>
+          <nav className={`${s.dock} ${s.glass}`} aria-label="apps">
+            {APPS.map((a, i) => (
+              <div key={a.id} style={{ display: 'contents' }}>
+                {i === APPS.length - 1 ? <span className={s.dockSep} aria-hidden="true" /> : null}
+                <button type="button" className={s.dockBtn} onClick={() => launch(a.id)} aria-label={`open ${a.label}`}>
+                  <span ref={(el) => { iconEls.current[a.id] = el; }} className={`${s.dockIcon} ${bounce === a.id ? s.bounce : ''}`}>
+                    <AppIcon app={a} size={52} />
+                  </span>
+                  <span className={s.dockLabel}>{a.label}</span>
+                  <span className={s.dot} style={{ opacity: live.some((w) => w.id === a.id) ? 1 : 0 }} />
+                </button>
+              </div>
+            ))}
           </nav>
         </div>
 
-        {/* THE WORM: the only voice that gives hints */}
+        {/* the worm, no commentary */}
         {unlocked ? (
           <div className={s.guide}>
             <button type="button" onClick={feed} aria-label={`feed the worm (it is ${mood.name})`} className={s.press} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }}>
               <IdleWorm length={78} width={16} color={mood.color} />
             </button>
-            {hint ? <div key={hint} className={`${s.bubble} ${s.glassLight}`}>{hint}</div> : null}
           </div>
         ) : null}
       </div>
 
-      {/* LOCK SCREEN: the preview of claire, before anyone clicks */}
+      {/* LOCK SCREEN */}
       {lockGone ? null : (
-      <div className={`${s.lock} ${unlocked ? s.lockGone : ''}`} onClick={() => unlock('about')}>
-        <div className={s.lockDate}>{date}</div>
-        <div className={s.lockClock} suppressHydrationWarning>{time}</div>
-        <div className={s.notes}>
-          {LOCK_NOTES.map((n) => {
-            const a = appById(n.icon);
-            return (
+        <div className={`${s.lock} ${unlocked ? s.lockGone : ''}`} onClick={() => unlock('about')}>
+          <div className={s.lockDate}>{date}</div>
+          <div className={s.lockClock} suppressHydrationWarning>{time}</div>
+          <div className={s.notes}>
+            {[
+              { app: 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `new post: “${latest.title}”` : 'new post' },
+              { app: 'about', icon: 'radio', meta: 'now playing', text: `${ON_REPEAT[0].artist} — ${ON_REPEAT[0].track}` },
+              { app: 'about', icon: 'about', meta: 'right now', text: NOW_LINE },
+              { app: 'radio', icon: 'radio', meta: 'on air weekly', text: `${RADIO.name} · ${RADIO.when}` },
+            ].map((n) => (
               <button key={n.meta} type="button" className={`${s.note} ${s.glass} ${s.press}`} onClick={(e) => { e.stopPropagation(); unlock(n.app); }}>
-                <span className={s.noteIcon} style={{ background: a.color }}><AppGlyph app={a} size={18} /></span>
+                <AppIcon app={appById(n.icon)} size={36} radius={10} style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,.6)' }} />
                 <span style={{ flex: 1 }}>
                   <span className={s.noteMeta}><span>{n.meta}</span><span>now</span></span>
-                  <span className={s.noteText} style={{ display: 'block' }}>{n.text(latest)}</span>
+                  <span className={s.noteText} style={{ display: 'block' }}>{n.text}</span>
                 </span>
               </button>
-            );
-          })}
+            ))}
+          </div>
+          <div className={s.login}>
+            <div className={s.avatar} style={{ overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><PixelFace size={72} radius={36} /></div>
+            <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontSize: 20, fontWeight: 600 }}>claire wang</div>
+            <button type="button" className={`${s.glass} ${s.press}`} onClick={(e) => { e.stopPropagation(); unlock('about'); }} style={{ borderRadius: 999, padding: '10px 20px', color: '#fff', font: 'inherit', fontSize: 14.5, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ width: 14, height: 14, borderRadius: '50%', background: wormColor, boxShadow: `0 0 8px ${wormColor}` }} />
+              click anywhere to log in
+            </button>
+            <div style={{ fontSize: 12.5, opacity: 0.8 }}>you&apos;ll get a worm for a cursor</div>
+          </div>
         </div>
-        <div className={s.login}>
-          <div className={s.avatar} style={{ overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><PixelFace size={72} radius={36} /></div>
-          <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontSize: 20, fontWeight: 600 }}>claire wang</div>
-          <button type="button" className={`${s.glass} ${s.press}`} onClick={(e) => { e.stopPropagation(); unlock('about'); }} style={{ borderRadius: 999, padding: '10px 20px', color: '#fff', font: 'inherit', fontSize: 14.5, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ width: 14, height: 14, borderRadius: '50%', background: wormColor, boxShadow: `0 0 8px ${wormColor}` }} />
-            click anywhere to log in
-          </button>
-          <div style={{ fontSize: 12.5, opacity: 0.75 }}>you&apos;ll get a worm for a cursor</div>
-        </div>
-      </div>
       )}
 
       <WormLayer active={unlocked} color={wormColor} label={city ? `worm · ${city}` : (demo ? 'you' : '')} demo={demo} getSpots={getSpots} />

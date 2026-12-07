@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PixelIcon, PIXEL_ICONS } from './pixelIcons';
 
 // Everything the OS can open, in one place. The desktop renders these inside
 // a window (WindowBody); the phone renders them as iOS-style pages (PhoneBody).
@@ -30,7 +31,9 @@ export const ON_REPEAT = [
   { artist: 'Japanese Breakfast', track: 'Posing for Cars' },
 ];
 export const RADIO = { name: 'Death Car for QT', when: 'Tue 12–1AM EST · 88.1 FM WMBR' };
+export const NOW_LINE = 'building next-gen brain-computer interfaces, emulating worms, and thinking about ai safety';
 const WORK = [
+  { what: 'tweaking ultrasound waves', where: 'bridge neurotech', href: null },
   { what: 'doing everything waves', where: 'axo neurotech', href: 'https://axoneurotech.com' },
   { what: 'whole-brain emulation of C. elegans', where: 'Boyden Lab', href: 'https://synthneuro.org/' },
   { what: 'the mouse-brain connectome', where: 'e11.bio', href: 'https://e11.bio' },
@@ -42,11 +45,13 @@ const PROJECTS = [
   { name: 'AngelHacks', tag: 'hacks', c: '#ffc2d6' },
 ];
 
-export function AppGlyph({ app, size = 26 }) {
+// Pixel-art icon on its own gradient tile. `size` is the tile size.
+export function AppIcon({ app, size = 50, radius = '26%', style }) {
+  const ic = PIXEL_ICONS[app.id];
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={app.fg || '#1d1430'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={app.d} />
-    </svg>
+    <span style={{ width: size, height: size, borderRadius: radius, background: ic ? ic.bg : app.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 6px rgba(0,0,0,.08), 0 6px 14px rgba(10,0,30,.28)', ...style }}>
+      <PixelIcon id={app.id} size={Math.round(size * 0.72)} />
+    </span>
   );
 }
 
@@ -135,7 +140,7 @@ export function WindowBody({ id, posts, notes, actions }) {
         <p style={{ fontSize: 15.5, lineHeight: 1.6, margin: '18px 0 0' }}>hey! i&apos;m claire; thanks for stopping by ☺ — i&apos;m fascinated by neuroscience and computer science (&amp; a little progress-policy work), and on leave from MIT for the thiel fellowship to build brain-computer interfaces.</p>
         <div style={{ margin: '14px 0 0', display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14.5 }}>
           {WORK.map((w) => (
-            <div key={w.where}><span style={{ color: '#2f5bff' }}>▸</span> {w.what} @ <a href={w.href} target="_blank" rel="noreferrer" style={link}>{w.where}</a></div>
+            <div key={w.where}><span style={{ color: '#2f5bff' }}>▸</span> {w.what} @ {w.href ? <a href={w.href} target="_blank" rel="noreferrer" style={link}>{w.where}</a> : <span style={{ color: '#2f5bff' }}>{w.where}</span>}</div>
           ))}
           <div style={{ color: '#5b4f72' }}><span>▹</span> prev: CoreOS @ Apple · ML at a few robotics places</div>
         </div>
@@ -239,7 +244,7 @@ export function PhoneBody({ id, posts, notes, actions }) {
         <div style={caption}>right now</div>
         <div style={group}>
           {WORK.map((w) => (
-            <a key={w.where} href={w.href} target="_blank" rel="noreferrer" style={prow}><span style={{ flex: 1 }}>{w.what}</span><span style={{ color: '#2f5bff', fontSize: 15 }}>{w.where}</span></a>
+            <a key={w.where} href={w.href || undefined} target="_blank" rel="noreferrer" style={prow}><span style={{ flex: 1 }}>{w.what}</span><span style={{ color: '#2f5bff', fontSize: 15 }}>{w.where}</span></a>
           ))}
         </div>
         <div style={caption}>otherwise</div>

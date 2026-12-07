@@ -1,43 +1,27 @@
 import Head from 'next/head';
-import 'katex/dist/katex.min.css';
-import Reader from '../../components/claireos/Reader';
-import { getAllPostIds, getReaderList, getPostData } from '../../lib/posts';
+import { getAllPostIds } from '../../lib/posts';
+import { osBase, postDoc } from '../../lib/osProps';
 
-const SUBSTACK_FOOTER = (
-  <>↳ also on <a href="https://clairebookworm.substack.com" target="_blank" rel="noreferrer" style={{ color: '#0c63ff' }}>substack</a> · written by claire wang</>
-);
-
+// One post, shown in the cold-brew-blog window inside ClaireOS.
 export async function getStaticProps({ params }) {
-  const list = getReaderList();
-  const items = list.map((p) => ({ id: p.id, title: p.title, meta: `${p.date}${p.date ? ' · ' : ''}${p.minutes} min` }));
-  const meta = items.find((it) => it.id === params.id);
-  const post = await getPostData(params.id);
-  const current = { id: params.id, title: post.title || params.id, meta: meta ? meta.meta : (post.date || ''), contentHtml: post.contentHtml };
-  return { props: { items, current } };
+  const os = osBase();
+  const doc = await postDoc(params.id, os.posts);
+  return { props: { os, route: { app: 'writing', single: true, doc } } };
 }
 
 export async function getStaticPaths() {
   return { paths: getAllPostIds(), fallback: false };
 }
 
-export default function Post({ items, current }) {
+export default function Post({ route }) {
+  const title = route && route.doc ? route.doc.title : 'cold brew blog';
   return (
-    <>
-      <Head>
-        <title>{current.title}</title>
-        <meta property="og:title" content={current.title} />
-        <meta property="og:type" content="article" />
-      </Head>
-      <Reader
-        variant="blue"
-        items={items}
-        current={current}
-        basePath="/posts"
-        windowTitle="cold-brew-blog — reader"
-        menuRightLabel="cold-brew-blog.app"
-        sidebarLabel={`${items.length} POSTS · FULL TEXT ON-SITE`}
-        articleFooter={SUBSTACK_FOOTER}
-      />
-    </>
+    <Head>
+      <title>{title}</title>
+      <meta property="og:title" content={title} />
+      <meta property="og:type" content="article" />
+      <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    </Head>
   );
 }
+Post.claireOS = true;
