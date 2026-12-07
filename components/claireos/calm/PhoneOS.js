@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import p from './phone.module.css';
 import VaporwaveBackdrop from '../VaporwaveBackdrop';
-import { IdleWorm, randomWormColor } from './Worm';
-import { APPS, appById, AppIcon, PhoneBody, PixelFace, ON_REPEAT, RADIO, NOW_LINE } from './apps';
+import { randomWormColor } from './Worm';
+import { APPS, appById, AppIcon, PhoneBody, PixelFace, RADIO, NOW_LINE } from './apps';
 import { PhoneReader, ProjectsBody } from './docs';
 import { URL_APPS } from './Desktop';
+import { useListening, listenLabel } from './useListening';
 
 const DOCK = ['about', 'writing', 'radio', 'contact'];
 
@@ -30,8 +31,8 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
   const [origin, setOrigin] = useState({ x: '50%', y: '50%' });
   const [ripples, setRipples] = useState([]);
   const [wormColor] = useState(randomWormColor);
-  const [fed, setFed] = useState(0);
   const [docs, setDocs] = useState({});
+  const listen = useListening();
   const start = useRef(null);
   const rootRef = useRef(null);
   const rid = useRef(1);
@@ -112,14 +113,13 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
   const latest = posts[0];
   const notesList = [
     { app: 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `new post: “${latest.title}”` : 'new post' },
-    { app: 'about', icon: 'radio', meta: 'now playing', text: `${ON_REPEAT[0].artist} — ${ON_REPEAT[0].track}` },
+    { app: 'about', icon: 'radio', meta: listenLabel(listen), text: `${listen.artist} — ${listen.track}` },
     { app: 'about', icon: 'about', meta: 'right now', text: NOW_LINE },
     { app: 'radio', icon: 'radio', meta: 'on air weekly', text: `${RADIO.name} · ${RADIO.when}` },
   ];
   const cur = app ? appById(app) : null;
   const single = route && route.single && route.app === app;
-  const wormMood = ['#ff9f43', '#ff6f91', '#5ce6b5', '#b9a6ff'][fed % 4];
-  const actions = { open: (id) => openAppAt(id, null), party: setParty, feed: () => setFed((f) => f + 1) };
+  const actions = { open: (id) => openAppAt(id, null), party: setParty, feed: () => {} };
 
   const appBody = () => {
     if (app === 'writing') return <PhoneReader kind="writing" list={posts} doc={docs.writing} single={single} />;
@@ -151,10 +151,10 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
         </button>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 12, marginTop: 12 }}>
-          <a href="https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s" target="_blank" rel="noreferrer" className={`${p.widget} ${p.press}`} style={{ flexDirection: 'column', gap: 8, height: 120, boxSizing: 'border-box', background: 'rgba(20,7,31,.72)', WebkitBackdropFilter: 'blur(20px)', backdropFilter: 'blur(20px)' }}>
-            <span style={{ fontSize: 11, color: '#ffd84d', letterSpacing: '.06em' }}>ON REPEAT</span>
-            <span aria-hidden="true" style={{ width: 38, height: 38, borderRadius: 9, background: 'linear-gradient(135deg,#ff6ec7,#2f5bff)' }} />
-            <span style={{ fontSize: 13, lineHeight: 1.2 }}><b style={{ fontWeight: 600 }}>{ON_REPEAT[0].track}</b><br />{ON_REPEAT[0].artist}</span>
+          <a href={listen.url} target="_blank" rel="noreferrer" className={`${p.widget} ${p.press}`} style={{ flexDirection: 'column', gap: 8, height: 120, boxSizing: 'border-box', background: 'rgba(20,7,31,.72)', WebkitBackdropFilter: 'blur(20px)', backdropFilter: 'blur(20px)', overflow: 'hidden' }}>
+            <span style={{ fontSize: 11, color: '#ffd84d', letterSpacing: '.06em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{listenLabel(listen)}</span>
+            {listen.art ? <img src={listen.art} alt="" width={38} height={38} style={{ borderRadius: 9 }} /> : <span aria-hidden="true" style={{ width: 38, height: 38, borderRadius: 9, background: 'linear-gradient(135deg,#ff6ec7,#2f5bff)' }} />}
+            <span style={{ fontSize: 13, lineHeight: 1.2, overflow: 'hidden' }}><b style={{ fontWeight: 600 }}>{listen.track}</b><br />{listen.playlist && listen.playlist.name ? `from ${listen.playlist.name}` : listen.artist}</span>
           </a>
           <button type="button" className={`${p.widget} ${p.press}`} onClick={(e) => { setOriginFrom(e.currentTarget); if (latest) router.push(`/posts/${latest.id}`, undefined, { scroll: false }); }} style={{ flexDirection: 'column', gap: 6, height: 120, boxSizing: 'border-box', background: 'rgba(253,251,255,.92)', color: '#1d1430', border: 0 }}>
             <span style={{ fontSize: 11, color: '#c2187a', letterSpacing: '.06em' }}>NEW POST</span>
@@ -180,9 +180,6 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
               </button>
             );
           })}
-          <button type="button" onClick={() => setFed((f) => f + 1)} aria-label="feed the worm" className={p.press} style={{ position: 'absolute', right: 26, top: -24, border: 0, background: 'none', padding: 0, cursor: 'pointer' }}>
-            <IdleWorm length={52} width={12} color={wormMood} />
-          </button>
         </div>
       </div>
 
@@ -249,7 +246,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
 
           <div className={p.lockBottom}>
             <div className={p.lockButtons}>
-              <span className={`${p.circle} ${p.glass}`} aria-hidden="true"><IdleWorm length={26} width={8} color={wormColor} /></span>
+              <span />
               <a href="https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s" target="_blank" rel="noreferrer" className={`${p.circle} ${p.glass} ${p.press}`} onPointerDown={(e) => e.stopPropagation()} aria-label="claire's playlists on spotify" style={{ textDecoration: 'none', fontSize: 20 }}>♪</a>
             </div>
             <button type="button" className={`${p.swipe} ${p.hint}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => unlock()}>

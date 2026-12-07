@@ -227,7 +227,7 @@ button.popRow:hover {
 .glanceKey {
   font-family: 'Pixelify Sans', sans-serif;
   color: #ffb36b;
-  width: 70px;
+  width: 84px;
   flex: none;
 }
 .glanceLink {
@@ -267,7 +267,7 @@ button.popRow:hover {
   position: absolute;
   z-index: 20;
   border-radius: 16px;
-  overflow: hidden;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   background: rgba(252, 250, 255, 0.86);
@@ -290,9 +290,6 @@ button.popRow:hover {
 .winDark .winTitle {
   color: #c9c2e6;
 }
-.winDark .grip {
-  background: linear-gradient(135deg, transparent 55%, rgba(255, 255, 255, 0.25) 55% 62%, transparent 62% 72%, rgba(255, 255, 255, 0.25) 72% 79%, transparent 79%);
-}
 .winStill {
   animation: none;
 }
@@ -302,35 +299,19 @@ button.popRow:hover {
 .winBack .winTitle {
   opacity: 0.55;
 }
-.edgeR,
-.edgeB,
-.grip {
+.rz {
   position: absolute;
   z-index: 3;
   touch-action: none;
 }
-.edgeR {
-  top: 42px;
-  right: -3px;
-  bottom: 14px;
-  width: 8px;
-  cursor: ew-resize;
-}
-.edgeB {
-  left: 14px;
-  right: 14px;
-  bottom: -3px;
-  height: 8px;
-  cursor: ns-resize;
-}
-.grip {
-  right: 0;
-  bottom: 0;
-  width: 18px;
-  height: 18px;
-  cursor: nwse-resize;
-  background: linear-gradient(135deg, transparent 55%, rgba(29, 20, 48, 0.25) 55% 62%, transparent 62% 72%, rgba(29, 20, 48, 0.25) 72% 79%, transparent 79%);
-}
+.rz_t { top: -4px; left: 12px; right: 12px; height: 8px; cursor: ns-resize; }
+.rz_b { bottom: -4px; left: 12px; right: 12px; height: 8px; cursor: ns-resize; }
+.rz_l { left: -4px; top: 12px; bottom: 12px; width: 8px; cursor: ew-resize; }
+.rz_r { right: -4px; top: 12px; bottom: 12px; width: 8px; cursor: ew-resize; }
+.rz_tl { top: -5px; left: -5px; width: 16px; height: 16px; cursor: nwse-resize; }
+.rz_br { bottom: -5px; right: -5px; width: 16px; height: 16px; cursor: nwse-resize; }
+.rz_tr { top: -5px; right: -5px; width: 16px; height: 16px; cursor: nesw-resize; }
+.rz_bl { bottom: -5px; left: -5px; width: 16px; height: 16px; cursor: nesw-resize; }
 .popSolid {
   background: rgba(252, 250, 255, 0.97);
   -webkit-backdrop-filter: blur(20px);
@@ -374,6 +355,7 @@ button.popRow:hover {
 }
 .titlebar {
   position: relative;
+  border-radius: 16px 16px 0 0;
   height: 42px;
   flex: none;
   display: flex;
@@ -430,6 +412,7 @@ button.popRow:hover {
   pointer-events: none;
 }
 .winBody {
+  border-radius: 0 0 16px 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -438,28 +421,28 @@ button.popRow:hover {
 .dockWrap {
   position: absolute;
   left: 50%;
-  bottom: 12px;
+  bottom: 8px;
   transform: translateX(-50%);
   z-index: 40;
 }
 .dock {
   display: flex;
   align-items: flex-end;
-  gap: 6px;
-  padding: 8px 12px 6px;
-  border-radius: 26px;
+  gap: 4px;
+  padding: 6px 10px 3px;
+  border-radius: 22px;
 }
 .dockSep {
   width: 1px;
   align-self: stretch;
-  margin: 6px 4px 22px;
+  margin: 6px 4px 18px;
   background: rgba(255, 255, 255, 0.28);
 }
 .dockBtn {
   position: relative;
   border: 0;
   background: none;
-  padding: 0;
+  padding: 0 3px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -488,7 +471,8 @@ button.popRow:hover {
 }
 .dockLabel {
   font-family: 'Pixelify Sans', sans-serif;
-  font-size: 11px;
+  font-size: 10.5px;
+  line-height: 1;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 .dot {
@@ -640,10 +624,11 @@ button.popRow:hover {
   gap: 12px;
 }
 .avatar {
-  width: 72px;
-  height: 72px;
+  width: 76px;
+  height: 76px;
   border-radius: 50%;
-  background: #ffd84d;
+  object-fit: cover;
+  background: #2a2a2a;
   position: relative;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), inset 0 0 0 3px rgba(255, 255, 255, 0.5);
 }
@@ -651,10 +636,19 @@ button.popRow:hover {
   display: flex;
   align-items: center;
   gap: 6px;
-  width: 280px;
-  height: 40px;
+  width: 240px;
+  height: 38px;
   border-radius: 999px;
   padding: 0 4px 0 16px;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.fieldText {
+  flex: 1;
+  text-align: left;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.78);
 }
 .field input {
   flex: 1;
@@ -670,8 +664,9 @@ button.popRow:hover {
   color: rgba(255, 255, 255, 0.65);
 }
 .go {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
+  flex: none;
   border-radius: 50%;
   border: 0;
   background: rgba(255, 255, 255, 0.85);
@@ -792,4 +787,25 @@ button.popRow:hover {
   .glance {
     display: none;
   }
+}
+
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+.eq i {
+  display: block;
+  width: 2px;
+  height: 100%;
+  background: #6fe0b0;
+  transform-origin: bottom;
+  animation: eq 0.9s ease-in-out infinite;
+}
+.eq i:nth-child(2) { animation-delay: -0.3s; }
+.eq i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
 }

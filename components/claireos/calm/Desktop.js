@@ -4,15 +4,10 @@ import s from './calm.module.css';
 import VaporwaveBackdrop from '../VaporwaveBackdrop';
 import WormLayer from './WormLayer';
 import { IdleWorm, randomWormColor } from './Worm';
-import { APPS, appById, AppIcon, WindowBody, PixelFace, ON_REPEAT, RADIO, NOW_LINE } from './apps';
+import { APPS, appById, AppIcon, WindowBody, ON_REPEAT, RADIO, NOW_LINE } from './apps';
 import { ReaderBody, ProjectsBody } from './docs';
+import { useListening, listenLabel } from './useListening';
 
-const MOODS = [
-  { name: 'happy', color: '#ff9f43', face: '♥' },
-  { name: 'excited', color: '#ff6f91', face: '!!' },
-  { name: 'full', color: '#5ce6b5', face: '✦' },
-  { name: 'sleepy', color: '#b9a6ff', face: 'z' },
-];
 
 // Apps that have their own URL. Opening them navigates; the URL opens the window.
 export const URL_APPS = { writing: '/writing', notes: '/notes', projects: '/gallery' };
@@ -64,7 +59,6 @@ export default function Desktop({ os, route, path, party, setParty }) {
   const [wins, setWins] = useState([]);
   const [bounce, setBounce] = useState(null);
   const [np, setNp] = useState(false);
-  const [moodIdx, setMoodIdx] = useState(0);
   const [wormColor] = useState(randomWormColor);
   const [city, setCity] = useState(null);
   const [docs, setDocs] = useState({});
@@ -76,10 +70,11 @@ export default function Desktop({ os, route, path, party, setParty }) {
   const pendingAnim = useRef(null);
   const booted = useRef(false);
   const demo = useMemo(() => typeof window !== 'undefined' && /[?&]worms=demo/.test(window.location.search), []);
-  const mood = MOODS[moodIdx];
+  const listen = useListening();
 
   const glanceOn = vp.w >= 1180;
-  const areaFor = (w, h, avoidGlance) => ({ l: avoidGlance && w >= 1180 ? 500 : 16, t: 44, r: w - 16, b: h - 118 });
+  const DOCK_H = 94;
+  const areaFor = (w, h, avoidGlance) => ({ l: avoidGlance && w >= 1180 ? 500 : 16, t: 40, r: w - 16, b: h - DOCK_H });
   const area = areaFor(vp.w, vp.h, true);
 
   const iconCenter = (id) => {
@@ -98,7 +93,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
     const h = Math.min(dh, A.b - A.t);
     const off = (count % 5) * 28;
     const x = Math.max(A.l, Math.min(A.l + Math.max(0, (A.r - A.l - w) / 2) + off, A.r - w));
-    const y = Math.max(A.t, Math.min(A.t + 16 + off, A.b - h));
+    const y = Math.max(A.t, Math.min(A.t + 12 + off, A.b - h));
     const c = iconCenter(id);
     topZ.current += 1;
     return { id, x, y, w, h, z: topZ.current, anim, fx: `${Math.round(c.x - (x + w / 2))}px`, fy: `${Math.round(c.y - (y + h / 2))}px`, leaving: null, max: false, prev: null, key: `${id}-${Date.now()}` };
@@ -150,8 +145,8 @@ export default function Desktop({ os, route, path, party, setParty }) {
   useEffect(() => {
     setWins((ws) => ws.map((w) => {
       const nw = Math.min(w.w, vp.w - 32);
-      const nh = Math.min(w.h, vp.h - 44 - 118);
-      return { ...w, w: nw, h: nh, x: Math.max(16, Math.min(w.x, vp.w - nw - 16)), y: Math.max(44, Math.min(w.y, vp.h - 118 - nh)) };
+      const nh = Math.min(w.h, vp.h - 40 - DOCK_H);
+      return { ...w, w: nw, h: nh, x: Math.max(16, Math.min(w.x, vp.w - nw - 16)), y: Math.max(40, Math.min(w.y, vp.h - DOCK_H - nh)) };
     }));
   }, [vp.w, vp.h]);
 
@@ -227,16 +222,20 @@ export default function Desktop({ os, route, path, party, setParty }) {
     setWins((ws) => ws.map((w) => {
       if (w.id !== o.id) return w;
       if (o.kind === 'move') return { ...w, x: o.x + dx, y: Math.max(36, o.y + dy), max: false, anim: 'none' };
-      const nw = o.kind.includes('r') ? Math.max(MIN_W, o.w + dx) : w.w;
-      const nh = o.kind.includes('b') ? Math.max(MIN_H, o.h + dy) : w.h;
-      return { ...w, w: nw, h: nh, max: false, anim: 'none' };
+      let { x, y } = o;
+      let nw = o.w;
+      let nh = o.h;
+      if (o.kind.includes('r')) nw = Math.max(MIN_W, o.w + dx);
+      if (o.kind.includes('l')) { nw = Math.max(MIN_W, o.w - dx); x = o.x + (o.w - nw); }
+      if (o.kind.includes('b')) nh = Math.max(MIN_H, o.h + dy);
+      if (o.kind.includes('t')) { nh = Math.max(MIN_H, o.h - dy); y = Math.max(36, o.y + (o.h - nh)); }
+      return { ...w, x, y, w: nw, h: nh, max: false, anim: 'none' };
     }));
   };
   const endOp = () => { op.current = null; setDragging(false); };
   const handles = (id, kind) => ({ onPointerDown: (e) => startOp(e, id, kind), onPointerMove: moveOp, onPointerUp: endOp, onPointerCancel: endOp });
 
-  const feed = () => setMoodIdx((m) => (m + 1) % MOODS.length);
-  const actions = { open: launch, party: setParty, feed };
+  const actions = { open: launch, party: setParty, feed: () => {} };
   const getSpots = () => APPS.map((a) => iconCenter(a.id)).concat(wins.map((w) => ({ x: w.x + w.w / 2, y: w.y + 80 })));
 
   const time = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
@@ -270,7 +269,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
 
         {/* MENU BAR */}
         <div className={s.menubar}>
-          <span className={s.mbItem} aria-hidden="true"><IdleWorm length={26} width={7} color={mood.color} speed={0.6} /></span>
+          <span className={s.mbItem} aria-hidden="true"><IdleWorm length={26} width={7} color="#ff9f43" speed={0.6} /></span>
           <span className={`${s.mbItem} ${s.brand}`}>claire os</span>
           {topWin ? <span className={s.mbItem} style={{ fontWeight: 600 }}>{appById(topWin.id).label}</span> : null}
           <span style={{ marginLeft: 'auto' }} />
@@ -279,7 +278,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
             {presence === 1 ? 'just you' : `${presence} worms here`}
           </span>
           <button type="button" className={`${s.mbItem} ${np ? s.mbOn : ''}`} onClick={() => setNp((v) => !v)} aria-expanded={np}>
-            ♪ {ON_REPEAT[0].artist} — {ON_REPEAT[0].track}
+            {listen.isPlaying ? <span className={s.eq} aria-hidden="true"><i /><i /><i /></span> : '♪'} {listen.artist} — {listen.track}
           </button>
           <span className={s.mbItem} style={{ gap: 8 }}>
             <span style={{ fontSize: 12, opacity: 0.85 }}>{party ? 'party' : 'calm'}</span>
@@ -294,6 +293,19 @@ export default function Desktop({ os, route, path, party, setParty }) {
           ) : null}
           {np ? (
             <div className={`${s.pop} ${s.popSolid}`} style={{ right: 170 }}>
+              {listen.live ? (
+                <>
+                  <div style={{ padding: '6px 10px 4px', fontSize: 11.5, color: '#7a6f92', letterSpacing: '.06em', textTransform: 'uppercase' }}>{listenLabel(listen)}</div>
+                  <a className={s.popRow} href={listen.url} target="_blank" rel="noreferrer">
+                    {listen.art ? <img src={listen.art} alt="" width={40} height={40} style={{ borderRadius: 8, flex: 'none' }} /> : null}
+                    <span><b style={{ fontWeight: 600 }}>{listen.track}</b><br /><span style={{ color: '#7a6f92', fontSize: 12.5 }}>{listen.artist}</span></span>
+                  </a>
+                  {listen.playlist ? (
+                    <a className={s.popRow} href={listen.playlist.url} target="_blank" rel="noreferrer" style={{ color: '#2f5bff' }}>from the playlist {listen.playlist.name ? `“${listen.playlist.name}”` : ''} →</a>
+                  ) : null}
+                  <div style={{ height: 1, background: 'rgba(29,20,48,.08)', margin: '4px 8px' }} />
+                </>
+              ) : null}
               <div style={{ padding: '6px 10px 4px', fontSize: 11.5, color: '#7a6f92', letterSpacing: '.06em' }}>ON REPEAT</div>
               {ON_REPEAT.map((t, i) => (
                 <div key={t.track} className={s.popRow}>
@@ -324,7 +336,13 @@ export default function Desktop({ os, route, path, party, setParty }) {
                 <div className={s.glanceRow}><span className={s.glanceKey}>wrote</span><button type="button" className={s.glanceLink} onClick={() => { pendingAnim.current = 'writing'; router.push(`/posts/${latest.id}`, undefined, { scroll: false }); }} style={{ fontFamily: "'Newsreader', serif", fontSize: 18 }}>“{latest.title}”</button></div>
               ) : null}
               <div className={s.glanceRow}><span className={s.glanceKey}>on air</span><button type="button" className={s.glanceLink} onClick={() => launch('radio')}>{RADIO.name}</button></div>
-              <div className={s.glanceRow}><span className={s.glanceKey}>worm</span><span>{mood.name} {mood.face}</span></div>
+              <div className={s.glanceRow}>
+                <span className={s.glanceKey}>{listen.isPlaying ? 'hearing' : listen.live ? 'listened' : 'on repeat'}</span>
+                <span>
+                  <a className={s.glanceLink} href={listen.url} target="_blank" rel="noreferrer">{listen.track}</a> · {listen.artist}
+                  {listen.playlist ? <><br /><span style={{ opacity: 0.75, fontSize: 14 }}>from <a className={s.glanceLink} href={listen.playlist.url} target="_blank" rel="noreferrer">{listen.playlist.name || 'a playlist'}</a>{listen.live && !listen.isPlaying && listen.playedAt ? ` · ${listenLabel(listen).replace('last listened ', '')}` : ''}</span></> : null}
+                </span>
+              </div>
             </div>
           </div>
         ) : null}
@@ -358,9 +376,9 @@ export default function Desktop({ os, route, path, party, setParty }) {
               <div className={s.winBody} style={{ flex: 1, minHeight: 0, overflowY: docApp || w.id === 'terminal' ? 'hidden' : 'auto' }}>
                 {body(w)}
               </div>
-              <span className={s.edgeR} aria-hidden="true" {...handles(w.id, 'r')} />
-              <span className={s.edgeB} aria-hidden="true" {...handles(w.id, 'b')} />
-              <span className={s.grip} aria-hidden="true" {...handles(w.id, 'rb')} />
+              {['t', 'r', 'b', 'l', 'tl', 'tr', 'bl', 'br'].map((k) => (
+                <span key={k} className={`${s.rz} ${s[`rz_${k}`]}`} aria-hidden="true" {...handles(w.id, k)} />
+              ))}
             </div>
           );
         })}
@@ -383,14 +401,6 @@ export default function Desktop({ os, route, path, party, setParty }) {
           </nav>
         </div>
 
-        {/* the worm, no commentary */}
-        {unlocked ? (
-          <div className={s.guide}>
-            <button type="button" onClick={feed} aria-label={`feed the worm (it is ${mood.name})`} className={s.press} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }}>
-              <IdleWorm length={78} width={16} color={mood.color} />
-            </button>
-          </div>
-        ) : null}
       </div>
 
       {/* LOCK SCREEN */}
@@ -401,7 +411,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
           <div className={s.notes}>
             {[
               { app: latest ? `/posts/${latest.id}` : 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `new post: “${latest.title}”` : 'new post' },
-              { app: 'about', icon: 'radio', meta: 'now playing', text: `${ON_REPEAT[0].artist} — ${ON_REPEAT[0].track}` },
+              { app: 'about', icon: 'radio', meta: listenLabel(listen), text: `${listen.artist} — ${listen.track}` },
               { app: 'about', icon: 'about', meta: 'right now', text: NOW_LINE },
               { app: 'radio', icon: 'radio', meta: 'on air weekly', text: `${RADIO.name} · ${RADIO.when}` },
             ].map((n) => (
@@ -415,13 +425,14 @@ export default function Desktop({ os, route, path, party, setParty }) {
             ))}
           </div>
           <div className={s.login}>
-            <div className={s.avatar} style={{ overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><PixelFace size={72} radius={36} /></div>
-            <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontSize: 20, fontWeight: 600 }}>claire wang</div>
-            <button type="button" className={`${s.glass} ${s.press}`} onClick={(e) => { e.stopPropagation(); unlock('about'); }} style={{ borderRadius: 999, padding: '10px 20px', color: '#fff', font: 'inherit', fontSize: 14.5, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ width: 14, height: 14, borderRadius: '50%', background: wormColor, boxShadow: `0 0 8px ${wormColor}` }} />
-              click anywhere to log in
+            <img className={s.avatar} src="/clairebookworm.jpg" alt="" width={76} height={76} />
+            <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontSize: 20, fontWeight: 600 }}>clairebookworm</div>
+            <button type="button" className={`${s.field} ${s.glass} ${s.press}`} onClick={(e) => { e.stopPropagation(); unlock('about'); }} aria-label="log in">
+              <span className={s.fieldText}>click anywhere</span>
+              <span className={s.go} aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+              </span>
             </button>
-            <div style={{ fontSize: 12.5, opacity: 0.8 }}>you&apos;ll get a worm for a cursor</div>
           </div>
         </div>
       )}

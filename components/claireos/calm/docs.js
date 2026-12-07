@@ -7,6 +7,27 @@ import { PROJECTS, FILTERS } from '../../../lib/projects';
 
 const BARS = ['#5ce6b5', '#2f5bff', '#ffd23f', '#b9a6ff', '#ff9f43', '#ff6f91'];
 
+// Reading size, remembered across posts and visits.
+const SIZES = [0.85, 1, 1.15, 1.3, 1.5];
+function useTextSize() {
+  const [i, setI] = useState(1);
+  useEffect(() => {
+    try { const v = Number(window.localStorage.getItem('claireos-text')); if (v >= 0 && v < SIZES.length) setI(v); } catch (e) { /* ignore */ }
+  }, []);
+  const set = (n) => { const v = Math.max(0, Math.min(SIZES.length - 1, n)); setI(v); try { window.localStorage.setItem('claireos-text', String(v)); } catch (e) { /* ignore */ } };
+  return { zoom: SIZES[i], smaller: () => set(i - 1), bigger: () => set(i + 1), min: i === 0, max: i === SIZES.length - 1 };
+}
+
+function SizeButtons({ ts }) {
+  const b = (on) => ({ border: 0, background: 'rgba(29,20,48,.06)', color: on ? '#1d1430' : 'rgba(29,20,48,.3)', width: 34, height: 30, font: 'inherit', fontWeight: 600, cursor: on ? 'pointer' : 'default' });
+  return (
+    <span style={{ display: 'inline-flex', borderRadius: 999, overflow: 'hidden', gap: 1 }}>
+      <button type="button" onClick={ts.smaller} disabled={ts.min} aria-label="smaller text" style={{ ...b(!ts.min), fontSize: 12 }}>A−</button>
+      <button type="button" onClick={ts.bigger} disabled={ts.max} aria-label="bigger text" style={{ ...b(!ts.max), fontSize: 15 }}>A+</button>
+    </span>
+  );
+}
+
 const KINDS = {
   writing: { base: '/posts', label: 'posts', accent: '#2f5bff', footer: true },
   notes: { base: '/notes', label: 'notes', accent: '#1f8a5b', footer: false },
@@ -54,16 +75,18 @@ function IndexList({ kind, list, phone }) {
 // Desktop window: the index (/writing, /notes) or a single post (/posts/…).
 export function ReaderBody({ kind, list, doc, view }) {
   const k = KINDS[kind];
+  const ts = useTextSize();
   const scroller = useRef(null);
   useEffect(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [view, doc && doc.id]);
   return (
     <div ref={scroller} style={{ height: '100%', overflowY: 'auto', background: view === 'doc' ? '#fbfaf5' : 'transparent', userSelect: 'text' }}>
       {view === 'doc' && doc ? (
         <>
-          <div style={{ position: 'sticky', top: 0, zIndex: 1, padding: '10px 16px', background: 'linear-gradient(#fbfaf5 70%, rgba(251,250,245,0))' }}>
+          <div style={{ position: 'sticky', top: 0, zIndex: 1, padding: '10px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'linear-gradient(#fbfaf5 70%, rgba(251,250,245,0))' }}>
             <Link href={kind === 'writing' ? '/writing' : '/notes'} scroll={false} style={{ display: 'inline-block', textDecoration: 'none', background: 'rgba(47,91,255,.08)', color: '#2f5bff', borderRadius: 999, padding: '6px 13px', fontSize: 13.5 }}>‹ all {k.label}</Link>
+            <SizeButtons ts={ts} />
           </div>
-          <Article doc={doc} accent={k.accent} footer={k.footer} pad="8px 44px 64px" />
+          <div style={{ zoom: ts.zoom }}><Article doc={doc} accent={k.accent} footer={k.footer} pad="8px 44px 64px" /></div>
         </>
       ) : (
         <IndexList kind={kind} list={list} />
@@ -110,10 +133,12 @@ export function ProjectsBody({ compact }) {
 // Phone: the index, or the article when the URL is a single post / note.
 export function PhoneReader({ kind, list, doc, single }) {
   const k = KINDS[kind];
+  const ts = useTextSize();
   if (single && doc) {
     return (
       <div style={{ background: '#fbfaf5', minHeight: '100%' }}>
-        <Article doc={doc} accent={k.accent} footer={k.footer} pad="8px 20px 60px" />
+        <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '6px 16px 0' }}><SizeButtons ts={ts} /></div>
+        <div style={{ zoom: ts.zoom }}><Article doc={doc} accent={k.accent} footer={k.footer} pad="8px 20px 60px" /></div>
       </div>
     );
   }

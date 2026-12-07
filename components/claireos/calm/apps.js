@@ -96,11 +96,10 @@ export function Terminal({ actions, posts, compact }) {
       case 'mail': case 'contact': case 'email': say.push({ t: 'out', v: EMAIL }); break;
       case 'party': actions.party(true); say.push({ t: 'out', v: 'party mode on ✦' }); break;
       case 'calm': actions.party(false); say.push({ t: 'out', v: 'calm mode on' }); break;
-      case 'feed': actions.feed(); say.push({ t: 'out', v: '*nom*' }); break;
       case 'bleachers': say.push({ t: 'out', v: '♫ BLEACHERS FOREVER ♫' }); break;
       case 'sudo': say.push({ t: 'out', v: 'nice try ☺' }); break;
       case 'clear': setLines([]); return;
-      case 'help': say.push({ t: 'out', v: 'whoami · ls · cat latest-post · open <app> · mail claire · party · calm · feed · clear' }); break;
+      case 'help': say.push({ t: 'out', v: 'whoami · ls · cat latest-post · open <app> · mail claire · party · calm · clear' }); break;
       default: say.push({ t: 'err', v: `command not found: ${c}` });
     }
     out(say);
