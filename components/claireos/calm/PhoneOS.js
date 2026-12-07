@@ -1,0 +1,226 @@
+import { useEffect, useRef, useState } from 'react';
+import p from './phone.module.css';
+import VaporwaveBackdrop from '../VaporwaveBackdrop';
+import { IdleWorm, randomWormColor } from './Worm';
+import { APPS, appById, AppGlyph, PhoneBody, PixelFace, ON_REPEAT, RADIO } from './apps';
+
+const DOCK = ['about', 'writing', 'radio', 'contact'];
+
+export default function PhoneOS({ posts, notes, party, setParty }) {
+  const [now, setNow] = useState(() => new Date());
+  const [unlocked, setUnlocked] = useState(false);
+  const [dragY, setDragY] = useState(0);
+  const [settling, setSettling] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [app, setApp] = useState(null);
+  const [closing, setClosing] = useState(false);
+  const [origin, setOrigin] = useState({ x: '50%', y: '50%' });
+  const [ripples, setRipples] = useState([]);
+  const [wormColor] = useState(randomWormColor);
+  const [fed, setFed] = useState(0);
+  const [lockGone, setLockGone] = useState(false);
+  const start = useRef(null);
+  const rootRef = useRef(null);
+  const rid = useRef(1);
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 10000);
+    let back = false;
+    try { back = window.sessionStorage.getItem('claireos-in') === '1'; } catch (e) { /* ignore */ }
+    if (back) { setUnlocked(true); setLockGone(true); }
+    return () => clearInterval(id);
+  }, []);
+
+  const unlock = (then) => {
+    setSettling(true);
+    setDragY(-window.innerHeight);
+    setUnlocked(true);
+    setTimeout(() => setLockGone(true), 460);
+    try { window.sessionStorage.setItem('claireos-in', '1'); } catch (e) { /* ignore */ }
+    if (then) setTimeout(() => openAppAt(then, null), 380);
+  };
+
+  // swipe up on the lock screen
+  const onDown = (e) => { if (!unlocked) { start.current = e.clientY; setSettling(false); } };
+  const onMove = (e) => {
+    if (start.current == null) return;
+    setDragY(Math.min(0, e.clientY - start.current));
+  };
+  const onUp = () => {
+    if (start.current == null) return;
+    const dy = dragY;
+    start.current = null;
+    setSettling(true);
+    if (dy < -90) unlock();
+    else setDragY(0);
+  };
+
+  const openAppAt = (id, el) => {
+    if (el && rootRef.current) {
+      const r = el.getBoundingClientRect();
+      const root = rootRef.current.getBoundingClientRect();
+      setOrigin({ x: `${r.left + r.width / 2 - root.left}px`, y: `${r.top + r.height / 2 - root.top}px` });
+    } else {
+      setOrigin({ x: '50%', y: '60%' });
+    }
+    setClosing(false);
+    setApp(id);
+  };
+  const closeApp = () => {
+    setClosing(true);
+    setTimeout(() => { setApp(null); setClosing(false); }, 330);
+  };
+
+  const onTap = (e) => {
+    if (!unlocked) return;
+    const root = rootRef.current.getBoundingClientRect();
+    const id = rid.current++;
+    setRipples((r) => [...r.slice(-8), { id, x: e.clientX - root.left, y: e.clientY - root.top }]);
+    setTimeout(() => setRipples((r) => r.filter((q) => q.id !== id)), 800);
+  };
+
+  const time = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
+  const date = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  const latest = posts[0];
+  const notesList = [
+    { app: 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `new post: “${latest.title}”` : 'new post' },
+    { app: 'about', icon: 'radio', meta: 'now playing', text: `${ON_REPEAT[0].artist} — ${ON_REPEAT[0].track}` },
+    { app: 'about', icon: 'about', meta: 'this week', text: 'building brain-computer interfaces @ axo neurotech' },
+    { app: 'radio', icon: 'radio', meta: 'on air weekly', text: `${RADIO.name} · ${RADIO.when}` },
+  ];
+  const cur = app ? appById(app) : null;
+  const wormColorMood = ['#ff9f43', '#ff6f91', '#5ce6b5', '#b9a6ff'][fed % 4];
+
+  return (
+    <div ref={rootRef} className={p.phone} onPointerDown={onTap}>
+      {party ? <VaporwaveBackdrop titleSize="34px" /> : <div className={p.wall} aria-hidden="true"><div className={p.sun} /></div>}
+
+      {/* HOME */}
+      <div className={`${p.home} ${!unlocked ? p.homeLocked : ''} ${app && !closing ? p.homeBehind : ''}`} aria-hidden={!unlocked || !!app}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <span className={p.wordmark}>CLAIRE OS</span>
+          <button type="button" onClick={() => setParty(!party)} className={p.press} style={{ border: 0, background: 'none', color: '#ffc6ea', font: 'inherit', fontSize: 13, padding: 6, cursor: 'pointer' }} aria-pressed={party}>{party ? 'party ✦' : 'calm'}</button>
+        </div>
+
+        <button type="button" className={`${p.widget} ${p.glass} ${p.press}`} style={{ marginTop: 14, gap: 14, alignItems: 'center' }} onClick={(e) => openAppAt('about', e.currentTarget)}>
+          <PixelFace size={54} radius={14} />
+          <span>
+            <span style={{ display: 'block', fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 21 }}>claire wang</span>
+            <span style={{ display: 'block', fontSize: 13.5, lineHeight: 1.35, opacity: 0.9 }}>building brain-computer interfaces · thiel fellow · MIT on leave</span>
+          </span>
+        </button>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 12, marginTop: 12 }}>
+          <a href="https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s" target="_blank" rel="noreferrer" className={`${p.widget} ${p.press}`} style={{ flexDirection: 'column', gap: 8, height: 120, boxSizing: 'border-box', background: 'rgba(20,7,31,.72)', WebkitBackdropFilter: 'blur(20px)', backdropFilter: 'blur(20px)' }}>
+            <span style={{ fontSize: 11, color: '#ffd84d', letterSpacing: '.06em' }}>ON REPEAT</span>
+            <span aria-hidden="true" style={{ width: 38, height: 38, borderRadius: 9, background: 'linear-gradient(135deg,#ff6ec7,#2f5bff)' }} />
+            <span style={{ fontSize: 13, lineHeight: 1.2 }}><b style={{ fontWeight: 600 }}>{ON_REPEAT[0].track}</b><br />{ON_REPEAT[0].artist}</span>
+          </a>
+          <button type="button" className={`${p.widget} ${p.press}`} onClick={(e) => openAppAt('writing', e.currentTarget)} style={{ flexDirection: 'column', gap: 6, height: 120, boxSizing: 'border-box', background: 'rgba(253,251,255,.92)', color: '#1d1430', border: 0 }}>
+            <span style={{ fontSize: 11, color: '#c2187a', letterSpacing: '.06em' }}>NEW POST</span>
+            <span style={{ fontFamily: "'Newsreader', serif", fontSize: 18, lineHeight: 1.15 }}>{latest ? latest.title : 'cold-brew-blog'}</span>
+          </button>
+        </div>
+
+        <div className={p.grid}>
+          {APPS.map((a) => (
+            <button key={a.id} type="button" className={`${p.appBtn} ${p.press}`} onClick={(e) => openAppAt(a.id, e.currentTarget.firstChild)}>
+              <span className={p.icon} style={{ background: a.color }}><AppGlyph app={a} size={27} /></span>
+              <span className={p.appLabel}>{a.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className={`${p.dock} ${p.glass}`}>
+          {DOCK.map((id) => {
+            const a = appById(id);
+            return (
+              <button key={id} type="button" className={`${p.appBtn} ${p.press}`} onClick={(e) => openAppAt(id, e.currentTarget.firstChild)} aria-label={`open ${a.label}`}>
+                <span className={p.icon} style={{ background: a.color }}><AppGlyph app={a} size={27} /></span>
+              </button>
+            );
+          })}
+          <button type="button" onClick={() => setFed((f) => f + 1)} aria-label="feed the worm" className={p.press} style={{ position: 'absolute', right: 26, top: -24, border: 0, background: 'none', padding: 0, cursor: 'pointer' }}>
+            <IdleWorm length={52} width={12} color={wormColorMood} />
+          </button>
+        </div>
+      </div>
+
+      {/* APP — zooms out of its icon */}
+      {cur ? (
+        <div className={`${p.app} ${closing ? p.appOut : ''}`} style={{ '--ox': origin.x, '--oy': origin.y }} role="dialog" aria-label={cur.title}>
+          <div className={p.nav}>
+            <button type="button" className={p.back} onClick={closeApp}><span style={{ fontSize: 26, lineHeight: 1, marginTop: -2 }}>‹</span> home</button>
+            <div className={p.largeTitle}>{cur.label}</div>
+          </div>
+          <div className={p.appScroll}>
+            <PhoneBody id={cur.id} posts={posts} notes={notes} actions={{ open: (id) => openAppAt(id, null), party: setParty, feed: () => setFed((f) => f + 1) }} />
+          </div>
+          <button type="button" className={p.homeBar} onClick={closeApp} aria-label="back to home"><span className={p.bar} style={{ display: 'block', background: '#1d1430' }} /></button>
+        </div>
+      ) : null}
+
+      {/* LOCK — swipe up (or tap the bar) */}
+      {lockGone ? null : (
+        <div
+          className={`${p.lock} ${settling ? p.lockSettle : ''}`}
+          style={{ transform: `translateY(${dragY}px)`, opacity: unlocked ? 0.4 : 1 }}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+        >
+          <div className={p.sun} aria-hidden="true" style={{ zIndex: -1 }} />
+          <div className={p.date}>{date}</div>
+          <div className={p.clock} suppressHydrationWarning>{time}</div>
+
+          <div className={p.stack}>
+            {notesList.map((n, i) => {
+              const a = appById(n.icon);
+              const hiddenBelow = !expanded && i > 2;
+              const peek = !expanded && i > 0;
+              return (
+                <button
+                  key={n.meta}
+                  type="button"
+                  className={`${p.note} ${p.glass}`}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => { if (!expanded) setExpanded(true); else unlock(n.app); }}
+                  style={{
+                    marginTop: i === 0 ? 0 : (expanded ? 8 : -58),
+                    transform: peek ? `scale(${1 - i * 0.05})` : 'none',
+                    opacity: hiddenBelow ? 0 : (peek ? 0.7 : 1),
+                    position: 'relative',
+                    zIndex: 10 - i,
+                    pointerEvents: hiddenBelow ? 'none' : 'auto',
+                  }}
+                  aria-label={expanded ? `${n.meta}: ${n.text}` : 'show notifications'}
+                >
+                  <span className={p.noteIcon} style={{ background: a.color, visibility: peek ? 'hidden' : 'visible' }}><AppGlyph app={a} size={19} /></span>
+                  <span style={{ flex: 1, minWidth: 0, visibility: peek ? 'hidden' : 'visible' }}>
+                    <span className={p.noteMeta}><span>{n.meta}</span><span>now</span></span>
+                    <span className={p.noteText}>{n.text}</span>
+                  </span>
+                </button>
+              );
+            })}
+            {!expanded ? <div style={{ textAlign: 'center', fontSize: 12.5, opacity: 0.7, marginTop: 22 }}>tap to see more from claire</div> : null}
+          </div>
+
+          <div className={p.lockBottom}>
+            <div className={p.lockButtons}>
+              <span className={`${p.circle} ${p.glass}`} aria-hidden="true"><IdleWorm length={26} width={8} color={wormColor} /></span>
+              <a href="https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s" target="_blank" rel="noreferrer" className={`${p.circle} ${p.glass} ${p.press}`} onPointerDown={(e) => e.stopPropagation()} aria-label="claire's playlists on spotify" style={{ textDecoration: 'none', fontSize: 20 }}>♪</a>
+            </div>
+            <button type="button" className={`${p.swipe} ${p.hint}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => unlock()}>
+              swipe up or tap to open
+              <span className={p.bar} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {ripples.map((r) => <span key={r.id} className={p.ripple} style={{ left: r.x, top: r.y, '--c': wormColor }} />)}
+    </div>
+  );
+}

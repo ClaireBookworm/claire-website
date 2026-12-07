@@ -1,0 +1,302 @@
+import { useState } from 'react';
+
+// Everything the OS can open, in one place. The desktop renders these inside
+// a window (WindowBody); the phone renders them as iOS-style pages (PhoneBody).
+
+export const APPS = [
+  { id: 'about', label: 'about', title: 'about_me.txt', color: '#5fd3e6', d: 'M5 5h14v14H5z M9 10h.01 M15 10h.01 M9 15h6' },
+  { id: 'projects', label: 'projects', title: 'projects/', color: '#6fe0b0', d: 'M3 7h6l2 2h10v10H3z' },
+  { id: 'writing', label: 'writing', title: 'cold-brew-blog', color: '#ffb36b', d: 'M4 20l4-1 11-11-3-3L5 16z' },
+  { id: 'radio', label: 'radio', title: 'radio', color: '#ff6ec7', d: 'M4 9h16v11H4z M8 9l8-5 M14 13h3 M14 16h3' },
+  { id: 'recs', label: 'recs', title: 'recs', color: '#ffd84d', d: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z' },
+  { id: 'notes', label: 'notes', title: 'notes/', color: '#b9a6ff', d: 'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h3' },
+  { id: 'terminal', label: 'terminal', title: 'terminal — claire@os', color: '#2a2440', fg: '#9cf0c8', d: 'M4 6l6 6-6 6 M12 18h8' },
+  { id: 'contact', label: 'contact', title: 'say hi', color: '#fdfbff', d: 'M3 6h18v12H3z M3 6l9 7 9-7' },
+];
+export const appById = (id) => APPS.find((a) => a.id === id);
+
+export const LINKS = [
+  { label: 'twitter', href: 'https://twitter.com/clairebookworm' },
+  { label: 'github', href: 'https://github.com/clairebookworm' },
+  { label: 'substack', href: 'https://clairebookworm.substack.com' },
+  { label: 'spotify', href: 'https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s' },
+  { label: 'goodreads', href: 'https://www.goodreads.com/clairebookworm' },
+];
+export const EMAIL = 'claire [at] angelhacks [dot] org';
+export const ON_REPEAT = [
+  { artist: 'Bleachers', track: 'Stop Making This Hurt' },
+  { artist: 'WILLOW', track: 'b i g f e e l i n g s' },
+  { artist: 'Madeon', track: 'Heavy with Hoping' },
+  { artist: 'Japanese Breakfast', track: 'Posing for Cars' },
+];
+export const RADIO = { name: 'Death Car for QT', when: 'Tue 12–1AM EST · 88.1 FM WMBR' };
+const WORK = [
+  { what: 'doing everything waves', where: 'axo neurotech', href: 'https://axoneurotech.com' },
+  { what: 'whole-brain emulation of C. elegans', where: 'Boyden Lab', href: 'https://synthneuro.org/' },
+  { what: 'the mouse-brain connectome', where: 'e11.bio', href: 'https://e11.bio' },
+];
+const PROJECTS = [
+  { name: 'whole-brain emulation', tag: 'neuro', c: '#c9f7e4' },
+  { name: 'SineRider', tag: 'game', c: '#a7c4ff' },
+  { name: 'Blonk — physical DAW', tag: 'htmaa', c: '#ffe2a7' },
+  { name: 'AngelHacks', tag: 'hacks', c: '#ffc2d6' },
+];
+
+export function AppGlyph({ app, size = 26 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={app.fg || '#1d1430'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={app.d} />
+    </svg>
+  );
+}
+
+export function PixelFace({ size = 56, radius = 12 }) {
+  const u = size / 56;
+  return (
+    <div aria-hidden="true" style={{ width: size, height: size, flex: 'none', background: '#ffd84d', borderRadius: radius, position: 'relative', boxShadow: 'inset 0 0 0 2px rgba(29,20,48,.12)' }}>
+      <span style={{ position: 'absolute', left: 14 * u, top: 17 * u, width: 7 * u, height: 7 * u, background: '#1d1430', borderRadius: 1 }} />
+      <span style={{ position: 'absolute', left: 35 * u, top: 17 * u, width: 7 * u, height: 7 * u, background: '#1d1430', borderRadius: 1 }} />
+      <span style={{ position: 'absolute', left: 14 * u, top: 33 * u, width: 28 * u, height: 6 * u, background: '#1d1430', borderRadius: `0 0 ${6 * u}px ${6 * u}px` }} />
+    </div>
+  );
+}
+
+const link = { color: '#2f5bff' };
+const chip = { fontSize: 13, color: '#2f5bff', textDecoration: 'none', border: '1px solid rgba(47,91,255,.25)', background: 'rgba(47,91,255,.06)', padding: '6px 12px', borderRadius: 999 };
+const rowLink = { display: 'flex', alignItems: 'baseline', gap: 14, padding: '11px 0', borderBottom: '1px solid rgba(29,20,48,.08)', textDecoration: 'none', color: '#1d1430' };
+const footLink = { display: 'inline-block', marginTop: 14, fontSize: 14, ...link };
+
+// ---------------- terminal: commands as buttons, typing still works ----------------
+export function Terminal({ actions, posts, compact }) {
+  const [lines, setLines] = useState([{ t: 'sys', v: 'claire os — tap a command, or type one.' }]);
+  const [cmd, setCmd] = useState('');
+  const out = (arr) => setLines((l) => [...l, ...arr].slice(-30));
+  const run = (raw) => {
+    const line = (raw || '').trim();
+    if (!line) return;
+    const [c, ...rest] = line.split(/\s+/);
+    const arg = rest.join(' ').toLowerCase();
+    const say = [{ t: 'in', v: `claire@os ~ % ${line}` }];
+    switch (c.toLowerCase()) {
+      case 'whoami': say.push({ t: 'out', v: 'claire wang. neuro + cs. builds brain-computer interfaces. likes worms.' }); break;
+      case 'ls': say.push({ t: 'out', v: 'about  projects/  writing/  radio  recs/  notes/  contact' }); break;
+      case 'cat':
+        if (arg.startsWith('latest')) say.push({ t: 'out', v: posts && posts[0] ? `newest post: “${posts[0].title}”` : 'no posts yet' });
+        else say.push({ t: 'err', v: `cat: ${arg || '(nothing)'}: try 'cat latest-post'` });
+        break;
+      case 'open':
+        if (appById(arg)) { say.push({ t: 'out', v: `opening ${arg}…` }); setTimeout(() => actions.open(arg), 250); }
+        else say.push({ t: 'err', v: `can't open '${arg}'. try: ${APPS.map((a) => a.id).join(', ')}` });
+        break;
+      case 'mail': case 'contact': case 'email': say.push({ t: 'out', v: EMAIL }); break;
+      case 'party': actions.party(true); say.push({ t: 'out', v: 'party mode on ✦' }); break;
+      case 'calm': actions.party(false); say.push({ t: 'out', v: 'calm mode on' }); break;
+      case 'feed': actions.feed(); say.push({ t: 'out', v: '*nom*' }); break;
+      case 'bleachers': say.push({ t: 'out', v: '♫ BLEACHERS FOREVER ♫' }); break;
+      case 'sudo': say.push({ t: 'out', v: 'nice try ☺' }); break;
+      case 'clear': setLines([]); return;
+      case 'help': say.push({ t: 'out', v: 'whoami · ls · cat latest-post · open <app> · mail claire · party · calm · feed · clear' }); break;
+      default: say.push({ t: 'err', v: `command not found: ${c}` });
+    }
+    out(say);
+  };
+  const col = { in: '#9fd9ff', out: '#9cf0c8', sys: '#6a8f80', err: '#ff8a8a' };
+  const btns = ['whoami', 'ls', 'cat latest-post', 'open writing', 'mail claire', 'party'];
+  return (
+    <div style={{ background: '#110d1c', color: '#9cf0c8', fontFamily: "'VT323', monospace", fontSize: 18, padding: compact ? 14 : 16, borderRadius: compact ? 14 : 0, minHeight: compact ? 300 : 320, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        {btns.map((b) => (
+          <button key={b} type="button" onClick={() => run(b)} style={{ background: 'transparent', color: '#9cf0c8', border: '1px solid rgba(156,240,200,.5)', borderRadius: 8, padding: '4px 10px', fontFamily: 'inherit', fontSize: 17, cursor: 'pointer', minHeight: 32 }}>{b}</button>
+        ))}
+      </div>
+      <div style={{ flex: 1, minHeight: 150, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', userSelect: 'text' }}>
+        {lines.slice(-10).map((l, i) => <div key={i} style={{ color: col[l.t], lineHeight: 1.25, whiteSpace: 'pre-wrap' }}>{l.v}</div>)}
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); const v = cmd; setCmd(''); run(v); }} style={{ display: 'flex', gap: 8, alignItems: 'center', borderTop: '1px solid #262038', paddingTop: 8 }}>
+        <span style={{ color: '#ff6ec7' }}>claire@os ~ %</span>
+        <input value={cmd} onChange={(e) => setCmd(e.target.value)} aria-label="terminal command" spellCheck="false" autoComplete="off" style={{ flex: 1, minWidth: 0, background: 'transparent', border: 0, outline: 'none', color: '#eafff7', fontFamily: 'inherit', fontSize: 19 }} />
+      </form>
+    </div>
+  );
+}
+
+// ---------------- desktop window bodies ----------------
+export function WindowBody({ id, posts, notes, actions }) {
+  if (id === 'about') {
+    return (
+      <div style={{ padding: '24px 28px 26px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <PixelFace />
+          <div>
+            <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 27, lineHeight: 1 }}>claire wang</div>
+            <div style={{ fontSize: 13, color: '#5b4f72', marginTop: 5 }}>neuro + cs @ MIT (on leave) · thiel fellow · sf</div>
+          </div>
+        </div>
+        <p style={{ fontSize: 15.5, lineHeight: 1.6, margin: '18px 0 0' }}>hey! i&apos;m claire; thanks for stopping by ☺ — i&apos;m fascinated by neuroscience and computer science (&amp; a little progress-policy work), and on leave from MIT for the thiel fellowship to build brain-computer interfaces.</p>
+        <div style={{ margin: '14px 0 0', display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14.5 }}>
+          {WORK.map((w) => (
+            <div key={w.where}><span style={{ color: '#2f5bff' }}>▸</span> {w.what} @ <a href={w.href} target="_blank" rel="noreferrer" style={link}>{w.where}</a></div>
+          ))}
+          <div style={{ color: '#5b4f72' }}><span>▹</span> prev: CoreOS @ Apple · ML at a few robotics places</div>
+        </div>
+        <p style={{ fontSize: 15.5, lineHeight: 1.6, margin: '14px 0 0' }}>if you ever see me, i&apos;ll probably be talking about Hack Club, professing my undying love for Bleachers &amp; my Spotify playlists, ranting about books, running my weekly radio show (<em>{RADIO.name}</em>), or writing bad music reviews on my blog. <strong>DFTBA!</strong></p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 18 }}>
+          {LINKS.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer" style={chip}>{l.label}</a>)}
+        </div>
+      </div>
+    );
+  }
+  if (id === 'projects') {
+    return (
+      <div style={{ padding: '8px 24px 22px' }}>
+        {PROJECTS.map((p) => (
+          <a key={p.name} href="/gallery" style={{ ...rowLink, alignItems: 'center' }}>
+            <span style={{ width: 22, height: 22, borderRadius: 7, background: p.c, flex: 'none', boxShadow: 'inset 0 0 0 1px rgba(29,20,48,.15)' }} />
+            <span style={{ flex: 1, fontWeight: 600, fontSize: 15.5 }}>{p.name}</span>
+            <span style={{ fontFamily: "'Pixelify Sans', sans-serif", fontSize: 12, color: '#7a6f92' }}>{p.tag}</span>
+          </a>
+        ))}
+        <a href="/gallery" style={footLink}>open the full portfolio →</a>
+      </div>
+    );
+  }
+  if (id === 'writing') {
+    return (
+      <div style={{ padding: '6px 24px 22px' }}>
+        <div style={{ fontSize: 13, color: '#5b4f72', padding: '10px 0 4px' }}>essays, notes, and bad music reviews</div>
+        {posts.map((p) => (
+          <a key={p.id} href={`/posts/${p.id}`} style={rowLink}>
+            <span style={{ flex: 1, fontFamily: "'Newsreader', serif", fontSize: 19, lineHeight: 1.2 }}>{p.title}</span>
+            <span style={{ fontSize: 12, color: '#7a6f92', whiteSpace: 'nowrap' }}>{p.date}</span>
+          </a>
+        ))}
+        <a href="/writing" style={footLink}>open cold-brew-blog →</a>
+      </div>
+    );
+  }
+  if (id === 'radio') {
+    return (
+      <div style={{ padding: '30px 28px', textAlign: 'center' }}>
+        <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 34 }}>{RADIO.name}</div>
+        <div style={{ fontSize: 15, color: '#5b4f72', marginTop: 6 }}>my weekly radio show · {RADIO.when}</div>
+        <a href="/radio" style={{ display: 'inline-block', marginTop: 22, background: '#2f5bff', color: '#fff', textDecoration: 'none', padding: '12px 22px', borderRadius: 999, fontSize: 15 }}>launch the player →</a>
+      </div>
+    );
+  }
+  if (id === 'recs') {
+    return (
+      <div style={{ padding: '30px 28px', textAlign: 'center' }}>
+        <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 30 }}>the shelf</div>
+        <div style={{ fontSize: 15, color: '#5b4f72', marginTop: 6 }}>books · films · records · mixtapes i keep pushing on people</div>
+        <a href="/recs" style={{ display: 'inline-block', marginTop: 22, background: '#ffd84d', color: '#1d1430', textDecoration: 'none', padding: '12px 22px', borderRadius: 999, fontSize: 15 }}>open the shelf →</a>
+      </div>
+    );
+  }
+  if (id === 'notes') {
+    return (
+      <div style={{ padding: '6px 24px 22px' }}>
+        {notes.map((n) => (
+          <a key={n.id} href={`/notes/${n.id}`} style={rowLink}>
+            <span style={{ flex: 1, fontSize: 15.5 }}>{n.title}</span>
+            <span style={{ fontSize: 12, color: '#7a6f92', whiteSpace: 'nowrap' }}>{n.date}</span>
+          </a>
+        ))}
+        <a href="/notes" style={footLink}>all notes →</a>
+      </div>
+    );
+  }
+  if (id === 'terminal') return <Terminal actions={actions} posts={posts} />;
+  if (id === 'contact') {
+    return (
+      <div style={{ padding: '28px' }}>
+        <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 28 }}>say hi</div>
+        <div style={{ fontSize: 16, marginTop: 10, userSelect: 'all' }}>{EMAIL}</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 18 }}>
+          {LINKS.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer" style={chip}>{l.label}</a>)}
+        </div>
+      </div>
+    );
+  }
+  return null;
+}
+
+// ---------------- phone app pages (iOS-style inset grouped lists) ----------------
+const group = { background: '#fff', borderRadius: 14, margin: '0 16px 24px', overflow: 'hidden' };
+const prow = { display: 'flex', alignItems: 'center', gap: 12, minHeight: 50, padding: '10px 16px', borderBottom: '0.5px solid rgba(60,60,67,.18)', textDecoration: 'none', color: '#1d1430', fontSize: 16 };
+const chev = <span aria-hidden="true" style={{ color: 'rgba(60,60,67,.35)', fontSize: 20, marginLeft: 'auto', lineHeight: 1 }}>›</span>;
+const caption = { fontSize: 13, color: 'rgba(60,60,67,.6)', textTransform: 'uppercase', letterSpacing: '.02em', margin: '0 32px 7px' };
+
+export function PhoneBody({ id, posts, notes, actions }) {
+  if (id === 'about') {
+    return (
+      <>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '4px 24px 22px' }}>
+          <PixelFace size={84} radius={22} />
+          <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 28, marginTop: 12 }}>claire wang</div>
+          <div style={{ fontSize: 14, color: 'rgba(60,60,67,.7)', marginTop: 2 }}>neuro + cs @ MIT (on leave) · thiel fellow · sf</div>
+          <p style={{ fontSize: 16, lineHeight: 1.5, margin: '14px 0 0' }}>hey! i build brain-computer interfaces. thanks for stopping by ☺</p>
+        </div>
+        <div style={caption}>right now</div>
+        <div style={group}>
+          {WORK.map((w) => (
+            <a key={w.where} href={w.href} target="_blank" rel="noreferrer" style={prow}><span style={{ flex: 1 }}>{w.what}</span><span style={{ color: '#2f5bff', fontSize: 15 }}>{w.where}</span></a>
+          ))}
+        </div>
+        <div style={caption}>otherwise</div>
+        <div style={{ ...group, padding: '14px 16px', fontSize: 15.5, lineHeight: 1.5 }}>Hack Club, Bleachers, books, my weekly radio show <em>{RADIO.name}</em>, and bad music reviews. DFTBA!</div>
+        <div style={caption}>elsewhere</div>
+        <div style={group}>
+          {LINKS.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer" style={prow}>{l.label}{chev}</a>)}
+        </div>
+      </>
+    );
+  }
+  if (id === 'projects') {
+    return (
+      <div style={group}>
+        {PROJECTS.map((p) => (
+          <a key={p.name} href="/gallery" style={prow}>
+            <span style={{ width: 30, height: 30, borderRadius: 8, background: p.c, flex: 'none' }} />
+            <span style={{ flex: 1 }}>{p.name}</span>
+            <span style={{ fontSize: 13, color: 'rgba(60,60,67,.6)' }}>{p.tag}</span>{chev}
+          </a>
+        ))}
+        <a href="/gallery" style={{ ...prow, color: '#2f5bff', borderBottom: 0 }}>open the full portfolio</a>
+      </div>
+    );
+  }
+  if (id === 'writing' || id === 'notes') {
+    const list = id === 'writing' ? posts : notes;
+    const base = id === 'writing' ? '/posts/' : '/notes/';
+    return (
+      <div style={group}>
+        {list.map((p) => (
+          <a key={p.id} href={`${base}${p.id}`} style={prow}>
+            <span style={{ flex: 1, fontFamily: id === 'writing' ? "'Newsreader', serif" : 'inherit', fontSize: id === 'writing' ? 18 : 16, lineHeight: 1.25 }}>{p.title}</span>
+            <span style={{ fontSize: 12.5, color: 'rgba(60,60,67,.6)', whiteSpace: 'nowrap' }}>{p.date}</span>
+          </a>
+        ))}
+      </div>
+    );
+  }
+  if (id === 'radio' || id === 'recs') {
+    const radio = id === 'radio';
+    return (
+      <div style={{ ...group, padding: '26px 20px', textAlign: 'center' }}>
+        <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 28 }}>{radio ? RADIO.name : 'the shelf'}</div>
+        <div style={{ fontSize: 15, color: 'rgba(60,60,67,.7)', marginTop: 6 }}>{radio ? RADIO.when : 'books · films · records · mixtapes'}</div>
+        <a href={radio ? '/radio' : '/recs'} style={{ display: 'block', marginTop: 20, background: radio ? '#2f5bff' : '#ffd84d', color: radio ? '#fff' : '#1d1430', textDecoration: 'none', padding: '14px', borderRadius: 14, fontSize: 16, fontWeight: 600 }}>{radio ? 'launch the player' : 'open the shelf'}</a>
+      </div>
+    );
+  }
+  if (id === 'terminal') return <div style={{ margin: '0 16px' }}><Terminal actions={actions} posts={posts} compact /></div>;
+  if (id === 'contact') {
+    return (
+      <>
+        <div style={{ ...group, padding: '18px 16px', fontSize: 17, userSelect: 'all' }}>{EMAIL}</div>
+        <div style={group}>{LINKS.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer" style={prow}>{l.label}{chev}</a>)}</div>
+      </>
+    );
+  }
+  return null;
+}
