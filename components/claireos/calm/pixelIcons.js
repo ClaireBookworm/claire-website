@@ -208,6 +208,30 @@ PIXEL_ICONS.photos = {
   ],
 };
 
+// htmaa: a milled copper board with a chip — how to make (almost) anything
+PIXEL_ICONS.htmaa = {
+  bg: 'linear-gradient(160deg,#dcfbea,#8fe3c0)',
+  pal: { k: '#2a1630', c: '#e3955a', C: '#a9561f', g: '#ffd23f', b: '#2b2540', w: '#e9e4f2', s: '#c9c4d6' },
+  map: [
+    '................',
+    '.kkkkkkkkkkkkkk.',
+    '.kgccccccccccgk.',
+    '.kcccccccccccck.',
+    '.kcccscscsCCCck.',
+    '.kcccbbbbbbcCck.',
+    '.kcccbwbbbbcCck.',
+    '.kCCCbbbbbbCCgk.',
+    '.kcccbbbbbbccck.',
+    '.kcccbbbbbbccck.',
+    '.kcccscscscccck.',
+    '.kcccccCcccccck.',
+    '.kcccccCCCCCgck.',
+    '.kgccccccccccgk.',
+    '.kkkkkkkkkkkkkk.',
+    '................',
+  ],
+};
+
 export function PixelIcon({ id, size = 32 }) {
   const ic = PIXEL_ICONS[id];
   if (!ic) return null;

@@ -4,7 +4,8 @@ import s from './calm.module.css';
 import VaporwaveBackdrop from '../VaporwaveBackdrop';
 import WormLayer from './WormLayer';
 import { IdleWorm, randomWormColor } from './Worm';
-import { APPS, DOCK_APPS, appById, AppIcon, WindowBody, ON_REPEAT, RADIO, NOW_LINE } from './apps';
+import { APPS, DOCK_APPS, appById, AppIcon, WindowBody, ON_REPEAT, RADIO, NOW_LINE, READING } from './apps';
+import LockPlayer from './LockPlayer';
 import { ReaderBody, ProjectsBody, PhotosBody } from './docs';
 import { PixelIcon } from './pixelIcons';
 import { useListening, listenLabel } from './useListening';
@@ -369,6 +370,10 @@ export default function Desktop({ os, route, path, party, setParty }) {
             <span ref={(el) => { iconEls.current.photos = el; }} className={s.folderIcon}><PixelIcon id="photos" size={56} /></span>
             <span className={s.folderLabel}>photos</span>
           </button>
+          <a className={s.folder} href="https://htmaa.clairebookworm.com/" target="_blank" rel="noreferrer" aria-label="how to make (almost) anything — my fab class site, opens in a new tab" title="how to make (almost) anything" style={{ textDecoration: 'none' }}>
+            <span className={s.folderIcon}><PixelIcon id="htmaa" size={56} /></span>
+            <span className={s.folderLabel}>htmaa ↗</span>
+          </a>
         </div>
 
         {/* WINDOWS */}
@@ -428,11 +433,11 @@ export default function Desktop({ os, route, path, party, setParty }) {
           <div className={s.lockDate}>{date}</div>
           <div className={s.lockClock} suppressHydrationWarning>{time}</div>
           <div className={s.notes}>
+            <LockPlayer listen={listen} className={s.glass} compact={vp.h < 820} />
             {[
-              { app: latest ? `/posts/${latest.id}` : 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `new post: “${latest.title}”` : 'new post' },
-              { app: 'about', icon: 'radio', meta: listenLabel(listen), text: `${listen.artist} — ${listen.track}` },
               { app: 'about', icon: 'about', meta: 'right now', text: NOW_LINE },
-              { app: 'radio', icon: 'radio', meta: 'on air weekly', text: `${RADIO.name} · ${RADIO.when}` },
+              { app: latest ? `/posts/${latest.id}` : 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `new post: “${latest.title}”` : 'new post' },
+              { app: 'recs', icon: 'recs', meta: 'keep reading', text: `${READING.title} by ${READING.author}` },
             ].map((n) => (
               <button key={n.meta} type="button" className={`${s.note} ${s.glass} ${s.press}`} onClick={(e) => { e.stopPropagation(); unlock(n.app); }}>
                 <AppIcon app={appById(n.icon)} size={36} radius={10} style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,.6)' }} />

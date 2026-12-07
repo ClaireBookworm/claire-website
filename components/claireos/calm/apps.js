@@ -28,12 +28,13 @@ export const LINKS = [
 ];
 export const EMAIL = 'claire [at] angelhacks [dot] org';
 export const ON_REPEAT = [
-  { artist: 'Bleachers', track: 'Stop Making This Hurt' },
-  { artist: 'WILLOW', track: 'b i g f e e l i n g s' },
-  { artist: 'Madeon', track: 'Heavy with Hoping' },
-  { artist: 'Japanese Breakfast', track: 'Posing for Cars' },
+  { artist: 'Bleachers', track: 'Stop Making This Hurt', album: 'Take the Sadness Out of Saturday Night' },
+  { artist: 'WILLOW', track: 'b i g f e e l i n g s', album: 'lately I feel EVERYTHING' },
+  { artist: 'Madeon', track: 'Heavy with Hoping', album: 'Good Faith' },
+  { artist: 'Japanese Breakfast', track: 'Posing for Cars', album: 'Jubilee' },
 ];
 export const RADIO = { name: 'Death Car for QT', when: 'Tue 12–1AM EST · 88.1 FM WMBR' };
+export const READING = { title: 'diaspora', author: 'greg egan' };
 export const NOW_LINE = 'building next-gen brain-computer interfaces, emulating worms, and thinking about ai safety';
 const WORK = [
   { what: 'tweaking ultrasound waves', where: 'bridge neurotech', href: null },
@@ -58,15 +59,8 @@ export function AppIcon({ app, size = 50, radius = '26%', style }) {
   );
 }
 
-export function PixelFace({ size = 56, radius = 12 }) {
-  const u = size / 56;
-  return (
-    <div aria-hidden="true" style={{ width: size, height: size, flex: 'none', background: '#ffd84d', borderRadius: radius, position: 'relative', boxShadow: 'inset 0 0 0 2px rgba(29,20,48,.12)' }}>
-      <span style={{ position: 'absolute', left: 14 * u, top: 17 * u, width: 7 * u, height: 7 * u, background: '#1d1430', borderRadius: 1 }} />
-      <span style={{ position: 'absolute', left: 35 * u, top: 17 * u, width: 7 * u, height: 7 * u, background: '#1d1430', borderRadius: 1 }} />
-      <span style={{ position: 'absolute', left: 14 * u, top: 33 * u, width: 28 * u, height: 6 * u, background: '#1d1430', borderRadius: `0 0 ${6 * u}px ${6 * u}px` }} />
-    </div>
-  );
+export function Avatar({ size = 56, radius = 12 }) {
+  return <img src="/clairebookworm.jpg" alt="" width={size} height={size} style={{ width: size, height: size, flex: 'none', borderRadius: radius, objectFit: 'cover', display: 'block', boxShadow: 'inset 0 0 0 2px rgba(29,20,48,.12), 0 2px 8px rgba(29,20,48,.15)' }} />;
 }
 
 const link = { color: '#2f5bff' };
@@ -133,7 +127,7 @@ export function WindowBody({ id, posts, notes, actions }) {
     return (
       <div style={{ padding: '24px 28px 26px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <PixelFace />
+          <Avatar />
           <div>
             <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 27, lineHeight: 1 }}>claire wang</div>
             <div style={{ fontSize: 13, color: '#5b4f72', marginTop: 5 }}>neuro + cs @ MIT (on leave) · thiel fellow · sf</div>
@@ -195,6 +189,7 @@ export function WindowBody({ id, posts, notes, actions }) {
       <div style={{ padding: '30px 28px', textAlign: 'center' }}>
         <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 30 }}>the shelf</div>
         <div style={{ fontSize: 15, color: '#5b4f72', marginTop: 6 }}>books · films · records · mixtapes i keep pushing on people</div>
+        <div style={{ fontSize: 14.5, marginTop: 16 }}><span style={{ color: '#7a6f92' }}>reading now ·</span> <i>{READING.title}</i> by {READING.author}</div>
         <a href="/recs" style={{ display: 'inline-block', marginTop: 22, background: '#ffd84d', color: '#1d1430', textDecoration: 'none', padding: '12px 22px', borderRadius: 999, fontSize: 15 }}>open the shelf →</a>
       </div>
     );
@@ -238,7 +233,7 @@ export function PhoneBody({ id, posts, notes, actions }) {
     return (
       <>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '4px 24px 22px' }}>
-          <PixelFace size={84} radius={22} />
+          <Avatar size={84} radius={22} />
           <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 28, marginTop: 12 }}>claire wang</div>
           <div style={{ fontSize: 14, color: 'rgba(60,60,67,.7)', marginTop: 2 }}>neuro + cs @ MIT (on leave) · thiel fellow · sf</div>
           <p style={{ fontSize: 16, lineHeight: 1.5, margin: '14px 0 0' }}>hey! i build brain-computer interfaces. thanks for stopping by ☺</p>
@@ -292,6 +287,7 @@ export function PhoneBody({ id, posts, notes, actions }) {
       <div style={{ ...group, padding: '26px 20px', textAlign: 'center' }}>
         <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 28 }}>{radio ? RADIO.name : 'the shelf'}</div>
         <div style={{ fontSize: 15, color: 'rgba(60,60,67,.7)', marginTop: 6 }}>{radio ? RADIO.when : 'books · films · records · mixtapes'}</div>
+        {radio ? null : <div style={{ fontSize: 15, marginTop: 12 }}>reading now · <i>{READING.title}</i> by {READING.author}</div>}
         <a href={radio ? '/radio' : '/recs'} style={{ display: 'block', marginTop: 20, background: radio ? '#2f5bff' : '#ffd84d', color: radio ? '#fff' : '#1d1430', textDecoration: 'none', padding: '14px', borderRadius: 14, fontSize: 16, fontWeight: 600 }}>{radio ? 'launch the player' : 'open the shelf'}</a>
       </div>
     );

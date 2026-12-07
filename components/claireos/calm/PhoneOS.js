@@ -3,7 +3,8 @@ import { useRouter } from 'next/router';
 import p from './phone.module.css';
 import VaporwaveBackdrop from '../VaporwaveBackdrop';
 import { randomWormColor } from './Worm';
-import { APPS, appById, AppIcon, PhoneBody, PixelFace, RADIO, NOW_LINE } from './apps';
+import { APPS, appById, AppIcon, PhoneBody, Avatar, NOW_LINE, READING } from './apps';
+import LockPlayer from './LockPlayer';
 import { PhoneReader, ProjectsBody, PhotosBody } from './docs';
 import { URL_APPS } from './Desktop';
 import { useListening, listenLabel } from './useListening';
@@ -112,10 +113,9 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
   const date = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
   const latest = posts[0];
   const notesList = [
-    { app: 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `new post: “${latest.title}”` : 'new post' },
-    { app: 'about', icon: 'radio', meta: listenLabel(listen), text: `${listen.artist} — ${listen.track}` },
     { app: 'about', icon: 'about', meta: 'right now', text: NOW_LINE },
-    { app: 'radio', icon: 'radio', meta: 'on air weekly', text: `${RADIO.name} · ${RADIO.when}` },
+    { app: 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `new post: “${latest.title}”` : 'new post' },
+    { app: 'recs', icon: 'recs', meta: 'keep reading', text: `${READING.title} by ${READING.author}` },
   ];
   const cur = app ? appById(app) : null;
   const single = route && route.single && route.app === app;
@@ -144,7 +144,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
         </div>
 
         <button type="button" className={`${p.widget} ${p.glass} ${p.press}`} style={{ marginTop: 14, gap: 14, alignItems: 'center' }} onClick={(e) => openAppAt('about', e.currentTarget)}>
-          <PixelFace size={54} radius={14} />
+          <Avatar size={54} radius={14} />
           <span>
             <span style={{ display: 'block', fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 21 }}>claire wang</span>
             <span style={{ display: 'block', fontSize: 13.5, lineHeight: 1.35, opacity: 0.9 }}>{NOW_LINE}</span>
@@ -213,6 +213,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
           <div className={p.clock} suppressHydrationWarning>{time}</div>
 
           <div className={p.stack}>
+            <div style={{ marginBottom: 10 }}><LockPlayer listen={listen} className={p.glass} compact /></div>
             {notesList.map((n, i) => {
               const a = appById(n.icon);
               const hiddenBelow = !expanded && i > 2;

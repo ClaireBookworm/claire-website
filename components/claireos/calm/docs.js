@@ -97,6 +97,52 @@ export function ReaderBody({ kind, list, doc, view }) {
   );
 }
 
+// One project. Cards with `images` get a photo on top; the little strip
+// underneath swaps which photo is showing.
+function ProjectCard({ p }) {
+  const [pick, setPick] = useState(0);
+  const imgs = p.images || [];
+  const cur = imgs[pick];
+  return (
+    <div className={cur ? 'cos-pcard cos-pcard-img' : 'cos-pcard'} style={{ background: '#fff', borderRadius: 14, boxShadow: '0 1px 3px rgba(29,20,48,.08), 0 0 0 1px rgba(29,20,48,.05)', display: 'flex', flexDirection: 'column' }}>
+      {cur ? (
+        <div className="cos-pcard-media" style={{ borderRadius: 14, overflow: 'hidden' }}>
+          <a href={cur.href || p.href} target="_blank" rel="noreferrer" className="cos-photo cos-pcard-cover" style={{ position: 'relative', display: 'block', background: '#e8e2f2', overflow: 'hidden' }}>
+            <img src={`/projects/${cur.src}.webp`} alt={cur.label || p.title} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+            {cur.label ? <span className="cos-stamp" style={{ fontSize: 13 }}>{cur.label}</span> : null}
+          </a>
+          {imgs.length > 1 ? (
+            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${imgs.length}, 1fr)`, gap: 4, padding: 4 }}>
+              {imgs.map((im, i) => (
+                <button key={im.src} type="button" onClick={() => setPick(i)} onMouseEnter={() => setPick(i)} aria-label={`show ${im.label || `photo ${i + 1}`}`} style={{ padding: 0, border: 0, borderRadius: 6, overflow: 'hidden', aspectRatio: '1', cursor: 'pointer', outline: i === pick ? '2px solid #1d1430' : 'none', outlineOffset: -2, opacity: i === pick ? 1 : 0.7, background: '#e8e2f2' }}>
+                  <img src={`/projects/${im.src}.webp`} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      <div style={{ padding: '14px 15px 13px', display: 'flex', flexDirection: 'column', gap: 9, flex: 'auto' }}>
+        <a href={p.href} target="_blank" rel="noreferrer" style={{ display: 'flex', flexDirection: 'column', gap: 9, textDecoration: 'none', color: '#1d1430', flex: 1 }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ width: 32, height: 32, flex: 'none', borderRadius: 9, background: p.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, boxShadow: 'inset 0 0 0 1px rgba(29,20,48,.08)' }}>{p.glyph}</span>
+            <span style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 15.5, lineHeight: 1.15 }}>{p.title}</span>
+          </span>
+          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+            {p.tags.map((tg) => <span key={tg} style={{ fontSize: 11, color: '#7a6f92', background: 'rgba(29,20,48,.05)', borderRadius: 999, padding: '2px 8px' }}>{tg}</span>)}
+          </span>
+          <span style={{ fontSize: 13, lineHeight: 1.5, color: '#4a4460' }}>{p.blurb}</span>
+        </a>
+        {p.links && p.links.length ? (
+          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {p.links.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer" style={{ fontSize: 12.5, color: '#2f5bff', textDecoration: 'none', background: 'rgba(47,91,255,.07)', borderRadius: 999, padding: '3px 10px' }}>{l.label} ↗</a>)}
+          </span>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export function ProjectsBody({ compact }) {
   const [filter, setFilter] = useState('all');
   const list = filter === 'all' ? PROJECTS : PROJECTS.filter((p) => p.tags.includes(filter));
@@ -107,26 +153,8 @@ export function ProjectsBody({ compact }) {
           <button key={f} type="button" onClick={() => setFilter(f)} style={{ flex: 'none', border: 0, borderRadius: 999, padding: '6px 13px', font: 'inherit', fontSize: 13, cursor: 'pointer', background: filter === f ? '#1d1430' : 'rgba(29,20,48,.06)', color: filter === f ? '#fff' : '#1d1430' }}>{f}</button>
         ))}
       </div>
-      <div style={{ flex: 1, overflowY: compact ? 'visible' : 'auto', padding: 16, display: 'grid', gridTemplateColumns: compact ? '1fr' : 'repeat(auto-fill, minmax(250px, 1fr))', gap: 12, alignContent: 'start', background: compact ? 'transparent' : 'rgba(245,241,250,.6)' }}>
-        {list.map((p) => (
-          <div key={p.title} style={{ background: '#fff', borderRadius: 14, padding: '14px 15px 13px', boxShadow: '0 1px 3px rgba(29,20,48,.08), 0 0 0 1px rgba(29,20,48,.05)', display: 'flex', flexDirection: 'column', gap: 9 }}>
-            <a href={p.href} target="_blank" rel="noreferrer" style={{ display: 'flex', flexDirection: 'column', gap: 9, textDecoration: 'none', color: '#1d1430', flex: 1 }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ width: 32, height: 32, flex: 'none', borderRadius: 9, background: p.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, boxShadow: 'inset 0 0 0 1px rgba(29,20,48,.08)' }}>{p.glyph}</span>
-                <span style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 15.5, lineHeight: 1.15 }}>{p.title}</span>
-              </span>
-              <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                {p.tags.map((tg) => <span key={tg} style={{ fontSize: 11, color: '#7a6f92', background: 'rgba(29,20,48,.05)', borderRadius: 999, padding: '2px 8px' }}>{tg}</span>)}
-              </span>
-              <span style={{ fontSize: 13, lineHeight: 1.5, color: '#4a4460' }}>{p.blurb}</span>
-            </a>
-            {p.links && p.links.length ? (
-              <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                {p.links.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer" style={{ fontSize: 12.5, color: '#2f5bff', textDecoration: 'none', background: 'rgba(47,91,255,.07)', borderRadius: 999, padding: '3px 10px' }}>{l.label} ↗</a>)}
-              </span>
-            ) : null}
-          </div>
-        ))}
+      <div className="cos-pgrid" style={{ flex: 1, overflowY: compact ? 'visible' : 'auto', padding: 16, display: 'grid', gridTemplateColumns: compact ? '1fr' : 'repeat(auto-fill, minmax(250px, 1fr))', gap: 12, alignContent: 'start', background: compact ? 'transparent' : 'rgba(245,241,250,.6)' }}>
+        {list.map((p) => <ProjectCard key={p.title} p={p} />)}
       </div>
     </div>
   );

@@ -1240,3 +1240,13 @@ body:has(.radio-page) {
 @keyframes cosPhotoIn { from { opacity: 0; transform: scale(.97); } }
 /* photo captions: a camera-stamp in mono, sitting on the photo */
 .cos-stamp { position: absolute; left: 10px; bottom: 7px; right: 10px; text-align: left; font-family: 'VT323', monospace; letter-spacing: .04em; line-height: 1; color: rgba(255, 244, 228, .86); text-shadow: 0 1px 2px rgba(0,0,0,.55), 0 0 10px rgba(0,0,0,.25); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* projects: photo cards stack on narrow widths, sit side-by-side (2 columns wide) when there is room */
+.cos-pgrid { container-type: inline-size; }
+.cos-pcard-cover { aspect-ratio: 16 / 10; }
+.cos-pcard-media { border-radius: 14px 14px 0 0 !important; }
+@container (min-width: 560px) {
+  .cos-pcard-img { grid-column: span 2; flex-direction: row !important; }
+  .cos-pcard-img > .cos-pcard-media { flex: 0 0 52%; display: flex; flex-direction: column; border-radius: 14px 0 0 14px !important; }
+  .cos-pcard-img .cos-pcard-cover { aspect-ratio: auto; flex: 1; min-height: 170px; }
+}

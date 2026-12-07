@@ -30,7 +30,11 @@ const shape = (t) => ({
   track: t.name,
   artist: (t.artists || []).map((a) => a.name).join(', '),
   url: t.external_urls && t.external_urls.spotify,
+  album: (t.album && t.album.name) || null,
+  // smallest cover for the menu bar, a medium one for the lock-screen player
   art: t.album && t.album.images && t.album.images.length ? t.album.images[t.album.images.length - 1].url : null,
+  artBig: t.album && t.album.images && t.album.images.length ? (t.album.images[1] || t.album.images[0]).url : null,
+  durationMs: t.duration_ms || null,
 });
 
 async function playlist(ctx, token) {
@@ -58,7 +62,7 @@ export default async function handler(req, res) {
     if (now.status === 200) {
       const j = await now.json();
       if (j && j.item && j.currently_playing_type === 'track') {
-        return res.status(200).json({ configured: true, isPlaying: !!j.is_playing, ...shape(j.item), playlist: await playlist(j.context, token) });
+        return res.status(200).json({ configured: true, isPlaying: !!j.is_playing, progressMs: j.progress_ms || 0, at: Date.now(), ...shape(j.item), playlist: await playlist(j.context, token) });
       }
     }
 
