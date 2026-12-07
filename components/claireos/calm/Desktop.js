@@ -140,7 +140,8 @@ export default function Desktop({ os, route, path, party, setParty }) {
   const toggleMax = (id) => setWins((ws) => ws.map((w) => {
     if (w.id !== id) return w;
     if (w.max && w.prev) return { ...w, ...w.prev, max: false, prev: null, anim: 'none' };
-    return { ...w, prev: { x: w.x, y: w.y, w: w.w, h: w.h }, x: area.l, y: area.t, w: area.r - area.l, h: area.b - area.t, max: true, anim: 'none' };
+    const F = areaFor(vp.w, vp.h, false); // full screen = nearly the whole screen
+    return { ...w, prev: { x: w.x, y: w.y, w: w.w, h: w.h }, x: F.l, y: F.t, w: F.r - F.l, h: F.b - F.t, max: true, anim: 'none' };
   }));
 
   useEffect(() => {

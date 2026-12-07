@@ -1238,3 +1238,5 @@ body:has(.radio-page) {
 .cos-photo:hover img { transform: scale(1.04); filter: brightness(1.05); }
 .cos-photo-in { animation: cosPhotoIn .35s cubic-bezier(.2,1,.3,1); }
 @keyframes cosPhotoIn { from { opacity: 0; transform: scale(.97); } }
+/* photo captions: a camera-stamp in mono, sitting on the photo */
+.cos-stamp { position: absolute; left: 10px; bottom: 7px; right: 10px; text-align: left; font-family: 'VT323', monospace; letter-spacing: .04em; line-height: 1; color: rgba(255, 244, 228, .86); text-shadow: 0 1px 2px rgba(0,0,0,.55), 0 0 10px rgba(0,0,0,.25); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

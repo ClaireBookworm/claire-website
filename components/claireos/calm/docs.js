@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { PROJECTS, FILTERS } from '../../../lib/projects';
 import PHOTOS from '../../../lib/photos.json';
+import CAPTIONS from '../../../lib/photoCaptions';
 
 // Windows with real content: the writing + notes readers and the projects
 // gallery. Same data as the old full-screen pages, now living in a window.
@@ -164,17 +165,22 @@ export function PhotosBody({ compact }) {
       <div style={{ height: compact ? 'auto' : '100%', overflowY: compact ? 'visible' : 'auto', padding: compact ? '0 12px 24px' : 14, background: compact ? 'transparent' : 'rgba(245,241,250,.6)' }}>
         <div style={{ columns: compact ? '2 140px' : '3 180px', columnGap: 10 }}>
           {PHOTOS.map((ph, i) => (
-            <button key={ph.id} type="button" onClick={() => setSel(i)} aria-label={`open photo ${i + 1} of ${PHOTOS.length}`} className="cos-photo" style={{ display: 'block', width: '100%', padding: 0, border: 0, margin: '0 0 10px', borderRadius: 10, overflow: 'hidden', cursor: 'zoom-in', background: '#e8e2f2', breakInside: 'avoid', aspectRatio: `${ph.w} / ${ph.h}` }}>
-              <img src={`/photos/thumb/${ph.id}.webp`} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+            <button key={ph.id} type="button" onClick={() => setSel(i)} aria-label={`open photo ${i + 1} of ${PHOTOS.length}`} className="cos-photo" style={{ position: 'relative', display: 'block', width: '100%', padding: 0, border: 0, margin: '0 0 10px', borderRadius: 10, overflow: 'hidden', cursor: 'zoom-in', background: '#e8e2f2', breakInside: 'avoid', aspectRatio: `${ph.w} / ${ph.h}` }}>
+              <img src={`/photos/thumb/${ph.id}.webp`} alt={CAPTIONS[ph.id] || ''} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              {CAPTIONS[ph.id] ? <span className="cos-stamp" style={{ fontSize: 15 }}>{CAPTIONS[ph.id]}</span> : null}
             </button>
           ))}
         </div>
       </div>
       {sel != null ? (
-        <div style={{ position: compact ? 'fixed' : 'absolute', inset: 0, zIndex: compact ? 60 : 5, background: 'rgba(14,8,24,.94)', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: compact ? 0 : '0 0 16px 16px', overflow: 'hidden' }} onClick={() => setSel(null)}>
+        <div style={{ position: compact ? 'fixed' : 'absolute', inset: 0, zIndex: compact ? 60 : 5, background: 'rgba(14,8,24,.94)', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: compact ? 0 : '0 0 16px 16px', overflow: 'hidden', containerType: 'size' }} onClick={() => setSel(null)}>
           {/* the same photo, blurred, fills the empty sides — vertical shots stop floating in black */}
           <img src={`/photos/thumb/${PHOTOS[sel].id}.webp`} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(40px) saturate(1.3) brightness(.55)', transform: 'scale(1.15)', pointerEvents: 'none' }} />
-          <img key={PHOTOS[sel].id} className="cos-photo-in" src={`/photos/full/${PHOTOS[sel].id}.webp`} alt="" style={{ position: 'relative', maxWidth: 'calc(100% - 120px)', maxHeight: 'calc(100% - 60px)', objectFit: 'contain', borderRadius: 10, boxShadow: '0 20px 60px rgba(0,0,0,.5)' }} onClick={(e) => e.stopPropagation()} />
+          {/* sized to the photo's exact shape so the caption sits on the photo itself */}
+          <span key={PHOTOS[sel].id} className="cos-photo-in" style={{ position: 'relative', display: 'block', aspectRatio: `${PHOTOS[sel].w} / ${PHOTOS[sel].h}`, width: `min(100cqw - 120px, (100cqh - 60px) * ${(PHOTOS[sel].w / PHOTOS[sel].h).toFixed(4)})` }} onClick={(e) => e.stopPropagation()}>
+            <img src={`/photos/full/${PHOTOS[sel].id}.webp`} alt={CAPTIONS[PHOTOS[sel].id] || ''} style={{ width: '100%', height: '100%', display: 'block', objectFit: 'cover', borderRadius: 10, boxShadow: '0 20px 60px rgba(0,0,0,.5)' }} />
+            {CAPTIONS[PHOTOS[sel].id] ? <span className="cos-stamp" style={{ fontSize: 22, left: 16, bottom: 12 }}>{CAPTIONS[PHOTOS[sel].id]}</span> : null}
+          </span>
           <button type="button" aria-label="previous photo" onClick={(e) => { e.stopPropagation(); go(-1); }} style={{ ...btn, position: 'absolute', left: 12, top: '50%', marginTop: -22 }}>‹</button>
           <button type="button" aria-label="next photo" onClick={(e) => { e.stopPropagation(); go(1); }} style={{ ...btn, position: 'absolute', right: 12, top: '50%', marginTop: -22 }}>›</button>
           <button type="button" aria-label="close photo" onClick={() => setSel(null)} style={{ ...btn, position: 'absolute', right: 12, top: 12, width: 36, height: 36, fontSize: 16 }}>×</button>

@@ -812,13 +812,20 @@ button.popRow:hover {
 
 /* desktop folders (right side, under the sticker) */
 .folders {
+  /* bottom-left, under the CLAIRE OS column, where the first window never goes */
   position: absolute;
-  right: 40px;
-  top: 170px;
+  left: 52px;
+  bottom: 104px;
   z-index: 6;
   display: flex;
-  flex-direction: column;
-  gap: 18px;
+  gap: 14px;
+}
+@media (max-width: 1180px) {
+  .folders {
+    top: 52px;
+    bottom: auto;
+    left: 20px;
+  }
 }
 .folder {
   border: 0;
