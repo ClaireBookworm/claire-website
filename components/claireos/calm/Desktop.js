@@ -79,6 +79,9 @@ export default function Desktop({ os, route, path, party, setParty }) {
   });
 
   const iconEls = useRef({});
+  const glanceEl = useRef(null);
+  // on short screens the bottom-left icons would sit on the glance text; then they join the right column
+  const [leftUp, setLeftUp] = useState(false);
   const topZ = useRef(20);
   const op = useRef(null); // current drag / resize
   const pendingAnim = useRef(null);
@@ -105,14 +108,20 @@ export default function Desktop({ os, route, path, party, setParty }) {
   const LEFT_ICONS = ['photos', 'claudeapp', 'messages', 'terminal'];
   const firstPlacement = (dw, dh, A) => {
     const rect = (id) => { const el = iconEls.current[id]; return el ? el.getBoundingClientRect() : null; };
-    const right = RIGHT_ICONS.map(rect).filter((r) => r && r.width);
+    const right = [...RIGHT_ICONS, ...LEFT_ICONS].map(rect).filter((r) => r && r.width && r.left > window.innerWidth / 2);
     const rMax = right.length ? Math.min(A.r, ...right.map((r) => r.left + r.width / 2)) : A.r;
     const h = Math.min(dh, A.b - A.t);
     const y = A.t + Math.max(0, Math.min(12, A.b - A.t - h));
-    const left = LEFT_ICONS.map(rect).filter((r) => r && r.width && y + h > r.top + r.height / 2);
+    const left = LEFT_ICONS.map(rect).filter((r) => r && r.width && r.left < window.innerWidth / 2 && y + h > r.top + r.height / 2);
     const lMin = left.length ? Math.max(16, ...left.map((r) => r.left + r.width / 2)) : 16;
+    // stay clear of the glance text if a reasonably wide window still fits beside it;
+    // otherwise use the full width and slide left over the text
+    const besideGlance = rMax - Math.max(A.l, lMin);
+    if (A.l > 16 && besideGlance >= 520) {
+      const w = Math.min(dw, besideGlance);
+      return { x: Math.max(A.l, lMin) + (besideGlance - w) / 2, y, w, h };
+    }
     const w = Math.min(dw, rMax - lMin);
-    // prefer clear of the glance text (x >= A.l), centered in what's left; else slide left as needed
     const x = Math.max(lMin, Math.min(A.l + Math.max(0, (rMax - A.l - w) / 2), rMax - w));
     return { x, y, w, h };
   };
@@ -182,6 +191,13 @@ export default function Desktop({ os, route, path, party, setParty }) {
       return { ...w, w: nw, h: nh, x: Math.max(16, Math.min(w.x, vp.w - nw - 16)), y: Math.max(40, Math.min(w.y, vp.h - DOCK_H - nh)) };
     }));
   }, [vp.w, vp.h]);
+
+  useEffect(() => {
+    const g = glanceEl.current;
+    if (!g) { setLeftUp(false); return; }
+    const LEFT_ROW_H = 88 + 104; // icon row height + its distance from the bottom
+    setLeftUp(g.getBoundingClientRect().bottom + 16 > vp.h - LEFT_ROW_H);
+  }, [vp.w, vp.h, glanceOn]);
 
   // ---------- the URL decides which document window is open ----------
   useEffect(() => {
@@ -370,7 +386,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
 
         {/* GLANCE */}
         {glanceOn ? (
-          <div className={s.glance}>
+          <div className={s.glance} ref={glanceEl}>
             {party ? null : (<><div className={s.wordmark}>CLAIRE<br />OS</div><div className={s.kana}>クレア・オーエス</div></>)}
             <div className={s.glanceRows} style={party ? { marginTop: 160 } : null}>
               <div className={s.glanceRow}><span className={s.glanceKey}>now</span><span>{NOW_LINE}</span></div>
@@ -405,7 +421,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
 
         {/* DESKTOP ICONS: the marks themselves, no app tiles.
             the ones i use most sit bottom-left under the glance column; the rest on the right */}
-        {[['left', ['photos', 'htmaa', 'claudeapp', 'messages', 'terminal']], ['right', ['films', 'beli', 'flights', 'polytopia', 'rides', 'vault']]].map(([side, ids]) => (
+        {(leftUp ? [['right', ['photos', 'htmaa', 'claudeapp', 'messages', 'terminal', 'films', 'beli', 'flights', 'polytopia', 'rides', 'vault']]] : [['left', ['photos', 'htmaa', 'claudeapp', 'messages', 'terminal']], ['right', ['films', 'beli', 'flights', 'polytopia', 'rides', 'vault']]]).map(([side, ids]) => (
           <div key={side} className={side === 'left' ? s.foldersLeft : s.folders}>
             {ids.map((id) => {
               if (id === 'photos') {

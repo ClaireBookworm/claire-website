@@ -821,12 +821,12 @@ button.popRow:hover {
 .folders {
   position: absolute;
   right: 20px;
-  top: 140px;
+  top: 150px;
   bottom: 104px;
   z-index: 6;
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(auto-fill, 86px);
+  grid-template-rows: repeat(auto-fill, 92px);
   grid-auto-columns: 86px;
   column-gap: 4px;
   direction: rtl;
@@ -847,16 +847,16 @@ button.popRow:hover {
 .folder {
   border: 0;
   background: none;
-  padding: 4px 6px;
+  padding: 6px;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   cursor: pointer;
   color: #fff;
   font: inherit;
-  height: 84px;
+  height: 88px;
   box-sizing: border-box;
 }
 .folder:hover,
