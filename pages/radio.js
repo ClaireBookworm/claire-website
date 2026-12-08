@@ -234,7 +234,7 @@ export default function Radio({ weeks }) {
                   </div>
                 );
               })}
-              <div style={{ padding: '8px 12px 4px', fontSize: 14, color: '#5f6f8c' }}>{mobile ? '// tap a week, it opens below ↓' : '// click a week to open it ↗'}</div>
+              <div style={{ padding: '8px 12px 4px', fontSize: 14, color: '#5f6f8c' }}>{mobile ? '// scroll down! ↓' : '// click a week to open it ↗'}</div>
             </div>
           </div>
 

@@ -16,7 +16,8 @@ import { useListening, listenLabel, fromLine, ago } from './useListening';
 export const URL_APPS = { writing: '/writing', notes: '/notes', projects: '/gallery' };
 
 const SIZES = {
-  about: [640, 660], projects: [920, 640], writing: [980, 680], notes: [920, 660],
+  // about: x0.92 tall = 644, enough for the about text without scrolling down to 1280-wide screens
+  about: [640, 700], projects: [920, 640], writing: [980, 680], notes: [920, 660],
   radio: [480, 320], recs: [480, 330], terminal: [600, 420], contact: [460, 320], photos: [860, 640],
   // more apps open as windows too, phone-shaped except claude (desktop layout)
   claudeapp: [920, 660], spotify: [460, 680], messages: [420, 640], films: [460, 680], beli: [440, 660], flights: [460, 660], polytopia: [460, 620], rides: [420, 660], vault: [400, 460], calendar: [460, 640],
@@ -126,7 +127,10 @@ export default function Desktop({ os, route, path, party, setParty }) {
     return { x, y, w, h };
   };
   const makeWin = (id, anim, count) => {
-    const [dw, dh] = SIZES[id] || [560, 400];
+    const [bw, bh] = SIZES[id] || [560, 400];
+    // every window opens a little wider and a little shorter than its base size
+    const dw = Math.round(bw * 1.08);
+    const dh = Math.round(bh * 0.92);
     // measured now, not from state: the first window can open before state catches up
     const A = areaFor(window.innerWidth, window.innerHeight, count === 0);
     let w = Math.min(dw, A.r - A.l);
