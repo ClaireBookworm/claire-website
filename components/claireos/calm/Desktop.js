@@ -9,6 +9,8 @@ import LockPlayer from './LockPlayer';
 import { Launchpad, LaunchpadIcon, moreById, MorePreview, MoreIcon, DeskIcon } from './more';
 import { ReaderBody, ProjectsBody, PhotosBody } from './docs';
 import { PixelIcon } from './pixelIcons';
+import Spotlight from './Spotlight';
+import { AboutOS, TrashWindow, DownloadsWindow, SafariWindow } from './macapps';
 import { useListening, listenLabel, fromLine, ago } from './useListening';
 
 
@@ -20,11 +22,14 @@ const SIZES = {
   about: [640, 700], projects: [920, 640], writing: [980, 680], notes: [920, 660],
   radio: [480, 320], recs: [480, 330], terminal: [600, 420], contact: [460, 320], photos: [860, 640],
   // more apps open as windows too, phone-shaped except claude (desktop layout)
-  claudeapp: [920, 660], spotify: [460, 680], messages: [420, 640], films: [460, 680], beli: [440, 660], flights: [460, 660], polytopia: [460, 620], rides: [420, 660], vault: [400, 460], calendar: [460, 640],
+  aboutos: [470, 560], trash: [760, 480], downloads: [760, 480], safari: [820, 600],
+  claudeapp: [920, 660], spotify: [460, 680], messages: [820, 560], films: [460, 680], beli: [440, 660], flights: [460, 660], polytopia: [460, 620], rides: [420, 660], vault: [400, 460], calendar: [460, 640],
 };
 const MIN_W = 360;
 const MIN_H = 240;
-const TITLE = { writing: 'cold-brew-blog', notes: 'notes/', projects: 'projects/' };
+const TITLE = { writing: 'cold-brew-blog', notes: 'notes/', projects: 'projects/', aboutos: 'About Claire OS', trash: 'Trash', downloads: 'Downloads', safari: 'Safari' };
+// mac-only system apps (not in APPS / MORE_APPS)
+const SYS = { safari: { id: 'safari', label: 'safari' }, downloads: { id: 'downloads', label: 'downloads' }, trash: { id: 'trash', label: 'trash' }, aboutos: { id: 'aboutos', label: 'claire os' } };
 
 function useNow(ms) {
   const [now, setNow] = useState(() => new Date());
@@ -68,6 +73,8 @@ export default function Desktop({ os, route, path, party, setParty }) {
   const [wormColor] = useState(randomWormColor);
   const [city, setCity] = useState(null);
   const [pad, setPad] = useState(false); // the launchpad
+  const [spot, setSpot] = useState(false); // ⌘K search
+  const [menu, setMenu] = useState(null); // open menu-bar menu
   const [docs, setDocs] = useState({});
   const [dragging, setDragging] = useState(false);
   // worm cursor on/off (remembered). Party mode still lives in the terminal.
@@ -105,8 +112,8 @@ export default function Desktop({ os, route, path, party, setParty }) {
   // the first window (usually about) sits between the glance column and the desktop
   // icons. it may cover at most half of an icon: the right column, and the last icon
   // of the bottom-left row if the window reaches down that far.
-  const RIGHT_ICONS = ['films', 'beli', 'flights', 'polytopia', 'rides', 'vault'];
-  const LEFT_ICONS = ['photos', 'claudeapp', 'messages', 'terminal'];
+  const RIGHT_ICONS = ['downloads', 'films', 'beli', 'flights', 'polytopia', 'rides', 'vault'];
+  const LEFT_ICONS = ['photos', 'safari', 'claudeapp', 'messages', 'terminal'];
   const firstPlacement = (dw, dh, A) => {
     const rect = (id) => { const el = iconEls.current[id]; return el ? el.getBoundingClientRect() : null; };
     const right = [...RIGHT_ICONS, ...LEFT_ICONS].map(rect).filter((r) => r && r.width && r.left > window.innerWidth / 2);
@@ -306,10 +313,79 @@ export default function Desktop({ os, route, path, party, setParty }) {
     }
     if (w.id === 'projects') return <ProjectsBody />;
     if (w.id === 'photos') return <PhotosBody />;
+    if (w.id === 'aboutos') return <AboutOS />;
+    if (w.id === 'trash') return <TrashWindow />;
+    if (w.id === 'downloads') return <DownloadsWindow />;
+    if (w.id === 'safari') return <SafariWindow posts={posts} onOpenPost={(id) => router.push(`/posts/${id}`, undefined, { scroll: false })} />;
     const more = moreById(w.id);
-    if (more) return <MorePreview app={more} bare wide={w.id === 'claudeapp'} />;
+    if (more) return <MorePreview app={more} bare wide={w.id === 'claudeapp' || w.id === 'messages'} />;
     return <WindowBody id={w.id} posts={posts} notes={notes} actions={actions} />;
   };
+  // ---------- menu bar menus + keyboard ----------
+  const sleep = () => { setNp(false); setLockGone(false); setUnlocked(false); };
+  const appLabel = topWin ? (appById(topWin.id) || moreById(topWin.id) || SYS[topWin.id] || { label: topWin.id }).label : 'finder';
+  const docPath = topWin && (topWin.id === 'writing' || topWin.id === 'notes') && docs[topWin.id] && docs[topWin.id].view === 'doc' && docs[topWin.id].doc
+    ? `/${topWin.id === 'writing' ? 'posts' : 'notes'}/${docs[topWin.id].doc.id}` : topWin && URL_APPS[topWin.id];
+  const minimizeAll = () => live.forEach((w) => remove(w.id, 'min'));
+  const MENUS = [
+    { key: 'os', label: 'claire os', items: [
+      { label: 'About Claire OS', do: () => launch('aboutos') },
+      '-',
+      { label: 'Search…', key: '⌘K', do: () => setSpot(true) },
+      { label: 'Launchpad', do: () => setPad(true) },
+      '-',
+      { label: 'Sleep', do: sleep },
+      { label: 'Log Out claire…', do: logout },
+    ] },
+    { key: 'app', label: appLabel, bold: true, items: topWin ? [
+      { label: `Quit ${appLabel}`, key: 'esc', do: () => remove(topWin.id, 'close') },
+      { label: `Hide ${appLabel}`, do: () => remove(topWin.id, 'min') },
+    ] : [
+      { label: 'Open Downloads', do: () => launch('downloads') },
+      { label: 'Open Trash', do: () => launch('trash') },
+    ] },
+    { key: 'file', label: 'File', items: [
+      { label: 'Open in New Tab', off: !docPath, do: () => window.open(docPath, '_blank', 'noopener') },
+      { label: 'Copy Link', off: !docPath, do: () => { try { navigator.clipboard.writeText(window.location.origin + docPath); } catch (e) { /* ignore */ } } },
+      '-',
+      { label: 'Close Window', key: 'esc', off: !topWin, do: () => remove(topWin.id, 'close') },
+      { label: 'Close All', off: !topWin, do: () => live.forEach((w) => remove(w.id, 'close')) },
+    ] },
+    { key: 'view', label: 'View', items: [
+      { label: topWin && topWin.max ? 'Exit Full Screen' : 'Enter Full Screen', off: !topWin, do: () => toggleMax(topWin.id) },
+      { label: 'Show Desktop', off: !topWin, do: minimizeAll },
+      '-',
+      { label: 'Worm Cursor', check: wormOn, do: toggleWorm },
+      { label: 'Party Mode', check: party, do: () => setParty(!party) },
+    ] },
+    { key: 'go', label: 'Go', items: [
+      { label: 'Writing', do: () => launch('writing') },
+      { label: 'Projects', do: () => launch('projects') },
+      { label: 'Photos', do: () => launch('photos') },
+      '-',
+      { label: 'Downloads', do: () => launch('downloads') },
+      { label: 'Safari', do: () => launch('safari') },
+      { label: 'Trash', do: () => launch('trash') },
+    ] },
+  ];
+
+  useEffect(() => {
+    if (!unlocked) return undefined;
+    const typing = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setMenu(null); setSpot((v) => !v); return; }
+      if (spot || pad) return;
+      if (e.key === '/' && !typing(e.target)) { e.preventDefault(); setSpot(true); return; }
+      if (e.key === 'Escape') {
+        if (menu) { setMenu(null); return; }
+        if (np) { setNp(false); return; }
+        if (topWin && !typing(e.target)) remove(topWin.id, 'close');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+
   const title = (w) => {
     const d = docs[w.id];
     if ((w.id === 'writing' || w.id === 'notes') && d && d.view === 'doc' && d.doc) return `${TITLE[w.id]} — ${d.doc.title}`;
@@ -325,10 +401,32 @@ export default function Desktop({ os, route, path, party, setParty }) {
 
         {/* MENU BAR */}
         <div className={s.menubar}>
-          <span className={s.mbItem} aria-hidden="true"><IdleWorm length={26} width={7} color="#ff9f43" speed={0.6} /></span>
-          <span className={`${s.mbItem} ${s.brand}`}>claire os</span>
-          {topWin ? <span className={s.mbItem} style={{ fontWeight: 600 }}>{(appById(topWin.id) || moreById(topWin.id)).label}</span> : null}
+          {menu ? <div style={{ position: 'fixed', inset: 0, zIndex: -1 }} onClick={() => setMenu(null)} aria-hidden="true" /> : null}
+          {MENUS.map((m) => (
+            <span key={m.key} style={{ position: 'relative', display: 'flex' }}>
+              <button type="button" className={`${s.mbItem} ${m.key === 'os' ? s.brand : ''} ${menu === m.key ? s.mbOn : ''}`} style={m.bold ? { fontWeight: 600 } : undefined}
+                onClick={() => setMenu((v) => (v === m.key ? null : m.key))} onMouseEnter={() => { if (menu && menu !== m.key) setMenu(m.key); }} aria-haspopup="menu" aria-expanded={menu === m.key}>
+                {m.key === 'os' ? <span aria-hidden="true" style={{ display: 'flex', marginRight: 4 }}><IdleWorm length={26} width={7} color="#ff9f43" speed={0.6} /></span> : null}
+                {m.label}
+              </button>
+              {menu === m.key ? (
+                <div className={`${s.pop} ${s.popSolid}`} role="menu" style={{ left: 0, right: 'auto', top: 30, minWidth: 220, padding: 5 }}>
+                  {m.items.map((it, i) => (it === '-' ? <div key={i} style={{ height: 1, background: 'rgba(29,20,48,.1)', margin: '4px 8px' }} /> : (
+                    <button key={it.label} type="button" role="menuitem" disabled={it.off} className={s.popRow} onClick={() => { setMenu(null); it.do(); }}
+                      style={{ width: '100%', border: 0, background: 'none', font: 'inherit', fontSize: 13.5, cursor: it.off ? 'default' : 'pointer', opacity: it.off ? 0.4 : 1, display: 'flex', justifyContent: 'space-between', gap: 18, padding: '5px 10px', textAlign: 'left' }}>
+                      <span>{it.check ? '✓ ' : ''}{it.label}</span><span style={{ color: '#7a6f92', fontSize: 12 }}>{it.key || ''}</span>
+                    </button>
+                  )))}
+                </div>
+              ) : null}
+            </span>
+          ))}
+          
           <span style={{ marginLeft: 'auto' }} />
+          <button type="button" className={s.mbItem} onClick={() => setSpot(true)} aria-label="search (⌘K)" title="search everything (⌘K)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>
+            <span style={{ fontSize: 11, opacity: 0.6, marginLeft: 2 }}>⌘K</span>
+          </button>
           <span className={s.mbItem} title={demo ? 'simulated visitors (demo)' : 'other visitors show up here once multiplayer is on'}>
             <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#6fe0b0', boxShadow: '0 0 6px #6fe0b0' }} />
             {presence === 1 ? 'just you' : `${presence} worms here`}
@@ -425,7 +523,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
 
         {/* DESKTOP ICONS: the marks themselves, no app tiles.
             the ones i use most sit bottom-left under the glance column; the rest on the right */}
-        {(leftUp ? [['right', ['photos', 'htmaa', 'claudeapp', 'messages', 'terminal', 'films', 'beli', 'flights', 'polytopia', 'rides', 'vault']]] : [['left', ['photos', 'htmaa', 'claudeapp', 'messages', 'terminal']], ['right', ['films', 'beli', 'flights', 'polytopia', 'rides', 'vault']]]).map(([side, ids]) => (
+        {(leftUp ? [['right', ['photos', 'htmaa', 'safari', 'claudeapp', 'messages', 'terminal', 'downloads', 'films', 'beli', 'flights', 'polytopia', 'rides', 'vault']]] : [['left', ['photos', 'htmaa', 'safari', 'claudeapp', 'messages', 'terminal']], ['right', ['downloads', 'films', 'beli', 'flights', 'polytopia', 'rides', 'vault']]]).map(([side, ids]) => (
           <div key={side} className={side === 'left' ? s.foldersLeft : s.folders}>
             {ids.map((id) => {
               if (id === 'photos') {
@@ -444,7 +542,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
                   </a>
                 );
               }
-              const a = moreById(id) || appById(id);
+              const a = moreById(id) || appById(id) || SYS[id];
               if (!a) return null;
               return (
                 <button key={id} type="button" className={s.folder} onClick={() => launch(id)} aria-label={`open ${a.label}`}>
@@ -477,7 +575,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
                 </div>
                 <span className={s.winTitle}>{title(w)}</span>
               </div>
-              <div className={s.winBody} style={{ flex: 1, minHeight: 0, overflowY: docApp || w.id === 'terminal' || w.id === 'claudeapp' ? 'hidden' : 'auto' }}>
+              <div className={s.winBody} style={{ flex: 1, minHeight: 0, overflowY: docApp || ['terminal', 'claudeapp', 'messages', 'trash', 'downloads', 'safari'].includes(w.id) ? 'hidden' : 'auto' }}>
                 {body(w)}
               </div>
               {['t', 'r', 'b', 'l', 'tl', 'tr', 'bl', 'br'].map((k) => (
@@ -514,9 +612,15 @@ export default function Desktop({ os, route, path, party, setParty }) {
               <span className={s.dockLabel}>more</span>
               <span className={s.dot} style={{ opacity: 0 }} />
             </button>
+            <button type="button" className={s.dockBtn} onClick={() => launch('trash')} aria-label="open the trash">
+              <span ref={(el) => { iconEls.current.trash = el; }} className={`${s.dockIcon} ${bounce === 'trash' ? s.bounce : ''}`}><AppIcon app={SYS.trash} size={52} /></span>
+              <span className={s.dockLabel}>trash</span>
+              <span className={s.dot} style={{ opacity: live.some((w) => w.id === 'trash') ? 1 : 0 }} />
+            </button>
           </nav>
         </div>
         <Launchpad open={pad} onClose={() => setPad(false)} onOpen={(id) => { setPad(false); launch(id); }} />
+        <Spotlight open={spot} onClose={() => setSpot(false)} posts={posts} notes={notes} onApp={(id) => launch(id)} onRoute={(u) => router.push(u, undefined, { scroll: false })} />
 
       </div>
 

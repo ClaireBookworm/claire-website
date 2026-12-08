@@ -33,3 +33,4 @@ yarn-error.log*
 # vercel
 .vercel
 __pycache__/
+public/search-index.json

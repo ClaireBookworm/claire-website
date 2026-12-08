@@ -19,10 +19,11 @@ export default function ClaireOS({ os, route, path }) {
   // the page behind the OS is navy too: iOS Safari tints its top and bottom bars
   // from what it sees at the edges, and the site css paints body blue/black
   useEffect(() => {
+    // and no pull-to-refresh / rubber-banding: it's an OS, not a page
     const el = [document.documentElement, document.body];
-    const prev = el.map((e) => e.style.backgroundColor);
-    el.forEach((e) => { e.style.backgroundColor = WALL; });
-    return () => el.forEach((e, i) => { e.style.backgroundColor = prev[i]; });
+    const prev = el.map((e) => [e.style.backgroundColor, e.style.overscrollBehavior]);
+    el.forEach((e) => { e.style.backgroundColor = WALL; e.style.overscrollBehavior = 'none'; });
+    return () => el.forEach((e, i) => { [e.style.backgroundColor, e.style.overscrollBehavior] = prev[i]; });
   }, []);
 
   useEffect(() => {

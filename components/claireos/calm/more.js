@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppIcon, ON_REPEAT, TILE_SHADOW } from './apps';
 import { useListening, listenLabel } from './useListening';
+import { MacMessages } from './macapps';
 import { PixelIcon, NIGHT, ACCENTS } from './pixelIcons';
 import { SHOW_DRAFTS, DRAFTS, LYFT, PEOPLE, FILMS, BELI, RESTAURANTS, CALENDAR, CLAUDE_CHATS, AIRPORTS, TRIPS, CITY, PASSPORT, LINKS_MORE } from '../../../lib/moreApps';
 
@@ -265,7 +266,8 @@ function GroupAvatar({ size = 46 }) {
   );
 }
 const domainOf = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
-function MessagesMini() {
+function MessagesMini({ wide }) {
+  if (wide) return <MacMessages />; // desktop window: the mac layout
   const pinned = PEOPLE.filter((x) => x.group);
   const rest = PEOPLE.filter((x) => !x.group);
   const row = { display: 'flex', alignItems: 'center', gap: 12, padding: '2px 0', color: '#000', textDecoration: 'none' };
@@ -423,7 +425,7 @@ function FlightsMini() {
   const yr = (w) => w.split(' ')[1];
   const title = (t) => (t.path[t.path.length - 1] === t.path[0] ? `${CITY[t.path[0]]} to ${CITY[t.path[1]]} & back` : `${CITY[t.path[0]]} to ${CITY[t.path[t.path.length - 1]]}`);
   return (
-    <div style={{ borderRadius: 18, overflow: 'hidden', background: '#000' }}>
+    <div style={{ borderRadius: 18, overflow: 'hidden', background: '#fff' }}>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block' }} aria-label="map of trips">
         <defs>
           <radialGradient id="globe" cx="50%" cy="110%" r="95%"><stop offset="0" stopColor="#1d4a7a" /><stop offset=".7" stopColor="#0d2240" /><stop offset="1" stopColor="#050a14" /></radialGradient>
@@ -589,7 +591,7 @@ export const MORE_APPS = [
   { id: 'claudeapp', mark: '#ffb38a', label: 'claude', theme: { bg: '#faf9f5', fg: '#1f1e1d', sub: '#87867f' }, brand: ['#e89a7c', '#c4613f'], logo: 'claude', Mini: ClaudeMini },
   { id: 'films', mark: 'linear-gradient(90deg,#ffb38a 0 34%,#7fe0c0 34% 66%,#8fc8ff 66%)', label: 'letterboxd', theme: { bg: '#14181c', fg: '#ffffff', sub: '#9ab' }, brand: ['#3a4654', '#14181c'], logo: 'letterboxd', href: 'https://letterboxd.com/clairebookworm/', Mini: FilmsMini },
   { id: 'beli', label: 'beli', theme: { bg: '#ffffff', fg: '#111111', sub: '#666666' }, Mini: BeliMini },
-  { id: 'flights', label: 'flighty', theme: { bg: '#03050a', fg: '#ffffff', sub: '#9fb4ff' }, Mini: FlightsMini },
+  { id: 'flights', label: 'flighty', theme: { bg: '#ffffff', fg: '#1d1430', sub: '#7a6f92' }, Mini: FlightsMini },
   { id: 'polytopia', label: 'polytopia', theme: { bg: '#05050a', fg: '#ffffff', sub: '#c9c4d6' }, Mini: PolyMini },
   { id: 'rides', mark: '#ff8fb8', label: 'lyft', brand: ['#ff4fd8', '#c2008f'], logo: 'lyft', theme: { bg: '#ffffff', fg: '#1a1225', sub: '#6b6478' }, Mini: LyftMini },
   { id: 'vault', label: '1pass', theme: { bg: '#efefef', fg: '#111111', sub: '#777777' }, Mini: VaultMini },

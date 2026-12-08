@@ -454,6 +454,73 @@ PIXEL_ICONS.instagram = {
   ],
 };
 
+PIXEL_ICONS.trash = {
+  bg: '#16224a',
+  pal: {"k": "#2a1630", "w": "#e9edf5", "g": "#9aa6c0", "m": "#c9d1e3"},
+  map: [
+    '................',
+    '......kkkk......',
+    '.....kwwwwk.....',
+    '..kkkkkkkkkkkk..',
+    '..kwwwwwwwwwwk..',
+    '..kkkkkkkkkkkk..',
+    '...kmgmmgmmgmk..',
+    '...kmgmmgmmgmk..',
+    '...kmgmmgmmgmk..',
+    '...kmgmmgmmgmk..',
+    '...kmgmmgmmgmk..',
+    '...kmgmmgmmgmk..',
+    '....kgmmgmmgk...',
+    '....kmmmmmmmk...',
+    '....kkkkkkkkk...',
+    '................',
+  ],
+};
+PIXEL_ICONS.downloads = {
+  bg: '#16224a',
+  pal: {"k": "#2a1630", "y": "#7fb4ff", "b": "#4f86e8", "w": "#ffffff"},
+  map: [
+    '................',
+    '.kkkkk..........',
+    '.kyyyykkkkkkkk..',
+    '.kyyyyyyyyyyyyk.',
+    '.kkkkkkkkkkkkkk.',
+    '.kbbbbbbbbbbbbk.',
+    '.kbbbbbwwbbbbbk.',
+    '.kbbbbbwwbbbbbk.',
+    '.kbbbbbwwbbbbbk.',
+    '.kbbbwwwwwwbbbk.',
+    '.kbbbbwwwwbbbbk.',
+    '.kbbbbbwwbbbbbk.',
+    '.kbbbbbbbbbbbbk.',
+    '.kkkkkkkkkkkkkk.',
+    '................',
+    '................',
+  ],
+};
+PIXEL_ICONS.safari = {
+  bg: '#16224a',
+  pal: {"k": "#2a1630", "b": "#4fb3ff", "w": "#ffffff", "r": "#ff5a5f", "g": "#cfe8ff"},
+  map: [
+    '................',
+    '.....kkkkkk.....',
+    '...kkbbwbbbkk...',
+    '..kbbbbbbbbbbk..',
+    '..kbbbbbbbbrbk..',
+    '.kbwbbbbbbrrbbk.',
+    '.kbbbbbbbrrrbbk.',
+    '.kbbbbbbrrrbbbk.',
+    '.kwbbbbwgwbbbwk.',
+    '.kbbbbgggbbbbbk.',
+    '.kbbbbggbbbbbbk.',
+    '..kbbggbbbbbbk..',
+    '..kbbgbbbbbbbk..',
+    '...kkbbbbwbkk...',
+    '.....kkkkkk.....',
+    '................',
+  ],
+};
+
 // night palette: every sprite is redrawn in one pastel accent picked from its
 // own dominant hue, so the icons keep their identity on the uniform navy tiles
 export const NIGHT = { navy: '#0b1530', tile: '#16224a', ink: '#dfe6ff' };

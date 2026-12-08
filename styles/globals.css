@@ -1275,3 +1275,24 @@ body:has(.radio-page) {
 
 /* more apps fill their screen: no inner frames */
 .cos-full > div { border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- claire os spotlight (⌘K) ---------- */
+.cos-spot { position: fixed; inset: 0; z-index: 9500; background: rgba(5, 10, 26, .28); display: flex; justify-content: center; align-items: flex-start; padding-top: 16vh; animation: cosFade .12s ease-out both; }
+@keyframes cosFade { from { opacity: 0; } to { opacity: 1; } }
+.cos-spot-box { width: min(660px, 92vw); border-radius: 16px; overflow: hidden; background: rgba(18, 28, 60, .82); -webkit-backdrop-filter: blur(28px) saturate(160%); backdrop-filter: blur(28px) saturate(160%); border: 1px solid rgba(143, 166, 227, .28); box-shadow: 0 24px 60px rgba(0, 0, 0, .45); color: #e6ecff; font-family: 'Space Grotesk', system-ui, sans-serif; animation: cosSpotIn .16s cubic-bezier(.2, 1, .3, 1) both; }
+@keyframes cosSpotIn { from { transform: translateY(-6px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+.cos-spot-field { display: flex; align-items: center; gap: 12px; padding: 14px 18px; }
+.cos-spot-field input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: #fff; font: inherit; font-size: 21px; }
+.cos-spot-field input::placeholder { color: rgba(201, 214, 255, .45); }
+.cos-spot-field kbd { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: rgba(201, 214, 255, .6); border: 1px solid rgba(143, 166, 227, .3); border-radius: 6px; padding: 2px 6px; }
+.cos-spot-list { max-height: min(56vh, 460px); overflow-y: auto; border-top: 1px solid rgba(143, 166, 227, .18); padding: 6px 8px 8px; }
+.cos-spot-group { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(201, 214, 255, .5); padding: 10px 10px 4px; }
+.cos-spot-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; background: none; color: inherit; font: inherit; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
+.cos-spot-row.on { background: #2f5bff; }
+.cos-spot-ic { width: 26px; height: 26px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #ffb38a; }
+.cos-spot-title { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cos-spot-snip { display: block; font-size: 12.5px; color: rgba(214, 224, 255, .72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.cos-spot-snip mark { background: rgba(255, 210, 122, .35); color: #fff; border-radius: 3px; padding: 0 1px; }
+.cos-spot-sub { flex: none; font-size: 12px; color: rgba(201, 214, 255, .55); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cos-spot-row.on .cos-spot-sub, .cos-spot-row.on .cos-spot-snip { color: rgba(255, 255, 255, .85); }
+.cos-spot-hint, .cos-spot-empty { padding: 10px 20px 14px; font-size: 12.5px; color: rgba(201, 214, 255, .55); border-top: 1px solid rgba(143, 166, 227, .14); }

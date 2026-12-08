@@ -1,0 +1,229 @@
+import { useEffect, useState } from 'react';
+import { PixelIcon } from './pixelIcons';
+import { Avatar, READING, LINKS, NOW_LINE } from './apps';
+import { PEOPLE } from '../../../lib/moreApps';
+import { PROJECTS } from '../../../lib/projects';
+
+// Desktop-only apps that make Claire OS act like a mac: About This Mac,
+// Finder windows (Trash, Downloads), Safari, and the mac layout of Messages.
+// Everything listed in them is real: things removed in the redesign, files
+// that are actually on the site, links she actually keeps.
+
+const mac = { bg: '#ffffff', side: '#f3f2f7', line: '#e4e2ea', ink: '#1d1430', sub: '#7a7590', blue: '#2f6bff', sans: "-apple-system, 'SF Pro Text', 'Space Grotesk', system-ui, sans-serif" };
+const domain = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+/* ---------- about this mac ---------- */
+export function AboutOS() {
+  const [up, setUp] = useState(0);
+  useEffect(() => {
+    const t0 = Date.now();
+    const id = setInterval(() => setUp(Math.floor((Date.now() - t0) / 1000)), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const rows = [
+    ['owner', 'claire wang'],
+    ['chip', 'one human brain (~86 billion neurons)'],
+    ['currently running', NOW_LINE],
+    ['startup disk', 'MIT (on leave)'],
+    ['location', 'san francisco'],
+    ['reading', `${READING.title}, ${READING.author}`],
+    ['serial number', 'clairebookworm'],
+    ['uptime', `${Math.floor(up / 60)}m ${up % 60}s (since you got here)`],
+  ];
+  return (
+    <div style={{ padding: '26px 30px 24px', fontFamily: mac.sans, color: mac.ink, textAlign: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'center' }}><Avatar size={88} radius={22} /></div>
+      <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 30, marginTop: 14 }}>claire os</div>
+      <div style={{ fontSize: 12.5, color: mac.sub, marginTop: 2 }}>version 2.0 “neurons” · built dec 2026</div>
+      <div style={{ margin: '18px auto 0', maxWidth: 420, textAlign: 'left', fontSize: 13 }}>
+        {rows.map(([k, v]) => (
+          <div key={k} style={{ display: 'flex', gap: 14, padding: '4px 0' }}>
+            <span style={{ width: 128, flex: 'none', textAlign: 'right', color: mac.sub }}>{k}</span>
+            <span style={{ flex: 1 }}>{v}</span>
+          </div>
+        ))}
+      </div>
+      <div style={{ fontSize: 11.5, color: mac.sub, marginTop: 18 }}>™ and © 2026 claire wang. all rights reserved. please don’t steal my worm.</div>
+    </div>
+  );
+}
+
+/* ---------- finder (trash + downloads) ---------- */
+const OLD_WALL = 'linear-gradient(180deg, #160829 0%, #2b1150 46%, #6e2a7c 66%, #e8678f 84%, #ffb36b 100%)';
+const OLD_TILES = ['#ffc94d', '#6cc3ff', '#ff9466', '#ff74c4', '#86dc72', '#a587ff', '#4fdcc4', '#dba574'];
+
+const TRASH = [
+  { name: 'sunset wallpaper.png', kind: 'PNG image', note: 'the pink-and-orange sunset this desktop used to have. replaced by neurons, dec 2026.',
+    preview: <div style={{ width: '100%', aspectRatio: '16 / 10', borderRadius: 8, background: OLD_WALL, position: 'relative', overflow: 'hidden' }}><span style={{ position: 'absolute', left: '50%', bottom: '18%', width: '42%', aspectRatio: '1', transform: 'translateX(-50%)', borderRadius: '50%', background: 'linear-gradient(180deg,#ffe08a,#ff8fa8 70%)', opacity: 0.55, WebkitMaskImage: 'linear-gradient(180deg,#000 0 52%,transparent 52%), repeating-linear-gradient(180deg,#000 0 8px,transparent 8px 12px)' }} /></div> },
+  { name: 'pink wordmark.png', kind: 'PNG image', note: 'the old CLAIRE OS lettering: hot pink with a blue shadow. too loud.',
+    preview: <div style={{ width: '100%', borderRadius: 8, background: '#2b1150', padding: '18px 0', textAlign: 'center', fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 40, color: '#ff6ec7', textShadow: '4px 4px 0 #2f5bff', lineHeight: 0.95 }}>CLAIRE<br />OS</div> },
+  { name: 'rainbow app tiles', kind: 'folder', note: 'every app used to get its own bright tile. now they all share one navy tile.',
+    preview: <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>{OLD_TILES.map((c) => <span key={c} style={{ aspectRatio: '1', borderRadius: '24%', background: c }} />)}</div> },
+  { name: 'contact.app', kind: 'application', note: 'removed from the dock. my email lives at the bottom of about_me.txt now.', icon: 'contact' },
+  { name: 'vault.app', kind: 'application', note: 'renamed to 1pass. same lock, same lack of a password.', icon: 'vault' },
+];
+
+const DOWNLOADS = [
+  ...[['blonk-cover', 'blonk, my htmaa final project'], ['htmaa-chair', 'cnc’d chair that’s also a bookshelf'], ['htmaa-bracelet', '3d-scanned + printed bracelet'], ['htmaa-pcb', 'a milled pcb'], ['htmaa-edm', 'edm’d puzzle, wildcard week'], ['angelhacks', 'angelhacks'], ['sinerider', 'sinerider']]
+    .map(([f, note]) => ({ name: `${f}.webp`, kind: 'WebP image', note, preview: <img src={`/projects/${f}.webp`} alt="" style={{ width: '100%', borderRadius: 8, display: 'block' }} /> })),
+  { name: 'PRISM preprint.pdf', kind: 'PDF (opens biorxiv)', note: 'the e11 bio paper i made figures for.', href: (PROJECTS.find((p) => p.title === 'E11 Bio') || { links: [{}] }).links[0].href, icon: 'notes' },
+  { name: 'neurons wallpaper.png', kind: 'PNG image', note: 'this desktop’s wallpaper. dithered by a python script.', preview: <img src="/wall/neurons-desk.png" alt="" style={{ width: '100%', borderRadius: 8, display: 'block', imageRendering: 'pixelated' }} /> },
+  { name: 'clairebookworm.jpg', kind: 'JPEG image', note: 'me, as batman pikachu.', preview: <img src="/clairebookworm.jpg" alt="" style={{ width: '60%', borderRadius: 12, display: 'block', margin: '0 auto' }} /> },
+];
+
+function Finder({ title, items, footer }) {
+  const [sel, setSel] = useState(0);
+  const it = items[sel];
+  const glyph = (x) => (x.icon ? <PixelIcon id={x.icon} size={20} /> : x.kind === 'folder' ? <PixelIcon id="downloads" size={20} /> : <PixelIcon id="photos" size={20} />);
+  return (
+    <div style={{ display: 'flex', height: '100%', fontFamily: mac.sans, color: mac.ink, fontSize: 13, background: mac.bg }}>
+      <div style={{ width: 150, flex: 'none', background: mac.side, borderRight: `1px solid ${mac.line}`, padding: '12px 8px' }}>
+        <div style={{ fontSize: 11, color: mac.sub, padding: '0 8px 6px', fontWeight: 600 }}>Favorites</div>
+        {['Desktop', 'Downloads', 'Trash'].map((f) => (
+          <div key={f} style={{ padding: '5px 8px', borderRadius: 6, background: f === title ? '#dfe3f3' : 'none', display: 'flex', alignItems: 'center', gap: 7 }}>
+            <PixelIcon id={f === 'Trash' ? 'trash' : f === 'Downloads' ? 'downloads' : 'photos'} size={15} />{f}
+          </div>
+        ))}
+      </div>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ display: 'flex', fontSize: 11.5, color: mac.sub, padding: '8px 14px', borderBottom: `1px solid ${mac.line}` }}><span style={{ flex: 1 }}>Name</span><span style={{ width: 120 }}>Kind</span></div>
+        <div style={{ flex: 1, overflowY: 'auto' }}>
+          {items.map((x, i) => (
+            <button key={x.name} type="button" onClick={() => setSel(i)} onDoubleClick={() => x.href && window.open(x.href, '_blank', 'noopener')}
+              style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', border: 0, font: 'inherit', textAlign: 'left', padding: '5px 14px', cursor: 'default', background: i === sel ? mac.blue : i % 2 ? '#f7f7fa' : '#fff', color: i === sel ? '#fff' : mac.ink }}>
+              {glyph(x)}<span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.name}</span><span style={{ width: 120, opacity: 0.7 }}>{x.kind}</span>
+            </button>
+          ))}
+        </div>
+        {footer}
+      </div>
+      <div style={{ width: 230, flex: 'none', borderLeft: `1px solid ${mac.line}`, padding: 14, overflowY: 'auto', background: '#fbfbfd' }}>
+        {it.preview || <div style={{ display: 'flex', justifyContent: 'center', padding: '14px 0' }}>{it.icon ? <PixelIcon id={it.icon} size={72} /> : null}</div>}
+        <div style={{ fontWeight: 600, marginTop: 12, wordBreak: 'break-word' }}>{it.name}</div>
+        <div style={{ color: mac.sub, fontSize: 12, marginTop: 2 }}>{it.kind}</div>
+        <div style={{ marginTop: 10, lineHeight: 1.45 }}>{it.note}</div>
+        {it.href ? <a href={it.href} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 10, color: mac.blue }}>open ↗</a> : null}
+      </div>
+    </div>
+  );
+}
+
+export function TrashWindow() {
+  const [tried, setTried] = useState(0);
+  const lines = ['are you sure? these are memories.', 'no. i’m sentimental.', 'the trash is load-bearing.'];
+  return (
+    <Finder title="Trash" items={TRASH} footer={(
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 14px', borderTop: `1px solid ${mac.line}`, fontSize: 12 }}>
+        <span style={{ color: mac.sub }}>{TRASH.length} items, removed in the dec 2026 redesign</span>
+        <span style={{ marginLeft: 'auto', color: '#c2187a' }}>{tried ? lines[Math.min(tried - 1, lines.length - 1)] : ''}</span>
+        <button type="button" onClick={() => setTried((t) => t + 1)} style={{ border: `1px solid ${mac.line}`, background: '#fff', borderRadius: 6, padding: '3px 10px', font: 'inherit', cursor: 'pointer' }}>Empty</button>
+      </div>
+    )} />
+  );
+}
+
+export function DownloadsWindow() {
+  return <Finder title="Downloads" items={DOWNLOADS} footer={<div style={{ padding: '8px 14px', borderTop: `1px solid ${mac.line}`, fontSize: 12, color: mac.sub }}>{DOWNLOADS.length} items · double-click the pdf to open it</div>} />;
+}
+
+/* ---------- safari ---------- */
+export function SafariWindow({ posts, onOpenPost }) {
+  const [url, setUrl] = useState('');
+  const friends = PEOPLE.filter((x) => x.url);
+  const mine = [{ name: 'htmaa', url: 'https://htmaa.clairebookworm.com/' }, ...LINKS.map((l) => ({ name: l.label, url: l.href }))];
+  const go = (e) => {
+    e.preventDefault();
+    const u = url.trim();
+    if (!u) return;
+    window.open(/^https?:\/\//.test(u) ? u : /\.\w{2,}/.test(u) && !/\s/.test(u) ? `https://${u}` : `https://duckduckgo.com/?q=${encodeURIComponent(u)}`, '_blank', 'noopener');
+  };
+  const tile = (x) => (
+    <a key={x.url} href={x.url} target="_blank" rel="noreferrer" style={{ width: 76, textAlign: 'center', textDecoration: 'none', color: mac.ink }}>
+      <span style={{ display: 'flex', width: 56, height: 56, margin: '0 auto', borderRadius: 12, alignItems: 'center', justifyContent: 'center', fontSize: x.emoji ? 26 : 22, fontWeight: 600, background: x.c ? `linear-gradient(180deg, ${x.c[0]}, ${x.c[1]})` : '#e9eaf2', color: 'rgba(0,0,0,.55)', boxShadow: '0 1px 3px rgba(0,0,0,.12)' }}>{x.emoji || x.name[0].toUpperCase()}</span>
+      <span style={{ display: 'block', fontSize: 11.5, marginTop: 5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.name}</span>
+    </a>
+  );
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', fontFamily: mac.sans, color: mac.ink, background: '#f6f6f9' }}>
+      <form onSubmit={go} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 14px', background: '#ecebf1', borderBottom: `1px solid ${mac.line}` }}>
+        <span style={{ color: mac.sub, fontSize: 16, letterSpacing: 4 }}>‹ ›</span>
+        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Search or enter website name" aria-label="address bar" style={{ flex: 1, border: 0, borderRadius: 8, padding: '6px 12px', font: 'inherit', fontSize: 13, background: '#fff', textAlign: 'center', outline: 'none' }} />
+        <span style={{ color: mac.sub, fontSize: 14 }}>⤴︎</span>
+      </form>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '22px 30px' }}>
+        <div style={{ fontWeight: 700, fontSize: 18 }}>Favorites</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px 6px', marginTop: 12 }}>{friends.map(tile)}</div>
+        <div style={{ fontWeight: 700, fontSize: 18, marginTop: 24 }}>Mine</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px 6px', marginTop: 12 }}>{mine.map(tile)}</div>
+        <div style={{ fontWeight: 700, fontSize: 18, marginTop: 24 }}>Reading List</div>
+        <div style={{ marginTop: 8, background: '#fff', borderRadius: 12, overflow: 'hidden', border: `1px solid ${mac.line}` }}>
+          <div style={{ padding: '10px 14px', borderBottom: `1px solid ${mac.line}`, fontSize: 13.5 }}><b style={{ fontWeight: 600 }}>{READING.title}</b> <span style={{ color: mac.sub }}>· {READING.author} · reading now</span></div>
+          {(posts || []).slice(0, 3).map((p) => (
+            <button key={p.id} type="button" onClick={() => onOpenPost(p.id)} style={{ display: 'flex', width: '100%', textAlign: 'left', border: 0, borderBottom: `1px solid ${mac.line}`, background: 'none', font: 'inherit', fontSize: 13.5, padding: '10px 14px', cursor: 'pointer', color: mac.ink }}>
+              <span style={{ flex: 1 }}>{p.title}</span><span style={{ color: mac.sub, fontSize: 12 }}>my blog · {p.date}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- messages, mac layout ---------- */
+function Avatar44({ x, size = 40 }) {
+  if (x.group || x.gc) {
+    const s = size * 0.62;
+    const dot = { position: 'absolute', width: s, height: s, borderRadius: '50%', background: 'linear-gradient(180deg,#a5a9b4,#858a96)' };
+    return <span style={{ width: size, height: size, position: 'relative', flex: 'none' }}><span style={{ ...dot, left: 0, top: 0 }} /><span style={{ ...dot, right: 0, bottom: 0, border: '2px solid #fff' }} /></span>;
+  }
+  return <span style={{ width: size, height: size, borderRadius: '50%', flex: 'none', background: `linear-gradient(180deg, ${x.c[0]}, ${x.c[1]})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: x.emoji ? size * 0.5 : size * 0.38, fontWeight: 600, color: 'rgba(0,0,0,.5)' }}>{x.emoji || x.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</span>;
+}
+export function MacMessages() {
+  const all = [...PEOPLE.filter((x) => !x.group), ...PEOPLE.filter((x) => x.group)];
+  const [sel, setSel] = useState(PEOPLE.find((x) => x.url) || PEOPLE[0]);
+  return (
+    <div style={{ display: 'flex', height: '100%', fontFamily: mac.sans, color: mac.ink, background: '#fff' }}>
+      <div style={{ width: 250, flex: 'none', background: mac.side, borderRight: `1px solid ${mac.line}`, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ padding: '10px 12px 6px' }}><div style={{ background: '#e6e5ec', borderRadius: 8, padding: '5px 10px', fontSize: 13, color: mac.sub }}>⌕ Search</div></div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4, padding: '6px 8px 10px' }}>
+          {PEOPLE.filter((x) => x.group).map((g) => (
+            <button key={g.name} type="button" onClick={() => setSel(g)} style={{ border: 0, background: sel === g ? '#dfe3f3' : 'none', borderRadius: 10, padding: '6px 2px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, cursor: 'pointer', font: 'inherit', color: mac.ink }}>
+              <Avatar44 x={g} size={38} /><span style={{ fontSize: 10.5, lineHeight: 1.15, textAlign: 'center' }}>{g.name}</span>
+            </button>
+          ))}
+        </div>
+        <div style={{ flex: 1, overflowY: 'auto' }}>
+          {all.filter((x) => !x.group).map((x) => (
+            <button key={x.name} type="button" onClick={() => setSel(x)} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', border: 0, font: 'inherit', textAlign: 'left', padding: '7px 12px', cursor: 'pointer', background: sel === x ? mac.blue : 'none', color: sel === x ? '#fff' : mac.ink }}>
+              <Avatar44 x={x} size={36} />
+              <span style={{ minWidth: 0 }}>
+                <span style={{ display: 'block', fontWeight: 600, fontSize: 13.5 }}>{x.name}</span>
+                <span style={{ display: 'block', fontSize: 12, opacity: 0.7, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.url ? domain(x.url) : x.gc ? 'group chat' : ' '}</span>
+              </span>
+            </button>
+          ))}
+          <iframe src="https://overengineering.kognise.dev/embed/claire?text_color=%238e8e93&border_color=transparent&link_color=%232f6bff&on_link_color=%23ffffff" title="overengineeRING embed" width="100%" height="100" frameBorder="0" style={{ display: 'block', border: 0, marginTop: 8 }} />
+        </div>
+      </div>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ padding: '10px 16px', borderBottom: `1px solid ${mac.line}`, display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Avatar44 x={sel} size={30} /><b style={{ fontWeight: 600, fontSize: 14 }}>{sel.name}</b>
+        </div>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
+          {sel.url ? (
+            <>
+              <div style={{ fontSize: 12, color: mac.sub }}>our texts stay private. here’s their corner of the internet:</div>
+              <a href={sel.url} target="_blank" rel="noreferrer" style={{ display: 'block', width: 300, borderRadius: 18, overflow: 'hidden', textDecoration: 'none', color: mac.ink, background: '#e9e9ee', textAlign: 'left' }}>
+                <span style={{ display: 'flex', height: 140, alignItems: 'center', justifyContent: 'center', fontSize: 54, background: sel.c ? `linear-gradient(180deg, ${sel.c[0]}, ${sel.c[1]})` : '#dcdce4' }}>{sel.emoji || sel.name[0].toUpperCase()}</span>
+                <span style={{ display: 'block', padding: '10px 14px' }}><b style={{ display: 'block', fontWeight: 600, fontSize: 14 }}>{sel.name}’s website</b><span style={{ fontSize: 12.5, color: mac.sub }}>{domain(sel.url)} ↗</span></span>
+              </a>
+            </>
+          ) : (
+            <div style={{ fontSize: 13, color: mac.sub, maxWidth: 260 }}>{sel.group || sel.gc ? 'a group chat. what happens in the gc stays in the gc.' : `${sel.name} doesn’t have a website (yet). say hi to them in real life.`}</div>
+          )}
+        </div>
+        <div style={{ padding: '10px 16px 14px' }}><div style={{ border: `1px solid ${mac.line}`, borderRadius: 18, padding: '6px 14px', fontSize: 13, color: '#b1aec0' }}>iMessage</div></div>
+      </div>
+    </div>
+  );
+}
