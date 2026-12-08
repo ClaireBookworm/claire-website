@@ -268,30 +268,28 @@ const domainOf = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 function MessagesMini() {
   const pinned = PEOPLE.filter((x) => x.group);
   const rest = PEOPLE.filter((x) => !x.group);
-  const row = { display: 'flex', alignItems: 'center', gap: 12, padding: '7px 0', color: '#000', textDecoration: 'none' };
+  const row = { display: 'flex', alignItems: 'center', gap: 12, padding: '2px 0', color: '#000', textDecoration: 'none' };
   return (
     <div style={{ background: '#fff', color: '#000', padding: '0 16px 18px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', color: '#0a7cff', fontSize: 16, padding: '2px 0' }}><span>Edit</span><span>✎</span></div>
       <div style={{ fontWeight: 800, fontSize: 32, letterSpacing: '-.02em', margin: '2px 0 8px' }}>Messages</div>
       <div style={{ background: '#eeeef0', borderRadius: 10, padding: '8px 12px', color: '#8e8e93', fontSize: 15, marginBottom: 14 }}>🔍︎ Search</div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${pinned.length}, 1fr)`, gap: 6, marginBottom: 10 }}>
         {pinned.map((g) => (
           <div key={g.name} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-            <GroupAvatar size={70} />
-            <span style={{ fontSize: 12.5, color: '#3c3c43', textAlign: 'center' }}>{g.name}</span>
+            <GroupAvatar size={58} />
+            <span style={{ fontSize: 12, color: '#3c3c43', textAlign: 'center', lineHeight: 1.2 }}>{g.name}</span>
           </div>
         ))}
       </div>
       {rest.map((x) => {
         const inner = (
           <>
-            <Initials name={x.name} />
-            <span style={{ flex: 1, minWidth: 0, borderBottom: '1px solid #e5e5ea', padding: '6px 0 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ flex: 1, minWidth: 0 }}>
-                <b style={{ display: 'block', fontWeight: 600, fontSize: 16.5 }}>{x.name}</b>
-                {x.url ? <span style={{ display: 'block', fontSize: 14, color: '#8e8e93', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{domainOf(x.url)}</span> : null}
-              </span>
-              <span style={{ color: x.url ? '#0a7cff' : '#c7c7cc', fontSize: x.url ? 14 : 16 }}>{x.url ? '↗' : '›'}</span>
+            <span style={{ width: 44, height: 44, borderRadius: '50%', flex: 'none', background: `linear-gradient(180deg, ${x.c[0]}, ${x.c[1]})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 23 }} aria-hidden="true">{x.emoji}</span>
+            <span style={{ flex: 1, minWidth: 0, borderBottom: '1px solid #e5e5ea', padding: '10px 0 13px', display: 'flex', alignItems: 'baseline', gap: 8 }}>
+              <b style={{ fontWeight: 600, fontSize: 16.5, flex: 'none' }}>{x.name}</b>
+              {x.url ? <span style={{ fontSize: 12.5, color: '#0a7cff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{domainOf(x.url)} ↗</span> : null}
+              <span style={{ marginLeft: 'auto', color: '#c7c7cc', fontSize: 16, flex: 'none' }}>›</span>
             </span>
           </>
         );
@@ -299,7 +297,8 @@ function MessagesMini() {
           ? <a key={x.name} href={x.url} target="_blank" rel="noreferrer" style={row} aria-label={`${x.name}'s website, ${domainOf(x.url)}`}>{inner}</a>
           : <div key={x.name} style={row}>{inner}</div>;
       })}
-      <iframe src="https://overengineering.kognise.dev/embed/claire" title="overengineeRING embed" width="100%" height="100" frameBorder="0" style={{ userSelect: 'none', display: 'block', marginTop: 16, border: 0 }} />
+      {/* colors passed as query params (the ring's own override), so the embed on my old site keeps its white-on-dark config */}
+      <iframe src="https://overengineering.kognise.dev/embed/claire?text_color=%238e8e93&border_color=transparent&link_color=%230a7cff&on_link_color=%23ffffff" title="overengineeRING embed" width="100%" height="100" frameBorder="0" style={{ userSelect: 'none', display: 'block', marginTop: 16, border: 0 }} />
     </div>
   );
 }
