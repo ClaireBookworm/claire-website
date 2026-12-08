@@ -589,7 +589,7 @@ export const MORE_APPS = [
   { id: 'flights', label: 'flighty', theme: { bg: '#03050a', fg: '#ffffff', sub: '#9fb4ff' }, Mini: FlightsMini },
   { id: 'polytopia', label: 'polytopia', theme: { bg: '#05050a', fg: '#ffffff', sub: '#c9c4d6' }, Mini: PolyMini },
   { id: 'rides', mark: '#ff8fb8', label: 'lyft', brand: ['#ff4fd8', '#c2008f'], logo: 'lyft', theme: { bg: '#ffffff', fg: '#1a1225', sub: '#6b6478' }, Mini: LyftMini },
-  { id: 'vault', label: 'vault', theme: { bg: '#efefef', fg: '#111111', sub: '#777777' }, Mini: VaultMini },
+  { id: 'vault', label: '1pass', theme: { bg: '#efefef', fg: '#111111', sub: '#777777' }, Mini: VaultMini },
   { id: 'substack', mark: '#ffb38a', label: 'substack', brand: ['#ff9257', '#ff6719'], logo: 'substack', href: LINKS_MORE.substack, link: true },
   { id: 'instagram', mark: '#ff8fb8', label: 'instagram', brand: ['#ffb347', '#ff0069'], logo: 'instagram', href: LINKS_MORE.instagram, link: true },
 ].filter((a) => (!DRAFTS.includes(a.id) || SHOW_DRAFTS) && (!a.link || a.href));

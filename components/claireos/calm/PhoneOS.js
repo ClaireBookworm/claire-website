@@ -226,10 +226,10 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
                 <span style={{ display: 'block', fontSize: 12.5, opacity: 0.8, marginTop: 2 }}>neuro + cs @ MIT (on leave) · thiel fellow · sf</span>
               </span>
             </span>
-            <span style={{ display: 'block', fontSize: 14.5, lineHeight: 1.45 }}>{ABOUT_INTRO}</span>
+            <span className={p.intro} style={{ display: 'block', fontSize: 14.5, lineHeight: 1.45 }}>{ABOUT_INTRO}</span>
           </button>
 
-          <button type="button" className={`${p.widget} ${p.press}`} onClick={(e) => { setOriginFrom(e.currentTarget); if (latest) router.push(`/posts/${latest.id}`, undefined, { scroll: false }); }} style={{ marginTop: 14, padding: '10px 14px', gap: 10, alignItems: 'baseline', background: 'rgba(253,251,255,.92)', color: '#1d1430', border: 0 }}>
+          <button type="button" className={`${p.widget} ${p.press} ${p.postPill}`} onClick={(e) => { setOriginFrom(e.currentTarget); if (latest) router.push(`/posts/${latest.id}`, undefined, { scroll: false }); }} style={{ marginTop: 14, padding: '10px 14px', gap: 10, alignItems: 'baseline', background: 'rgba(253,251,255,.92)', color: '#1d1430', border: 0 }}>
             <span style={{ fontSize: 10.5, color: '#c2187a', letterSpacing: '.06em', flex: 'none' }}>MOST RECENT POST</span>
             <span style={{ fontFamily: "'Newsreader', serif", fontSize: 17, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{latest ? latest.title : 'cold-brew-blog'}</span>
           </button>

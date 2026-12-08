@@ -13,7 +13,7 @@ export default function Home() {
       <title>claire&apos;s corner</title>
       <meta name="description" content="claire wang — building next-gen brain-computer interfaces, emulating worms, and thinking about ai safety. a small operating system of a website." />
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-      <meta name="theme-color" content="#160829" />
+      <meta name="theme-color" content="#0b1530" key="theme-color" />
     </Head>
   );
 }

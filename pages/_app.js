@@ -1,4 +1,5 @@
 import { Analytics } from '@vercel/analytics/react';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import 'katex/dist/katex.min.css';
 import '../styles/globals.css'
@@ -14,6 +15,7 @@ function MyApp({ Component, pageProps }) {
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
       <SkinProvider>
         <Component {...pageProps} />
+        {Component.claireOS ? <Head><meta name="theme-color" content="#0b1530" key="theme-color" /></Head> : null}
         {Component.claireOS ? <ClaireOS os={pageProps.os} route={pageProps.route} path={router.asPath} /> : null}
         <Analytics />
       </SkinProvider>
