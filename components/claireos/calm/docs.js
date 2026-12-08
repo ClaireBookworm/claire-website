@@ -108,7 +108,7 @@ function ProjectCard({ p }) {
       {cur ? (
         <div className="cos-pcard-media" style={{ borderRadius: 14, overflow: 'hidden' }}>
           <a href={cur.href || p.href} target="_blank" rel="noreferrer" className="cos-photo cos-pcard-cover" style={{ position: 'relative', display: 'block', background: '#e8e2f2', overflow: 'hidden' }}>
-            <img src={`/projects/${cur.src}.webp`} alt={cur.label || p.title} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+            <img src={`/projects/${cur.src}.webp`} alt={cur.label || p.title} loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
             {cur.label ? <span className="cos-stamp" style={{ fontSize: 13 }}>{cur.label}</span> : null}
           </a>
           {imgs.length > 1 ? (

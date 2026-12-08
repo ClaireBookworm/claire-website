@@ -1243,10 +1243,9 @@ body:has(.radio-page) {
 
 /* projects: photo cards stack on narrow widths, sit side-by-side (2 columns wide) when there is room */
 .cos-pgrid { container-type: inline-size; }
-.cos-pcard-cover { aspect-ratio: 16 / 10; }
+.cos-pcard-cover { aspect-ratio: 4 / 3; }
 .cos-pcard-media { border-radius: 14px 14px 0 0 !important; }
 @container (min-width: 560px) {
   .cos-pcard-img { grid-column: span 2; flex-direction: row !important; }
-  .cos-pcard-img > .cos-pcard-media { flex: 0 0 52%; display: flex; flex-direction: column; border-radius: 14px 0 0 14px !important; }
-  .cos-pcard-img .cos-pcard-cover { aspect-ratio: auto; flex: 1; min-height: 170px; }
+  .cos-pcard-img > .cos-pcard-media { flex: 0 0 46%; align-self: flex-start; display: flex; flex-direction: column; border-radius: 14px 0 0 14px !important; }
 }
