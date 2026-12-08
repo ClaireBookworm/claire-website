@@ -1249,3 +1249,12 @@ body:has(.radio-page) {
   .cos-pcard-img { grid-column: span 2; flex-direction: row !important; }
   .cos-pcard-img > .cos-pcard-media { flex: 0 0 46%; align-self: flex-start; display: flex; flex-direction: column; border-radius: 14px 0 0 14px !important; }
 }
+
+/* posts/notes fit the width they're given (phone especially): long links wrap,
+   embeds and media shrink, code and tables scroll inside themselves */
+.cc-article { overflow-wrap: anywhere; min-width: 0; }
+.cc-article img, .cc-article video, .cc-article iframe, .cc-article embed, .cc-article object { max-width: 100%; }
+.cc-article iframe { width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; }
+.cc-article pre { max-width: 100%; overflow-x: auto; overflow-wrap: normal; }
+.cc-article table { display: block; max-width: 100%; overflow-x: auto; }
+.cc-article .katex-display { overflow-x: auto; overflow-y: hidden; }

@@ -451,7 +451,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
             <LockPlayer listen={listen} className={s.glass} compact={vp.h < 820} />
             {[
               { app: 'about', icon: 'about', meta: 'right now', text: NOW_LINE },
-              { app: latest ? `/posts/${latest.id}` : 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `new post: “${latest.title}”` : 'new post' },
+              { app: latest ? `/posts/${latest.id}` : 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `most recent post: “${latest.title}”` : 'most recent post' },
               { app: 'recs', icon: 'recs', meta: 'keep reading', text: `${READING.title} by ${READING.author}` },
             ].map((n) => (
               <button key={n.meta} type="button" className={`${s.note} ${s.glass} ${s.press}`} onClick={(e) => { e.stopPropagation(); unlock(n.app); }}>

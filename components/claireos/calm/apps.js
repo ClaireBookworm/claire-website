@@ -34,6 +34,7 @@ export const ON_REPEAT = [
   { artist: 'Japanese Breakfast', track: 'Posing for Cars', album: 'Jubilee' },
 ];
 export const RADIO = { name: 'Death Car for QT', when: 'Tue 12–1AM EST · 88.1 FM WMBR' };
+export const ABOUT_INTRO = 'hey! i\'m claire; thanks for stopping by ☺ — i\'m fascinated by neuroscience and computer science (& a little progress-policy work), and on leave from MIT for the thiel fellowship to build brain-computer interfaces.';
 export const READING = { title: 'diaspora', author: 'greg egan' };
 export const NOW_LINE = 'building next-gen brain-computer interfaces, emulating worms, and thinking about ai safety';
 const WORK = [
@@ -133,7 +134,7 @@ export function WindowBody({ id, posts, notes, actions }) {
             <div style={{ fontSize: 13, color: '#5b4f72', marginTop: 5 }}>neuro + cs @ MIT (on leave) · thiel fellow · sf</div>
           </div>
         </div>
-        <p style={{ fontSize: 15.5, lineHeight: 1.6, margin: '18px 0 0' }}>hey! i&apos;m claire; thanks for stopping by ☺ — i&apos;m fascinated by neuroscience and computer science (&amp; a little progress-policy work), and on leave from MIT for the thiel fellowship to build brain-computer interfaces.</p>
+        <p style={{ fontSize: 15.5, lineHeight: 1.6, margin: '18px 0 0' }}>{ABOUT_INTRO}</p>
         <div style={{ margin: '14px 0 0', display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14.5 }}>
           {WORK.map((w) => (
             <div key={w.where}><span style={{ color: '#2f5bff' }}>▸</span> {w.what} @ {w.href ? <a href={w.href} target="_blank" rel="noreferrer" style={link}>{w.where}</a> : <span style={{ color: '#2f5bff' }}>{w.where}</span>}</div>
@@ -236,7 +237,7 @@ export function PhoneBody({ id, posts, notes, actions }) {
           <Avatar size={84} radius={22} />
           <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 28, marginTop: 12 }}>claire wang</div>
           <div style={{ fontSize: 14, color: 'rgba(60,60,67,.7)', marginTop: 2 }}>neuro + cs @ MIT (on leave) · thiel fellow · sf</div>
-          <p style={{ fontSize: 16, lineHeight: 1.5, margin: '14px 0 0' }}>hey! i build brain-computer interfaces. thanks for stopping by ☺</p>
+          <p style={{ fontSize: 16, lineHeight: 1.5, margin: '14px 0 0', textAlign: 'left' }}>{ABOUT_INTRO}</p>
         </div>
         <div style={caption}>right now</div>
         <div style={group}>
@@ -245,10 +246,11 @@ export function PhoneBody({ id, posts, notes, actions }) {
           ))}
         </div>
         <div style={caption}>otherwise</div>
-        <div style={{ ...group, padding: '14px 16px', fontSize: 15.5, lineHeight: 1.5 }}>Hack Club, Bleachers, books, my weekly radio show <em>{RADIO.name}</em>, and bad music reviews. DFTBA!</div>
+        <div style={{ ...group, padding: '14px 16px', fontSize: 15.5, lineHeight: 1.5 }}>if you ever see me, i&apos;ll probably be talking about Hack Club, professing my undying love for Bleachers &amp; my Spotify playlists, ranting about books, running my weekly radio show (<em>{RADIO.name}</em>), or writing bad music reviews on my blog. <b>DFTBA!</b></div>
         <div style={caption}>elsewhere</div>
         <div style={group}>
           {LINKS.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer" style={prow}>{l.label}{chev}</a>)}
+          <div style={{ ...prow, borderBottom: 0 }}><span style={{ flex: 1 }}>email</span><span style={{ color: 'rgba(60,60,67,.7)', fontSize: 14.5, userSelect: 'text', WebkitUserSelect: 'text' }}>{EMAIL}</span></div>
         </div>
       </>
     );

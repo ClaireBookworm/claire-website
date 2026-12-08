@@ -3,14 +3,27 @@ import { useRouter } from 'next/router';
 import p from './phone.module.css';
 import VaporwaveBackdrop from '../VaporwaveBackdrop';
 import { randomWormColor } from './Worm';
-import { APPS, appById, AppIcon, PhoneBody, Avatar, NOW_LINE, READING } from './apps';
+import { APPS, appById, AppIcon, PhoneBody, Avatar, NOW_LINE, READING, ABOUT_INTRO } from './apps';
 import { PIXEL_ICONS, PixelIcon } from './pixelIcons';
 import LockPlayer from './LockPlayer';
 import { PhoneReader, ProjectsBody, PhotosBody } from './docs';
 import { URL_APPS } from './Desktop';
 import { useListening, listenLabel, fromLine } from './useListening';
 
-const DOCK = ['about', 'writing', 'radio', 'contact'];
+const DOCK = ['about', 'writing', 'radio', 'projects'];
+const HIDDEN = ['contact']; // its info lives on the about page now
+// phone icons get a bit more color spread than the desktop's pastels
+const PHONE_BG = {
+  about: 'linear-gradient(160deg,#fff1a8,#ffc94d)',
+  projects: 'linear-gradient(160deg,#c4f1ff,#6cc3ff)',
+  writing: 'linear-gradient(160deg,#ffd9bd,#ff9466)',
+  radio: 'linear-gradient(160deg,#ffc9ec,#ff74c4)',
+  recs: 'linear-gradient(160deg,#dcffd2,#86dc72)',
+  notes: 'linear-gradient(160deg,#e9e0ff,#a587ff)',
+  photos: 'linear-gradient(160deg,#cdfff5,#4fdcc4)',
+  htmaa: 'linear-gradient(160deg,#f6e8d8,#dba574)',
+};
+const tile = (id) => (PHONE_BG[id] ? { background: PHONE_BG[id] } : undefined);
 
 export default function PhoneOS({ os, route, path, party, setParty }) {
   const router = useRouter();
@@ -35,6 +48,9 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
   const [wormColor] = useState(randomWormColor);
   const [docs, setDocs] = useState({});
   const [island, setIsland] = useState(false);
+  const [appDrag, setAppDrag] = useState(0);
+  const barStart = useRef(null);
+  const barMoved = useRef(false);
   const listen = useListening();
   const start = useRef(null);
   const rootRef = useRef(null);
@@ -108,6 +124,26 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
     else setDragY(0);
   };
 
+  // swipe up on an app's home bar to close it (the content above still scrolls)
+  const barDown = (e) => {
+    barStart.current = e.clientY; barMoved.current = false;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  };
+  const barMove = (e) => {
+    if (barStart.current == null) return;
+    const dy = Math.min(0, e.clientY - barStart.current);
+    if (dy < -6) barMoved.current = true;
+    setAppDrag(dy);
+  };
+  const barUp = () => {
+    if (barStart.current == null) return;
+    barStart.current = null;
+    const dy = appDrag;
+    setAppDrag(0);
+    if (dy < -60) closeApp();
+  };
+  const barClick = () => { if (!barMoved.current) closeApp(); barMoved.current = false; };
+
   // back to the lock screen
   const logout = () => {
     try { window.sessionStorage.removeItem('claireos-in'); } catch (e) { /* ignore */ }
@@ -129,7 +165,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
   const latest = posts[0];
   const notesList = [
     { app: 'about', icon: 'about', meta: 'right now', text: NOW_LINE },
-    { app: 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `new post: “${latest.title}”` : 'new post' },
+    { app: 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `most recent post: “${latest.title}”` : 'most recent post' },
     { app: 'recs', icon: 'recs', meta: 'keep reading', text: `${READING.title} by ${READING.author}` },
   ];
   const cur = app ? appById(app) : null;
@@ -183,30 +219,31 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
           )}
         </button>
 
-        <span className={p.wordmark}>CLAIRE OS</span>
-
-        <button type="button" className={`${p.widget} ${p.glass} ${p.press}`} style={{ marginTop: 10, gap: 14, alignItems: 'center' }} onClick={(e) => openAppAt('about', e.currentTarget)}>
-          <Avatar size={54} radius={14} />
-          <span>
-            <span style={{ display: 'block', fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 21 }}>claire wang</span>
-            <span style={{ display: 'block', fontSize: 13.5, lineHeight: 1.35, opacity: 0.9 }}>{NOW_LINE}</span>
+        <button type="button" className={`${p.widget} ${p.glass} ${p.flat} ${p.press}`} style={{ marginTop: 14, gap: 12, flexDirection: 'column', alignItems: 'stretch', padding: 16 }} onClick={(e) => openAppAt('about', e.currentTarget)}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Avatar size={48} radius={13} />
+            <span>
+              <span style={{ display: 'block', fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 22, lineHeight: 1.1 }}>claire wang</span>
+              <span style={{ display: 'block', fontSize: 12.5, opacity: 0.8, marginTop: 2 }}>neuro + cs @ MIT (on leave) · thiel fellow · sf</span>
+            </span>
           </span>
+          <span style={{ display: 'block', fontSize: 14.5, lineHeight: 1.45 }}>{ABOUT_INTRO}</span>
         </button>
 
-        <button type="button" className={`${p.widget} ${p.press}`} onClick={(e) => { setOriginFrom(e.currentTarget); if (latest) router.push(`/posts/${latest.id}`, undefined, { scroll: false }); }} style={{ marginTop: 10, padding: '10px 14px', gap: 10, alignItems: 'baseline', background: 'rgba(253,251,255,.92)', color: '#1d1430', border: 0 }}>
-          <span style={{ fontSize: 10.5, color: '#c2187a', letterSpacing: '.06em', flex: 'none' }}>NEW POST</span>
+        <button type="button" className={`${p.widget} ${p.press}`} onClick={(e) => { setOriginFrom(e.currentTarget); if (latest) router.push(`/posts/${latest.id}`, undefined, { scroll: false }); }} style={{ marginTop: 14, padding: '10px 14px', gap: 10, alignItems: 'baseline', background: 'rgba(253,251,255,.92)', color: '#1d1430', border: 0 }}>
+          <span style={{ fontSize: 10.5, color: '#c2187a', letterSpacing: '.06em', flex: 'none' }}>MOST RECENT POST</span>
           <span style={{ fontFamily: "'Newsreader', serif", fontSize: 17, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{latest ? latest.title : 'cold-brew-blog'}</span>
         </button>
 
         <div className={p.grid}>
-          {APPS.filter((a) => !DOCK.includes(a.id)).map((a) => (
+          {APPS.filter((a) => !DOCK.includes(a.id) && !HIDDEN.includes(a.id)).map((a) => (
             <button key={a.id} type="button" className={`${p.appBtn} ${p.press}`} onClick={(e) => openAppAt(a.id, e.currentTarget.firstChild)} aria-label={`open ${a.label}`}>
-              <AppIcon app={a} size={60} />
+              <AppIcon app={a} size={60} style={tile(a.id)} />
               <span className={p.appLabel}>{a.label}</span>
             </button>
           ))}
           <a className={`${p.appBtn} ${p.press}`} href="https://htmaa.clairebookworm.com/" target="_blank" rel="noreferrer" aria-label="how to make (almost) anything, opens in a new tab" style={{ textDecoration: 'none', color: '#fff' }}>
-            <span style={{ width: 60, height: 60, borderRadius: 14, background: PIXEL_ICONS.htmaa.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 6px rgba(0,0,0,.08), 0 6px 14px rgba(10,0,30,.28)' }}><PixelIcon id="htmaa" size={43} /></span>
+            <span style={{ width: 60, height: 60, borderRadius: 14, background: PHONE_BG.htmaa, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 6px rgba(0,0,0,.08), 0 6px 14px rgba(10,0,30,.28)' }}><PixelIcon id="htmaa" size={43} /></span>
             <span className={p.appLabel}>htmaa ↗</span>
           </a>
         </div>
@@ -216,7 +253,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
             const a = appById(id);
             return (
               <button key={id} type="button" className={`${p.appBtn} ${p.press}`} onClick={(e) => openAppAt(id, e.currentTarget.firstChild)} aria-label={`open ${a.label} from the dock`}>
-                <AppIcon app={a} size={56} />
+                <AppIcon app={a} size={56} style={tile(id)} />
                 <span className={p.appLabel}>{a.label}</span>
               </button>
             );
@@ -226,7 +263,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
 
       {/* APP — zooms out of its icon */}
       {cur ? (
-        <div className={`${p.app} ${closing ? p.appOut : ''}`} style={{ '--ox': origin.x, '--oy': origin.y, animation: !animate && !closing ? 'none' : undefined }} role="dialog" aria-label={cur.title}>
+        <div className={`${p.app} ${closing ? p.appOut : ''}`} style={{ '--ox': origin.x, '--oy': origin.y, animation: !animate && !closing ? 'none' : undefined, ...(appDrag ? { transform: `translateY(${appDrag * 0.6}px) scale(${Math.max(0.82, 1 + appDrag / 1400)})`, borderRadius: 28, transition: 'none' } : {}) }} role="dialog" aria-label={cur.title}>
           <div className={p.nav}>
             <button type="button" className={p.back} onClick={back.go}><span style={{ fontSize: 26, lineHeight: 1, marginTop: -2 }}>‹</span> {back.label}</button>
             {single ? null : <div className={p.largeTitle}>{cur.label}</div>}
@@ -234,7 +271,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
           <div className={p.appScroll} key={single && docs[app] ? docs[app].id : app}>
             {appBody()}
           </div>
-          <button type="button" className={p.homeBar} onClick={closeApp} aria-label="back to home"><span className={p.bar} style={{ display: 'block', background: '#1d1430' }} /></button>
+          <button type="button" className={p.homeBar} onClick={barClick} onPointerDown={barDown} onPointerMove={barMove} onPointerUp={barUp} onPointerCancel={barUp} aria-label="back to home (tap or swipe up)"><span className={p.bar} style={{ display: 'block', background: '#1d1430' }} /></button>
         </div>
       ) : null}
 
