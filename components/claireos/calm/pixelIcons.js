@@ -300,7 +300,7 @@ PIXEL_ICONS.films = {
   ],
 };
 PIXEL_ICONS.beli = {
-  bg: 'linear-gradient(160deg,#e3f2ff,#9cc9ff)',
+  bg: 'linear-gradient(160deg,#2f8d96,#155a62)',
   pal: {"k": "#2a1630", "w": "#ffffff", "s": "#c9c4d6", "r": "#ff6b6b", "g": "#40c07a"},
   map: [
     '................',
@@ -322,7 +322,7 @@ PIXEL_ICONS.beli = {
   ],
 };
 PIXEL_ICONS.flights = {
-  bg: 'linear-gradient(160deg,#dff0ff,#7fb6ff)',
+  bg: 'linear-gradient(160deg,#4f8dff,#1c3fa8)',
   pal: {"k": "#2a1630", "w": "#ffffff", "b": "#2f5bff"},
   map: [
     '................',
@@ -344,7 +344,7 @@ PIXEL_ICONS.flights = {
   ],
 };
 PIXEL_ICONS.polytopia = {
-  bg: 'linear-gradient(160deg,#fff3c4,#ffc76b)',
+  bg: 'linear-gradient(160deg,#cfe0ff,#8fa8f0)',
   pal: {"k": "#2a1630", "s": "#f5c86b", "S": "#d99a3c", "g": "#3fae6a", "t": "#8a5a2b", "w": "#ffffff"},
   map: [
     '................',

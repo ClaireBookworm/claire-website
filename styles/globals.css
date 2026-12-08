@@ -1271,3 +1271,4 @@ body:has(.radio-page) {
 .cos-launchpad-back { border: 0; background: none; color: #2f5bff; font: inherit; font-size: 14px; padding: 0 0 10px; cursor: pointer; }
 .cos-launchpad-hint { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.6); font-size: 12.5px; font-family: 'JetBrains Mono', ui-monospace, monospace; pointer-events: none; }
 @keyframes cosShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(4px); } }
+@keyframes cosSpin { to { transform: rotate(360deg); } }

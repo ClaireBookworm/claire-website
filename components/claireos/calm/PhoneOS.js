@@ -6,7 +6,7 @@ import { randomWormColor } from './Worm';
 import { APPS, appById, AppIcon, PhoneBody, Avatar, NOW_LINE, READING, ABOUT_INTRO } from './apps';
 import { PIXEL_ICONS, PixelIcon } from './pixelIcons';
 import LockPlayer from './LockPlayer';
-import { MORE_APPS, moreById, MorePreview } from './more';
+import { MORE_APPS, moreById, MorePreview, MoreIcon } from './more';
 import { PhoneReader, ProjectsBody, PhotosBody } from './docs';
 import { URL_APPS } from './Desktop';
 import { useListening, listenLabel, fromLine } from './useListening';
@@ -262,12 +262,12 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
             <div className={p.grid}>
               {MORE_APPS.map((a) => (a.link ? (
                 <a key={a.id} className={`${p.appBtn} ${p.press}`} href={a.href} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', color: '#fff' }} aria-label={`${a.label}, opens in a new tab`}>
-                  <AppIcon app={a} size={60} />
+                  <MoreIcon app={a} size={60} />
                   <span className={p.appLabel}>{a.label} ↗</span>
                 </a>
               ) : (
                 <button key={a.id} type="button" className={`${p.appBtn} ${p.press}`} onClick={(e) => openAppAt(a.id, e.currentTarget.firstChild)} aria-label={`open ${a.label}`}>
-                  <AppIcon app={a} size={60} />
+                  <MoreIcon app={a} size={60} />
                   <span className={p.appLabel}>{a.label}</span>
                 </button>
               )))}

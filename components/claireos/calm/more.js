@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppIcon } from './apps';
 import { PixelIcon } from './pixelIcons';
-import { SHOW_DRAFTS, FILMS, BELI, RESTAURANTS, CALENDAR, CLAUDE_QS, AIRPORTS, TRIPS, LINKS_MORE } from '../../../lib/moreApps';
+import { SHOW_DRAFTS, FILMS, BELI, RESTAURANTS, CALENDAR, CLAUDE_QS, AIRPORTS, TRIPS, CITY, PASSPORT, LINKS_MORE } from '../../../lib/moreApps';
 
 // "more apps": other apps Claire lives in, each with a one-line summary and a
 // tiny working imitation of its UI (in Claire OS style, not the real app's).
@@ -59,177 +59,305 @@ function ClaudeMini() {
   );
 }
 
-/* ---------- letterboxd-ish ---------- */
-function FilmsMini({ compact }) {
+/* ---------- letterboxd-style profile: dark, favorites, recent activity, ratings ---------- */
+const lb = { bg: '#14181c', line: '#2c3440', text: '#9ab', white: '#fff', green: '#00e054' };
+const starStr = (n) => '★'.repeat(Math.floor(n)) + (n % 1 ? '½' : '');
+function Poster({ f, small }) {
   return (
-    <div>
-      <div style={{ fontSize: 11.5, letterSpacing: '.08em', color: sub, marginBottom: 8 }}>FAVORITE FILMS</div>
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${compact ? 2 : 4}, 1fr)`, gap: 8 }}>
-        {FILMS.top.map((f) => (
-          <div key={f.title} style={{ aspectRatio: '2 / 3', borderRadius: 8, background: `linear-gradient(160deg, ${f.c[0]}, ${f.c[1]})`, color: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 8, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.15)' }}>
-            <span style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 14, lineHeight: 1.1, textShadow: '0 1px 3px rgba(0,0,0,.35)' }}>{f.title}</span>
-            <span style={{ fontSize: 11, opacity: 0.85 }}>{f.year}{f.by ? ` · ${f.by}` : ''}</span>
-          </div>
+    f.img ? <img src={`/films/${f.img}.webp`} alt={f.title} title={f.title} loading="lazy" style={{ width: '100%', aspectRatio: '2 / 3', objectFit: 'cover', display: 'block', borderRadius: 4, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.18), 0 0 0 1px rgba(255,255,255,.12)' }} /> : <div style={{ aspectRatio: '2 / 3', borderRadius: 4, background: `linear-gradient(165deg, ${f.c[0]}, ${f.c[1]})`, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.18)', display: 'flex', alignItems: 'flex-end', padding: small ? 5 : 6, overflow: 'hidden' }}>
+      <span style={{ fontFamily: "'Newsreader', Georgia, serif", fontSize: small ? 9.5 : 10.5, lineHeight: 1.1, color: '#fff', textShadow: '0 1px 3px rgba(0,0,0,.6)', letterSpacing: '.02em' }}>{f.title}</span>
+    </div>
+  );
+}
+function FilmsMini() {
+  const [tab, setTab] = useState('Profile');
+  const max = Math.max(...FILMS.histogram);
+  const label = (t) => <div style={{ fontSize: 10.5, letterSpacing: '.14em', color: lb.text, padding: '12px 0 8px', borderTop: `1px solid ${lb.line}` }}>{t}</div>;
+  return (
+    <div style={{ background: lb.bg, borderRadius: 14, padding: '14px 14px 16px', color: lb.text }}>
+      <div style={{ textAlign: 'center', color: lb.white, fontWeight: 700, fontSize: 16, marginBottom: 10 }}>clairebookworm</div>
+      <div style={{ display: 'flex', background: '#2c3440', borderRadius: 9, padding: 3, marginBottom: 14 }}>
+        {['Profile', 'Diary', 'Lists', 'Watchlist'].map((t) => (
+          <button key={t} type="button" onClick={() => setTab(t === 'Watchlist' || t === 'Diary' ? tab : t)} style={{ flex: 1, border: 0, borderRadius: 7, padding: '5px 0', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', background: t === tab ? '#456' : 'transparent', color: t === tab ? '#fff' : lb.text }}>{t}</button>
         ))}
       </div>
-      <div style={{ fontSize: 11.5, letterSpacing: '.08em', color: sub, margin: '14px 0 6px' }}>ALMOST MADE IT</div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-        {FILMS.mentions.map((m) => <span key={m} style={{ fontSize: 12.5, background: 'rgba(29,20,48,.06)', borderRadius: 999, padding: '3px 9px' }}>{m}</span>)}
-      </div>
+      {tab === 'Profile' ? (
+        <>
+          {label('FAVORITES')}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 7 }}>{FILMS.top.map((f) => <Poster key={f.title} f={f} />)}</div>
+          <div style={{ height: 14 }} />
+          {label('RECENT ACTIVITY')}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 7 }}>
+            {FILMS.recent.map((f) => (
+              <div key={f.title}><Poster f={f} small /><div style={{ fontSize: 11, color: '#678', marginTop: 4, letterSpacing: '.05em' }}>{starStr(f.stars)}</div></div>
+            ))}
+          </div>
+          <div style={{ height: 12 }} />
+          {label('RATINGS')}
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
+            <span style={{ color: lb.green, fontSize: 11 }}>★</span>
+            <span style={{ flex: 1, display: 'flex', alignItems: 'flex-end', gap: 2, height: 44 }}>
+              {FILMS.histogram.map((v, i) => <span key={i} style={{ flex: 1, height: `${Math.max(4, (v / max) * 100)}%`, background: '#456', borderRadius: '1px 1px 0 0' }} />)}
+            </span>
+            <span style={{ color: lb.green, fontSize: 10, letterSpacing: '-.05em' }}>★★★★★</span>
+          </div>
+        </>
+      ) : (
+        <>
+          {label('ALMOST MADE THE TOP FOUR')}
+          {FILMS.mentions.map((m, i) => (
+            <div key={m} style={{ display: 'flex', gap: 10, padding: '7px 0', borderBottom: `1px solid ${lb.line}`, fontSize: 13.5, color: '#def' }}>
+              <span style={{ color: '#678', width: 18, textAlign: 'right', fontFamily: mono, fontSize: 11 }}>{i + 1}</span>{m}
+            </div>
+          ))}
+        </>
+      )}
     </div>
   );
 }
 
-/* ---------- beli-ish ---------- */
+/* ---------- beli-style list: MY LISTS, Been tab, filter chips, score circles ---------- */
 function BeliMini() {
   const [city, setCity] = useState('all');
+  const cities = ['all', 'sf', 'boston', 'nyc'];
   const list = RESTAURANTS.map((r, i) => ({ ...r, rank: i + 1 })).filter((r) => city === 'all' || r.city === city);
+  const chip = { flex: 'none', border: '1.5px solid #333', borderRadius: 999, padding: '4px 12px', fontSize: 12.5, background: '#fff', color: '#222', whiteSpace: 'nowrap', cursor: 'pointer' };
   return (
-    <div>
-      <a href={BELI.invite} target="_blank" rel="noreferrer" style={{ display: 'block', fontSize: 12.5, color: '#2f5bff', textDecoration: 'none', marginBottom: 10 }}>do you have beli? if not, use my invite link &lt;3 ↗</a>
-      <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
-        {['all', 'sf', 'boston', 'nyc'].map((c) => (
-          <button key={c} type="button" onClick={() => setCity(c)} style={{ border: 0, borderRadius: 999, padding: '4px 11px', fontSize: 12.5, cursor: 'pointer', background: c === city ? ink : 'rgba(29,20,48,.06)', color: c === city ? '#fff' : ink }}>{c}</button>
-        ))}
+    <div style={{ background: '#fff', borderRadius: 14, padding: '12px 14px 14px', color: '#111', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.06)' }}>
+      <a href={BELI.invite} target="_blank" rel="noreferrer" style={{ display: 'block', textAlign: 'center', fontSize: 12, color: '#1f6f78', textDecoration: 'none', marginBottom: 8 }}>do you have beli? if not, use my invite link &lt;3 ↗</a>
+      <div style={{ textAlign: 'center', fontWeight: 700, fontSize: 12.5, letterSpacing: '.12em' }}>MY LISTS</div>
+      <div style={{ fontWeight: 800, fontSize: 22, margin: '8px 0 6px' }}>All ⌄</div>
+      <div style={{ display: 'flex', gap: 16, fontWeight: 700, fontSize: 13.5, borderBottom: '1px solid #e6e6e6', marginBottom: 10 }}>
+        {['Been', 'Want to Try', 'Recs', 'Guides'].map((t, i) => <span key={t} style={{ padding: '4px 0 7px', color: i ? '#b5b5b5' : '#111', borderBottom: i ? 'none' : '3px solid #111', marginBottom: -1 }}>{t}</span>)}
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column' }}>
-        {list.map((r) => (
-          <div key={r.name} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderBottom: '1px solid rgba(29,20,48,.07)' }}>
-            <span style={{ width: 22, flex: 'none', fontFamily: mono, fontSize: 12, color: sub, textAlign: 'right' }}>{r.rank}</span>
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontWeight: 600, fontSize: 14 }}>{r.name}</span>
-              <span style={{ display: 'block', fontSize: 12, color: sub }}>{r.where} · {r.city}</span>
-            </span>
-            {r.score ? <span style={{ flex: 'none', width: 34, height: 34, borderRadius: 999, border: '2px solid #40c07a', color: '#1f8a4c', fontWeight: 700, fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{r.score}</span> : null}
-          </div>
-        ))}
+      <div style={{ display: 'flex', gap: 7, overflowX: 'auto', paddingBottom: 4 }}>
+        <span style={{ ...chip, cursor: 'default' }}>☰</span>
+        <button type="button" style={chip} onClick={() => setCity(cities[(cities.indexOf(city) + 1) % cities.length])}>{city === 'all' ? 'City' : city} ⌄</button>
+        {['Reserve', 'Order', 'Open now'].map((t) => <span key={t} style={{ ...chip, cursor: 'default' }}>{t}</span>)}
       </div>
-      <div style={{ fontSize: 12.5, color: sub, marginTop: 12 }}>to find the rest of my ratings, add me on beli at <b style={{ color: ink }}>{BELI.user}</b></div>
+      <div style={{ color: '#1f6f78', fontWeight: 600, fontSize: 13, margin: '8px 0 2px' }}>↓↑ Score</div>
+      {list.map((r) => (
+        <div key={r.name} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 0', borderBottom: '1px solid #eee' }}>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontWeight: 800, fontSize: 15.5, lineHeight: 1.2 }}>{r.rank}. {r.name}</span>
+            <span style={{ display: 'block', fontSize: 12.5, marginTop: 3 }}>{r.price} • {r.kind}</span>
+            <span style={{ display: 'block', fontSize: 12.5, color: '#333' }}>🍴 • {r.area}</span>
+          </span>
+          <span style={{ flex: 'none', width: 42, height: 42, borderRadius: 999, border: '1.5px solid #ddd', color: '#2e8b57', fontWeight: 700, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{r.score}</span>
+        </div>
+      ))}
+      <div style={{ fontSize: 12.5, color: '#666', marginTop: 12, textAlign: 'center' }}>to find the rest of my ratings, add me on beli at <b style={{ color: '#111' }}>{BELI.user}</b></div>
     </div>
   );
 }
 
-/* ---------- flighty-ish: arcs on a dotted map ---------- */
+/* ---------- flighty-style: dark globe up top, white sheet, tab bar ---------- */
 const miles = ([lo1, la1], [lo2, la2]) => {
   const r = Math.PI / 180;
   const a = Math.sin(((la2 - la1) * r) / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin(((lo2 - lo1) * r) / 2) ** 2;
   return 3959 * 2 * Math.asin(Math.sqrt(a));
 };
 function FlightsMini() {
-  const W = 300; const H = 130;
+  const [tab, setTab] = useState('flights');
+  const W = 300; const H = 150;
   const legs = TRIPS.flatMap((t) => t.path.slice(1).map((to, i) => [t.path[i], to]));
   const used = [...new Set(TRIPS.flatMap((t) => t.path))];
-  const total = Math.round(legs.reduce((sum, [a, b]) => sum + miles(AIRPORTS[a], AIRPORTS[b]), 0));
-  // a pacific-centered strip: asia wraps to the left of hawaii, so SFO→TPE crosses the pacific
+  // pacific-centered strip, so SFO→TPE crosses the pacific
   const lon = (x) => (x > 60 ? x - 360 : x);
-  const L0 = -245; const L1 = 16; const A0 = 16; const A1 = 71;
+  const L0 = -245; const L1 = 16; const A0 = 12; const A1 = 72;
   const px = ([lo, la]) => [((lon(lo) - L0) / (L1 - L0)) * W, H - ((la - A0) / (A1 - A0)) * H];
-  const lab = { SFO: [-4, 3, 'end'], SAN: [-4, 9, 'end'], SLC: [0, -6, 'middle'], AUS: [0, 11, 'middle'], BOS: [4, -3, 'start'], EWR: [-3, 10, 'end'], KEF: [0, -6, 'middle'], EDI: [-4, -4, 'end'], STN: [-4, 10, 'end'], OGG: [0, 11, 'middle'], TPE: [0, 11, 'middle'] };
-  const dots = [];
-  for (let x = 5; x < W; x += 9) for (let y = 5; y < H; y += 9) dots.push(<circle key={`${x}-${y}`} cx={x} cy={y} r="0.8" fill="rgba(255,255,255,.13)" />);
+  const stars = [];
+  for (let i = 0; i < 40; i++) stars.push(<circle key={i} cx={(i * 73) % W} cy={(i * 37) % 40} r={i % 3 ? 0.5 : 0.9} fill="#fff" opacity={0.5} />);
+  const grid = [];
+  for (let la = 20; la <= 70; la += 10) { const y = px([0, la])[1]; grid.push(<path key={`la${la}`} d={`M0,${y} L${W},${y}`} stroke="rgba(120,170,255,.12)" />); }
+  for (let lo = -240; lo <= 0; lo += 20) { const x = ((lo - L0) / (L1 - L0)) * W; grid.push(<path key={`lo${lo}`} d={`M${x},30 L${x},${H}`} stroke="rgba(120,170,255,.12)" />); }
+  const mon = (w) => w.split(' ')[0].toUpperCase();
+  const yr = (w) => w.split(' ')[1];
+  const title = (t) => (t.path[t.path.length - 1] === t.path[0] ? `${CITY[t.path[0]]} to ${CITY[t.path[1]]} & back` : `${CITY[t.path[0]]} to ${CITY[t.path[t.path.length - 1]]}`);
   return (
-    <div>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block', background: '#141028', borderRadius: 12 }} aria-label="map of trips">
-        {dots}
+    <div style={{ borderRadius: 18, overflow: 'hidden', background: '#000' }}>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block' }} aria-label="map of trips">
+        <defs>
+          <radialGradient id="globe" cx="50%" cy="110%" r="95%"><stop offset="0" stopColor="#1d4a7a" /><stop offset=".7" stopColor="#0d2240" /><stop offset="1" stopColor="#050a14" /></radialGradient>
+        </defs>
+        <rect width={W} height={H} fill="#03050a" />
+        {stars}
+        <ellipse cx={W / 2} cy={H + 260} rx={W * 1.25} ry={300} fill="url(#globe)" />
+        {grid}
         {legs.map(([a, b], i) => {
           const [x1, y1] = px(AIRPORTS[a]); const [x2, y2] = px(AIRPORTS[b]);
-          const mx = (x1 + x2) / 2; const my = (y1 + y2) / 2 - Math.hypot(x2 - x1, y2 - y1) * 0.22;
-          return <path key={i} d={`M${x1},${y1} Q${mx},${my} ${x2},${y2}`} fill="none" stroke="#ffd23f" strokeWidth="1.1" strokeOpacity="0.8" />;
+          const mx = (x1 + x2) / 2; const my = (y1 + y2) / 2 - Math.hypot(x2 - x1, y2 - y1) * 0.2;
+          return <path key={i} d={`M${x1},${y1} Q${mx},${my} ${x2},${y2}`} fill="none" stroke="#7fb2ff" strokeWidth="1.4" />;
         })}
-        {used.map((a) => {
-          const [x, y] = px(AIRPORTS[a]); const l = lab[a];
-          return <g key={a}><circle cx={x} cy={y} r={l ? 2.2 : 1.4} fill="#fff" />{l ? <text x={x + l[0]} y={y + l[1]} textAnchor={l[2]} fontSize="6.5" fill="#fff" fontFamily="monospace">{a}</text> : null}</g>;
-        })}
+        {used.map((a) => { const [x, y] = px(AIRPORTS[a]); return <circle key={a} cx={x} cy={y} r="2.3" fill="#4f8dff" stroke="#fff" strokeWidth="0.9" />; })}
       </svg>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, margin: '10px 0' }}>
-        {[[legs.length, 'flights'], [used.length, 'airports'], [total.toLocaleString(), 'miles']].map(([v, k]) => (
-          <div key={k} style={{ background: 'rgba(29,20,48,.05)', borderRadius: 10, padding: '7px 10px' }}>
-            <div style={{ fontWeight: 700, fontSize: 18 }}>{v}</div><div style={{ fontSize: 11.5, color: sub }}>{k}</div>
+      <div style={{ background: '#fff', borderRadius: '20px 20px 0 0', marginTop: -16, position: 'relative', padding: '16px 16px 12px', color: '#000' }}>
+        <div style={{ fontWeight: 800, fontSize: 26, letterSpacing: '-.02em', marginBottom: 8 }}>{tab === 'flights' ? 'My Flights' : 'Passport'}</div>
+        {tab === 'flights' ? TRIPS.map((t) => (
+          <div key={t.what + t.when} style={{ display: 'flex', gap: 14, padding: '10px 0', borderBottom: '1px solid #eee' }}>
+            <span style={{ width: 44, flex: 'none', textAlign: 'center' }}>
+              <span style={{ display: 'block', fontWeight: 600, fontSize: 19, lineHeight: 1 }}>{mon(t.when)}</span>
+              <span style={{ display: 'block', fontSize: 10.5, color: '#888', letterSpacing: '.06em', marginTop: 3 }}>{yr(t.when)}</span>
+            </span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: 'block', fontWeight: 600, fontSize: 15 }}>{title(t)}</span>
+              <span style={{ display: 'block', fontSize: 12.5, color: '#888', marginTop: 2 }}>{t.path.join('  →  ')}</span>
+            </span>
           </div>
-        ))}
-      </div>
-      {TRIPS.map((t) => (
-        <div key={t.what + t.when} style={{ display: 'flex', gap: 10, alignItems: 'baseline', padding: '5px 0', borderBottom: '1px solid rgba(29,20,48,.07)', fontSize: 13 }}>
-          <span style={{ fontFamily: mono, fontWeight: 600, width: 128, flex: 'none' }}>{t.path.join(' → ')}</span>
-          <span style={{ color: sub, flex: 1 }}>{t.what}</span>
-          <span style={{ fontFamily: mono, fontSize: 11, color: sub }}>{t.when}</span>
+        )) : (
+          <>
+            <div style={{ borderRadius: 16, padding: '14px 16px', color: '#fff', background: 'linear-gradient(160deg,#1a0f4a,#1e3a8a)' }}>
+              <div style={{ fontSize: 14, letterSpacing: '.06em', fontWeight: 600 }}>ALL-TIME PASSPORT</div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: '12px 10px', marginTop: 12 }}>
+                <span><span style={{ display: 'block', fontSize: 11, color: '#9fb4ff', letterSpacing: '.06em' }}>FLIGHTS</span><b style={{ fontSize: 28 }}>{PASSPORT.flights}</b><span style={{ display: 'block', fontSize: 11.5, color: '#9fb4ff' }}>{PASSPORT.longHaul} long haul</span></span>
+                <span><span style={{ display: 'block', fontSize: 11, color: '#9fb4ff', letterSpacing: '.06em' }}>DISTANCE</span><b style={{ fontSize: 28 }}>{PASSPORT.miles} mi</b><span style={{ display: 'block', fontSize: 11.5, color: '#9fb4ff' }}>{PASSPORT.around}× around the world</span></span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginTop: 12 }}>
+                {[['FLIGHT TIME', PASSPORT.time], ['AIRPORTS', PASSPORT.airports], ['AIRLINES', PASSPORT.airlines]].map(([k, v]) => <span key={k}><span style={{ display: 'block', fontSize: 10.5, color: '#9fb4ff', letterSpacing: '.06em' }}>{k}</span><b style={{ fontSize: 20 }}>{v}</b></span>)}
+              </div>
+            </div>
+            <div style={{ borderRadius: 16, padding: '14px 16px', color: '#fff', background: 'linear-gradient(160deg,#9b1c1c,#4a0d12)', marginTop: 10 }}>
+              <b style={{ fontSize: 40, lineHeight: 1 }}>{PASSPORT.delayHours}</b>
+              <div style={{ fontWeight: 600, fontSize: 15 }}>hours lost from delays</div>
+              <div style={{ fontSize: 12.5, color: '#f5a3a3' }}>delayed flights averaged {PASSPORT.delayAvg} late</div>
+            </div>
+          </>
+        )}
+        <div style={{ display: 'flex', gap: 4, background: '#f2f2f6', borderRadius: 999, padding: 4, marginTop: 12 }}>
+          {[['flights', '✈︎', 'My Flights'], ['friends', '☺︎', 'Friends'], ['passport', '◉', 'Passport']].map(([id, ic, l]) => (
+            <button key={id} type="button" onClick={() => id !== 'friends' && setTab(id)} style={{ flex: 1, border: 0, borderRadius: 999, padding: '6px 0 5px', cursor: id === 'friends' ? 'default' : 'pointer', background: tab === id ? '#e4e6ef' : 'transparent', color: tab === id ? '#2f6bff' : '#222', fontSize: 11.5, fontWeight: 600, lineHeight: 1.2 }}>
+              <span style={{ display: 'block', fontSize: 16 }}>{ic}</span>{l}
+            </button>
+          ))}
         </div>
-      ))}
+      </div>
     </div>
   );
 }
 
-/* ---------- polytopia-ish: a little isometric desert you can poke ---------- */
-const MAP = [
-  'ffffff',
-  'fsspsf',
-  'fswcsf',
-  'fpssmf',
-  'fssusf',
-  'ffffff',
+/* ---------- polytopia-style: fog of polygons, isometric island, move your unit ---------- */
+const POLY_MAP = [
+  'sspss',
+  'smsss',
+  'sscsp',
+  'psssm',
+  'sspss',
 ];
+function fogTris() {
+  // deterministic pale-blue triangles for the cloud "fog" around the island
+  const out = []; let seed = 7;
+  const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  for (let y = 0; y < 330; y += 30) {
+    for (let x = -30; x < 330; x += 30) {
+      const jx = rnd() * 14; const jy = rnd() * 14;
+      const shade = ['#ffffff', '#e8edff', '#d3dcff', '#bccaff', '#a9b9ff'][Math.floor(rnd() * 5)];
+      const shade2 = ['#ffffff', '#e8edff', '#d3dcff', '#bccaff'][Math.floor(rnd() * 4)];
+      out.push(<polygon key={`${x}-${y}a`} points={`${x + jx},${y} ${x + 30},${y + jy} ${x},${y + 30}`} fill={shade} />);
+      out.push(<polygon key={`${x}-${y}b`} points={`${x + 30},${y + jy} ${x + 30},${y + 30} ${x},${y + 30}`} fill={shade2} />);
+    }
+  }
+  return out;
+}
 function PolyMini() {
-  const [sel, setSel] = useState('2,3');
-  const tw = 44; const th = 22;
+  const [pos, setPos] = useState([2, 3]);
+  const [turn, setTurn] = useState(0);
+  const tw = 52; const th = 26; const ox = 150; const oy = 110;
+  const at = (x, y) => [ox + (x - y) * (tw / 2), oy + (x + y) * (th / 2)];
+  const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [pos[0] + dx, pos[1] + dy]).filter(([x, y]) => x >= 0 && y >= 0 && x < 5 && y < 5 && POLY_MAP[y][x] !== 'm' && POLY_MAP[y][x] !== 'c');
+  const move = (x, y) => { setPos([x, y]); setTurn((t) => t + 1); };
   const tiles = [];
-  MAP.forEach((row, y) => row.split('').forEach((t, x) => {
-    const cx = 150 + (x - y) * (tw / 2); const cy = 20 + (x + y) * (th / 2);
-    const fill = { f: '#3b3550', s: (x + y) % 2 ? '#f5c86b' : '#ecb95a', p: '#ecb95a', w: '#4fb3ff', c: '#f5c86b', m: '#d99a3c', u: '#f5c86b' }[t];
-    const key = `${x},${y}`;
-    tiles.push(
-      <g key={key} onClick={() => t !== 'f' && setSel(key)} style={{ cursor: t === 'f' ? 'default' : 'pointer' }}>
-        <polygon points={`${cx},${cy - th / 2} ${cx + tw / 2},${cy} ${cx},${cy + th / 2} ${cx - tw / 2},${cy}`} fill={fill} stroke={sel === key ? '#fff' : 'rgba(0,0,0,.12)'} strokeWidth={sel === key ? 2 : 1} />
-        {t === 'p' ? <g><rect x={cx - 1} y={cy - 16} width="2" height="12" fill="#8a5a2b" /><ellipse cx={cx} cy={cy - 17} rx="8" ry="3.5" fill="#3fae6a" /></g> : null}
-        {t === 'm' ? <polygon points={`${cx - 10},${cy} ${cx},${cy - 16} ${cx + 10},${cy}`} fill="#c98a33" /> : null}
-        {t === 'c' ? <g><rect x={cx - 9} y={cy - 14} width="18" height="12" fill="#fff4dc" stroke="#2a1630" strokeWidth="1" /><rect x={cx - 1} y={cy - 26} width="1.5" height="12" fill="#2a1630" /><polygon points={`${cx + 0.5},${cy - 26} ${cx + 9},${cy - 23} ${cx + 0.5},${cy - 20}`} fill="#ff6ec7" /></g> : null}
-        {t === 'u' ? <g><circle cx={cx} cy={cy - 9} r="4" fill="#ffd23f" stroke="#2a1630" /><rect x={cx - 3} y={cy - 6} width="6" height="6" fill="#ff8a3d" stroke="#2a1630" /></g> : null}
-      </g>,
-    );
+  POLY_MAP.forEach((row, y) => row.split('').forEach((t, x) => {
+    const [cx, cy] = at(x, y);
+    tiles.push(<polygon key={`t${x}${y}`} points={`${cx},${cy - th / 2} ${cx + tw / 2},${cy} ${cx},${cy + th / 2} ${cx - tw / 2},${cy}`} fill={(x + y) % 2 ? '#f2c46a' : '#e9b85c'} stroke="#d9a24a" strokeWidth=".6" />);
   }));
+  const things = [];
+  POLY_MAP.forEach((row, y) => row.split('').forEach((t, x) => {
+    const [cx, cy] = at(x, y);
+    if (t === 'p') things.push(<g key={`p${x}${y}`}><rect x={cx - 1.2} y={cy - 18} width="2.4" height="14" fill="#8a5a2b" /><path d={`M${cx},${cy - 19} q-9,-2 -12,4 M${cx},${cy - 19} q9,-2 12,4 M${cx},${cy - 19} q-4,-7 -9,-7 M${cx},${cy - 19} q4,-7 9,-7`} stroke="#3fae6a" strokeWidth="3" fill="none" strokeLinecap="round" /></g>);
+    if (t === 'm') things.push(<g key={`m${x}${y}`}><polygon points={`${cx - 18},${cy + 2} ${cx},${cy - 26} ${cx + 18},${cy + 2}`} fill="#8b8f9c" /><polygon points={`${cx},${cy - 26} ${cx + 18},${cy + 2} ${cx + 4},${cy + 2}`} fill="#6b6f7c" /><polygon points={`${cx - 6},${cy - 16} ${cx},${cy - 26} ${cx + 6},${cy - 16}`} fill="#dfe9ff" /></g>);
+    if (t === 'c') things.push(<g key={`c${x}${y}`}><rect x={cx - 11} y={cy - 16} width="22" height="14" fill="#fff4dc" stroke="#b88a3c" /><polygon points={`${cx - 13},${cy - 16} ${cx},${cy - 26} ${cx + 13},${cy - 16}`} fill="#ff8a3d" /><rect x={cx - 22} y={cy + 6} width="44" height="11" rx="2" fill="#2f5bff" /><text x={cx} y={cy + 14.5} fontSize="7.5" fill="#fff" textAnchor="middle" fontStyle="italic" fontWeight="700">Bookwormia ★2</text></g>);
+  }));
+  const rings = near.map(([x, y]) => { const [cx, cy] = at(x, y); return <ellipse key={`r${x}${y}`} cx={cx} cy={cy} rx="15" ry="7.5" fill="rgba(79,179,255,.35)" stroke="#4fb3ff" strokeWidth="2" style={{ cursor: 'pointer' }} onClick={() => move(x, y)} />; });
+  const [ux, uy] = at(pos[0], pos[1]);
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: mono, fontSize: 12, marginBottom: 6 }}>
-        <span>ōumaji</span><span>turn 23</span><span>★ 14 (+5)</span>
+    <div style={{ borderRadius: 16, overflow: 'hidden', background: '#000', color: '#fff' }}>
+      <svg viewBox="0 0 300 250" style={{ width: '100%', display: 'block' }} aria-label="a small desert island; tap a blue mark to move">
+        <rect width="300" height="250" fill="#fff" />
+        {fogTris()}
+        <rect width="300" height="40" fill="url(#hud)" />
+        <defs><linearGradient id="hud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#000" stopOpacity=".75" /><stop offset="1" stopColor="#000" stopOpacity="0" /></linearGradient></defs>
+        <g fontStyle="italic" textAnchor="middle" fill="#fff">
+          <text x="100" y="13" fontSize="8">Score</text><text x="100" y="27" fontSize="13">{515 + turn * 5}</text>
+          <text x="150" y="13" fontSize="8">Stars (+2)</text><text x="150" y="27" fontSize="13"><tspan fill="#ffd23f">★</tspan>{5 + turn * 2}</text>
+          <text x="200" y="13" fontSize="8">Turn</text><text x="200" y="27" fontSize="13">{turn}</text>
+        </g>
+        {tiles}{things}{rings}
+        <g style={{ transition: 'transform .3s' }}><circle cx={ux} cy={uy - 10} r="5" fill="#ffd23f" stroke="#2a1630" /><rect x={ux - 4.5} y={uy - 6} width="9" height="8" fill="#ff8a3d" stroke="#2a1630" /><path d={`M${ux + 5},${uy - 14} l6,-6`} stroke="#8a5a2b" strokeWidth="2" /></g>
+      </svg>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: '#05050a' }}>
+        <span style={{ fontSize: 22 }}>🐪</span>
+        <span style={{ flex: 1 }}>
+          <span style={{ display: 'block', fontStyle: 'italic', fontSize: 15 }}><span style={{ background: '#d9a24a', borderRadius: 999, padding: '1px 8px', fontSize: 12, marginRight: 6 }}>Ōumaji</span>Rider</span>
+          <span style={{ display: 'block', fontSize: 12.5, opacity: 0.8 }}>Select a blue mark to move.</span>
+        </span>
       </div>
-      <svg viewBox="0 0 300 160" style={{ width: '100%', display: 'block', background: '#241d3a', borderRadius: 12 }} aria-label="a small desert map, tap a tile">{tiles}</svg>
-      <div style={{ fontSize: 12.5, color: sub, marginTop: 8 }}>i play ōumaji, the desert tribe. tap a tile. (this is a toy, not the game.)</div>
     </div>
   );
 }
 
-/* ---------- vault: you can't get in ---------- */
+/* ---------- vault: an unlock screen with no real password box ---------- */
 function VaultMini() {
+  const [stage, setStage] = useState(0); // 0 idle, 1 "typing", 2 refused
   const [tries, setTries] = useState(0);
-  const [shake, setShake] = useState(false);
   const lines = ['haha you thought it’d be that easy', 'still no', 'the answer is no, but i admire the persistence', 'ok fine: the secret is that there is no secret'];
+  const go = () => {
+    if (stage === 1) return;
+    setStage(1);
+    setTimeout(() => { setStage(2); setTries((t) => t + 1); }, 900);
+  };
   return (
-    <div style={{ textAlign: 'center' }}>
-      <div style={{ display: 'flex', justifyContent: 'center', animation: shake ? 'cosShake .4s' : 'none' }}><PixelIcon id="vault" size={84} /></div>
-      <div style={{ fontWeight: 700, fontSize: 16, marginTop: 8 }}>claire&apos;s vault</div>
-      <div style={{ textAlign: 'left', margin: '12px 0', display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {['diary_2019.txt', 'real_opinions.md', 'the wifi password', 'ranking of my friends (jk)'].map((f) => (
-          <div key={f} style={{ display: 'flex', gap: 8, fontSize: 13.5, background: 'rgba(29,20,48,.05)', borderRadius: 8, padding: '7px 10px', filter: 'blur(.3px)' }}><span>🔒</span><span style={{ color: sub }}>{f}</span></div>
-        ))}
+    <div style={{ borderRadius: 16, overflow: 'hidden', background: '#f6f6f6', color: '#111', textAlign: 'center' }}>
+      <div style={{ background: '#efefef', height: 86, borderBottom: '1px solid #ddd', position: 'relative' }}>
+        <span style={{ position: 'absolute', left: '50%', bottom: -40, transform: 'translateX(-50%)', width: 80, height: 80, borderRadius: '50%', background: 'radial-gradient(circle at 50% 50%, #f3f4fa 0 46%, #3b6cf0 47% 66%, #dfe3f2 67%)', boxShadow: '0 3px 10px rgba(0,0,0,.18), inset 0 0 0 2px #c6cbe0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">{Array.from({ length: 12 }).map((_, i) => <line key={i} x1="17" y1="3" x2="17" y2="7" stroke="#8a90a8" strokeWidth="1.6" transform={`rotate(${i * 30} 17 17)`} />)}<polygon points="17,9 20,18 14,18" fill="#1a1a2e" /></svg>
+        </span>
       </div>
-      <button type="button" onClick={() => { setTries((t) => t + 1); setShake(true); setTimeout(() => setShake(false), 420); }} style={{ border: 0, borderRadius: 999, background: ink, color: '#fff', padding: '8px 18px', fontSize: 14, cursor: 'pointer' }}>unlock</button>
-      <div style={{ minHeight: 22, marginTop: 10, fontSize: 13.5, color: '#c2187a' }}>{tries ? lines[Math.min(tries - 1, lines.length - 1)] : ''}</div>
+      <div style={{ padding: '52px 18px 18px' }}>
+        <div style={{ display: 'inline-block', background: '#e8e6fa', borderRadius: 14, padding: 6, animation: stage === 2 ? 'cosShake .4s' : 'none' }}><img src="/clairebookworm.jpg" alt="" width={56} height={56} style={{ borderRadius: 10, display: 'block' }} /></div>
+        <button type="button" onClick={go} aria-label="try to unlock claire's vault (there is no real password box)" style={{ display: 'flex', alignItems: 'center', width: '100%', marginTop: 14, border: '1.5px solid #d6d6d6', borderRadius: 12, background: '#fff', padding: '12px 14px', fontSize: 16, cursor: 'pointer', textAlign: 'left', color: '#c3c3c3', animation: stage === 2 ? 'cosShake .4s' : 'none' }}>
+          <span style={{ flex: 1, color: stage === 1 ? '#111' : '#c3c3c3', letterSpacing: stage === 1 ? '.2em' : 0 }}>{stage === 1 ? '••••••••' : 'Enter your password'}</span>
+          <span style={{ fontSize: 15, color: '#aaa', display: 'inline-block', animation: stage === 1 ? 'cosSpin 1s linear infinite' : 'none' }}>✳︎</span>
+        </button>
+        <div style={{ minHeight: 22, marginTop: 12, fontSize: 13.5, color: '#c2187a' }}>{tries ? lines[Math.min(tries - 1, lines.length - 1)] : 'tap the box to unlock'}</div>
+      </div>
     </div>
   );
 }
 
 export const MORE_APPS = [
   { id: 'calendar', label: 'calendar', what: 'what my week actually looked like', draft: true, Mini: CalendarMini },
-  { id: 'claudeapp', label: 'claude', what: 'some things i’ve asked claude', draft: true, Mini: ClaudeMini },
-  { id: 'films', label: 'letterboxd', what: 'my top four, and the ones that almost made it', href: 'https://letterboxd.com/clairebookworm/', Mini: FilmsMini },
+  { id: 'claudeapp', label: 'claude', brand: ['#e89a7c', '#c4613f'], logo: 'claude', what: 'some things i’ve asked claude', draft: true, Mini: ClaudeMini },
+  { id: 'films', label: 'letterboxd', brand: ['#3a4654', '#14181c'], logo: 'letterboxd', what: 'my top four, and the ones that almost made it', href: 'https://letterboxd.com/clairebookworm/', Mini: FilmsMini },
   { id: 'beli', label: 'beli', what: 'my top restaurants, ranked', Mini: BeliMini },
   { id: 'flights', label: 'flighty', what: 'flights i’ve taken', draft: true, Mini: FlightsMini },
   { id: 'polytopia', label: 'polytopia', what: 'my favorite phone game', Mini: PolyMini },
   { id: 'vault', label: 'vault', what: 'my secrets (good luck)', Mini: VaultMini },
-  { id: 'substack', label: 'substack', what: 'my substack', href: LINKS_MORE.substack, link: true },
-  { id: 'instagram', label: 'instagram', what: 'my instagram', href: LINKS_MORE.instagram, link: true },
+  { id: 'substack', label: 'substack', brand: ['#ff9257', '#ff6719'], logo: 'substack', what: 'my substack', href: LINKS_MORE.substack, link: true },
+  { id: 'instagram', label: 'instagram', brand: ['#ffb347', '#ff0069'], logo: 'instagram', what: 'my instagram', href: LINKS_MORE.instagram, link: true },
 ].filter((a) => (!a.draft || SHOW_DRAFTS) && (!a.link || a.href));
 
 export const moreById = (id) => MORE_APPS.find((a) => a.id === id);
+
+// the app's own mark (white, from Simple Icons) on a tile in its brand colors;
+// apps without a published mark keep their pixel icon
+export function MoreIcon({ app, size = 60 }) {
+  if (!app.logo) return <AppIcon app={app} size={size} />;
+  return (
+    <span style={{ width: size, height: size, borderRadius: '26%', background: `linear-gradient(160deg, ${app.brand[0]}, ${app.brand[1]})`, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 6px rgba(0,0,0,.12), 0 6px 14px rgba(10,0,30,.28)' }}>
+      <img src={`/logos/${app.logo}.svg`} alt="" width={size * 0.52} height={size * 0.52} style={{ display: 'block' }} />
+    </span>
+  );
+}
 
 // the card: icon, name, one line on what it is, then the mini UI
 export function MorePreview({ app, compact }) {
@@ -237,14 +365,14 @@ export function MorePreview({ app, compact }) {
   return (
     <div style={{ color: ink }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-        <AppIcon app={app} size={44} />
+        <MoreIcon app={app} size={44} />
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 19 }}>{app.label}</span>
           <span style={{ display: 'block', fontSize: 13, color: sub }}>{app.what}</span>
         </span>
         {app.href ? <a href={app.href} target="_blank" rel="noreferrer" style={{ flex: 'none', fontSize: 13, color: '#2f5bff', textDecoration: 'none', background: 'rgba(47,91,255,.08)', borderRadius: 999, padding: '5px 11px' }}>open ↗</a> : null}
       </div>
-      {Mini ? <Mini compact={compact} /> : null}
+      {Mini ? <Mini /> : null}
     </div>
   );
 }
@@ -266,12 +394,12 @@ export function Launchpad({ open, onClose }) {
         <div className="cos-launchpad-grid">
           {MORE_APPS.map((a) => (a.link ? (
             <a key={a.id} href={a.href} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="cos-launchpad-app">
-              <AppIcon app={a} size={76} />
+              <MoreIcon app={a} size={76} />
               <span>{a.label} ↗</span>
             </a>
           ) : (
             <button key={a.id} type="button" onClick={(e) => { e.stopPropagation(); setSel(a.id); }} className="cos-launchpad-app">
-              <AppIcon app={a} size={76} />
+              <MoreIcon app={a} size={76} />
               <span>{a.label}</span>
             </button>
           )))}
