@@ -6,7 +6,7 @@ import WormLayer from './WormLayer';
 import { IdleWorm, randomWormColor } from './Worm';
 import { APPS, DOCK_APPS, appById, AppIcon, WindowBody, ON_REPEAT, RADIO, NOW_LINE, READING } from './apps';
 import LockPlayer from './LockPlayer';
-import { Launchpad, LaunchpadIcon } from './more';
+import { Launchpad, LaunchpadIcon, MORE_APPS, moreById, MorePreview, MoreIcon, DeskIcon } from './more';
 import { ReaderBody, ProjectsBody, PhotosBody } from './docs';
 import { PixelIcon } from './pixelIcons';
 import { useListening, listenLabel, fromLine, ago } from './useListening';
@@ -18,6 +18,8 @@ export const URL_APPS = { writing: '/writing', notes: '/notes', projects: '/gall
 const SIZES = {
   about: [640, 660], projects: [920, 640], writing: [980, 680], notes: [920, 660],
   radio: [480, 320], recs: [480, 330], terminal: [600, 420], contact: [460, 320], photos: [860, 640],
+  // more apps open as windows too, phone-shaped except claude (desktop layout)
+  claudeapp: [920, 660], spotify: [460, 680], messages: [420, 640], films: [460, 680], beli: [440, 660], flights: [460, 660], polytopia: [460, 620], rides: [420, 660], vault: [400, 460], calendar: [460, 640],
 };
 const MIN_W = 360;
 const MIN_H = 240;
@@ -86,8 +88,8 @@ export default function Desktop({ os, route, path, party, setParty }) {
 
   const glanceOn = vp.w >= 1180;
   const DOCK_H = 94;
-  const areaFor = (w, h, avoidGlance) => ({ l: avoidGlance && w >= 1180 ? 500 : 16, t: 40, r: w - 16, b: h - DOCK_H });
-  const area = areaFor(vp.w, vp.h, true);
+  // first windows land between the glance column and the desktop icons
+  const areaFor = (w, h, avoidGlance) => ({ l: avoidGlance && w >= 1180 ? 500 : 16, t: 40, r: w - (avoidGlance && w >= 1180 ? 200 : 16), b: h - DOCK_H });
 
   const iconCenter = (id) => {
     const el = iconEls.current[id];
@@ -266,12 +268,14 @@ export default function Desktop({ os, route, path, party, setParty }) {
     }
     if (w.id === 'projects') return <ProjectsBody />;
     if (w.id === 'photos') return <PhotosBody />;
+    const more = moreById(w.id);
+    if (more) return <MorePreview app={more} bare wide={w.id === 'claudeapp'} />;
     return <WindowBody id={w.id} posts={posts} notes={notes} actions={actions} />;
   };
   const title = (w) => {
     const d = docs[w.id];
     if ((w.id === 'writing' || w.id === 'notes') && d && d.view === 'doc' && d.doc) return `${TITLE[w.id]} — ${d.doc.title}`;
-    return TITLE[w.id] || appById(w.id).title;
+    return TITLE[w.id] || (appById(w.id) || moreById(w.id)).title || moreById(w.id).label;
   };
 
   return (
@@ -285,7 +289,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
         <div className={s.menubar}>
           <span className={s.mbItem} aria-hidden="true"><IdleWorm length={26} width={7} color="#ff9f43" speed={0.6} /></span>
           <span className={`${s.mbItem} ${s.brand}`}>claire os</span>
-          {topWin ? <span className={s.mbItem} style={{ fontWeight: 600 }}>{appById(topWin.id).label}</span> : null}
+          {topWin ? <span className={s.mbItem} style={{ fontWeight: 600 }}>{(appById(topWin.id) || moreById(topWin.id)).label}</span> : null}
           <span style={{ marginLeft: 'auto' }} />
           <span className={s.mbItem} title={demo ? 'simulated visitors (demo)' : 'other visitors show up here once multiplayer is on'}>
             <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#6fe0b0', boxShadow: '0 0 6px #6fe0b0' }} />
@@ -381,7 +385,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
           <div style={{ color: '#ff6ec7', fontSize: 10, letterSpacing: '.5em', marginTop: 3 }}>FOREVER</div>
         </div>
 
-        {/* DESKTOP FOLDERS */}
+        {/* DESKTOP ICONS: the marks themselves, no app tiles */}
         <div className={s.folders}>
           <button type="button" className={s.folder} onClick={() => launch('photos')} aria-label="open the photos folder">
             <span ref={(el) => { iconEls.current.photos = el; }} className={s.folderIcon}><PixelIcon id="photos" size={56} /></span>
@@ -391,6 +395,17 @@ export default function Desktop({ os, route, path, party, setParty }) {
             <span className={s.folderIcon}><PixelIcon id="htmaa" size={56} /></span>
             <span className={s.folderLabel}>htmaa ↗</span>
           </a>
+          {MORE_APPS.filter((a) => a.id !== 'spotify').map((a) => (a.link ? (
+            <a key={a.id} className={s.folder} href={a.href} target="_blank" rel="noreferrer" aria-label={`my ${a.label}, opens in a new tab`} style={{ textDecoration: 'none' }}>
+              <span className={s.folderIcon}><DeskIcon app={a} /></span>
+              <span className={s.folderLabel}>{a.label} ↗</span>
+            </a>
+          ) : (
+            <button key={a.id} type="button" className={s.folder} onClick={() => launch(a.id)} aria-label={`open ${a.label}`}>
+              <span ref={(el) => { iconEls.current[a.id] = el; }} className={s.folderIcon}><DeskIcon app={a} /></span>
+              <span className={s.folderLabel}>{a.label}</span>
+            </button>
+          )))}
         </div>
 
         {/* WINDOWS */}
@@ -414,7 +429,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
                 </div>
                 <span className={s.winTitle}>{title(w)}</span>
               </div>
-              <div className={s.winBody} style={{ flex: 1, minHeight: 0, overflowY: docApp || w.id === 'terminal' ? 'hidden' : 'auto' }}>
+              <div className={s.winBody} style={{ flex: 1, minHeight: 0, overflowY: docApp || w.id === 'terminal' || w.id === 'claudeapp' ? 'hidden' : 'auto' }}>
                 {body(w)}
               </div>
               {['t', 'r', 'b', 'l', 'tl', 'tr', 'bl', 'br'].map((k) => (
@@ -427,18 +442,24 @@ export default function Desktop({ os, route, path, party, setParty }) {
         {/* DOCK */}
         <div className={s.dockWrap}>
           <nav className={`${s.dock} ${s.glass}`} aria-label="apps">
-            {DOCK_APPS.map((a, i) => (
-              <div key={a.id} style={{ display: 'contents' }}>
-                {i === DOCK_APPS.length - 1 ? <span className={s.dockSep} aria-hidden="true" /> : null}
-                <button type="button" className={s.dockBtn} onClick={() => launch(a.id)} aria-label={`open ${a.label}`}>
-                  <span ref={(el) => { iconEls.current[a.id] = el; }} className={`${s.dockIcon} ${bounce === a.id ? s.bounce : ''}`}>
-                    <AppIcon app={a} size={52} />
-                  </span>
-                  <span className={s.dockLabel}>{a.label}</span>
-                  <span className={s.dot} style={{ opacity: live.some((w) => w.id === a.id) ? 1 : 0 }} />
-                </button>
-              </div>
+            {DOCK_APPS.map((a) => (
+              <button key={a.id} type="button" className={s.dockBtn} onClick={() => launch(a.id)} aria-label={`open ${a.label}`}>
+                <span ref={(el) => { iconEls.current[a.id] = el; }} className={`${s.dockIcon} ${bounce === a.id ? s.bounce : ''}`}>
+                  <AppIcon app={a} size={52} />
+                </span>
+                <span className={s.dockLabel}>{a.label}</span>
+                <span className={s.dot} style={{ opacity: live.some((w) => w.id === a.id) ? 1 : 0 }} />
+              </button>
             ))}
+            {moreById('spotify') ? (
+              <button type="button" className={s.dockBtn} onClick={() => launch('spotify')} aria-label="open spotify">
+                <span ref={(el) => { iconEls.current.spotify = el; }} className={`${s.dockIcon} ${bounce === 'spotify' ? s.bounce : ''}`}>
+                  <MoreIcon app={moreById('spotify')} size={52} />
+                </span>
+                <span className={s.dockLabel}>spotify</span>
+                <span className={s.dot} style={{ opacity: live.some((w) => w.id === 'spotify') ? 1 : 0 }} />
+              </button>
+            ) : null}
             <span className={s.dockSep} aria-hidden="true" />
             <button type="button" className={s.dockBtn} onClick={() => setPad(true)} aria-label="more apps (launchpad)">
               <span className={s.dockIcon}><LaunchpadIcon size={52} /></span>
@@ -446,7 +467,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
             </button>
           </nav>
         </div>
-        <Launchpad open={pad} onClose={() => setPad(false)} />
+        <Launchpad open={pad} onClose={() => setPad(false)} onOpen={(id) => { setPad(false); launch(id); }} />
 
       </div>
 

@@ -35,45 +35,94 @@ function CalendarMini() {
 }
 
 /* ---------- claude: her chats, app-style (recents list → conversation) ---------- */
-const cl = { bg: '#faf9f5', bubble: '#f0eee6', ink: '#1f1e1d', sub: '#87867f', accent: '#c96442', serif: "'Newsreader', Georgia, serif" };
+const cl = { bg: '#faf9f5', side: '#f5f4ee', bubble: '#f0eee6', line: '#e8e6dc', ink: '#1f1e1d', sub: '#87867f', accent: '#c96442', sans: "ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif", serif: "'Newsreader', Georgia, serif" };
 // **bold** and *italic* inside a line
 function rich(t) {
   return t.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((x, i) => (x.startsWith('**') ? <b key={i}>{x.slice(2, -2)}</b> : x.startsWith('*') ? <i key={i}>{x.slice(1, -1)}</i> : x));
 }
-function ClaudeMini() {
-  const [open, setOpen] = useState(null);
+const turnsOf = (c) => c.turns || [{ q: c.q, status: c.status, a: c.a }];
+function ClaudeBlock({ b }) {
+  if (b.i) return <p style={{ margin: '0 0 14px', fontStyle: 'italic' }}>{b.i}</p>;
+  if (b.h) return <p style={{ margin: '18px 0 8px', fontWeight: 650 }}>{b.h}</p>;
+  if (b.m) return <p style={{ margin: '4px 0 14px', textAlign: 'center', fontStyle: 'italic', fontSize: 17 }}>{b.m}</p>;
+  if (b.li) return <ul style={{ margin: '0 0 14px', paddingLeft: 22 }}>{b.li.map((x) => <li key={x} style={{ marginBottom: 6 }}>{rich(x)}</li>)}</ul>;
+  if (b.table) {
+    const cell = { textAlign: 'left', verticalAlign: 'top', padding: '9px 12px 9px 0', borderBottom: `1px solid ${cl.line}` };
+    return (
+      <div style={{ overflowX: 'auto', margin: '0 0 16px' }}>
+        <table style={{ borderCollapse: 'collapse', fontSize: 13.5, lineHeight: 1.45, minWidth: 540 }}>
+          <thead><tr>{b.table.head.map((h) => <th key={h} style={{ ...cell, fontWeight: 650 }}>{h}</th>)}</tr></thead>
+          <tbody>{b.table.rows.map((r) => <tr key={r[0]}>{r.map((x, k) => <td key={k} style={{ ...cell, whiteSpace: k === 1 ? 'nowrap' : 'normal', minWidth: k === 0 ? 120 : undefined, fontWeight: k === 1 ? 600 : 400 }}>{x}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    );
+  }
+  return <p style={{ margin: '0 0 14px' }}>{rich(b.p)}</p>;
+}
+function ClaudeChat({ chat }) {
+  return (
+    <div style={{ fontFamily: cl.sans, fontSize: 15, lineHeight: 1.6, color: cl.ink }}>
+      {turnsOf(chat).map((t) => (
+        <div key={t.q} style={{ marginBottom: 18 }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '6px 0 16px' }}>
+            <div style={{ maxWidth: '82%', background: cl.bubble, borderRadius: 14, padding: '10px 14px', lineHeight: 1.5 }}>{t.q}</div>
+          </div>
+          {t.status ? <div style={{ fontSize: 13.5, color: cl.sub, marginBottom: 12 }}>{t.status} <span style={{ fontSize: 12 }}>›</span></div> : null}
+          {t.a.map((b, k) => <ClaudeBlock key={k} b={b} />)}
+        </div>
+      ))}
+    </div>
+  );
+}
+const claudeInput = (txt) => <div style={{ border: `1px solid ${cl.line}`, borderRadius: 18, padding: '14px 16px', color: cl.sub, fontSize: 15, background: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,.04)', fontFamily: cl.sans }}>{txt}</div>;
+function ClaudeMini({ wide }) {
+  const [open, setOpen] = useState(wide ? 0 : null);
   const chat = open == null ? null : CLAUDE_CHATS[open];
+  const recents = (
+    <>
+      {CLAUDE_CHATS.map((c, k) => (
+        <button key={c.title} type="button" onClick={() => setOpen(k)} style={{ display: 'flex', width: '100%', alignItems: 'baseline', gap: 10, border: 0, borderRadius: 8, background: wide && open === k ? '#e9e7df' : 'none', padding: wide ? '7px 10px' : '12px 0', borderBottom: wide ? 0 : `1px solid ${cl.line}`, textAlign: 'left', cursor: 'pointer', color: cl.ink, font: 'inherit', fontSize: wide ? 13.5 : 15 }}>
+          <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.title}</span>
+          {wide ? null : <span style={{ fontSize: 12.5, color: cl.sub }}>{c.when}</span>}
+        </button>
+      ))}
+    </>
+  );
+  if (wide) {
+    return (
+      <div style={{ display: 'flex', background: cl.bg, color: cl.ink, fontFamily: cl.sans, height: '100%' }}>
+        <div style={{ width: 210, flex: 'none', background: cl.side, borderRight: `1px solid ${cl.line}`, padding: '14px 10px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <div style={{ fontFamily: cl.serif, fontSize: 21, padding: '0 10px 12px' }}>Claude</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', fontSize: 13.5 }}><span style={{ width: 20, height: 20, borderRadius: '50%', background: cl.accent, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, lineHeight: 1 }}>+</span>New chat</div>
+          <div style={{ fontSize: 12, color: cl.sub, padding: '14px 10px 6px' }}>Recents</div>
+          {recents}
+          <div style={{ flex: 1 }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderTop: `1px solid ${cl.line}`, fontSize: 13 }}><img src="/clairebookworm.jpg" alt="" width={24} height={24} style={{ borderRadius: '50%' }} />Claire</div>
+        </div>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ padding: '12px 22px', fontSize: 13.5, borderBottom: `1px solid ${cl.line}` }}>{chat.title} <span style={{ color: cl.sub }}>⌄</span></div>
+          <div style={{ flex: 1, overflowY: 'auto', padding: '18px 0 6px' }}>
+            <div style={{ maxWidth: 640, margin: '0 auto', padding: '0 24px' }}><ClaudeChat key={open} chat={chat} /></div>
+          </div>
+          <div style={{ maxWidth: 640, width: '100%', margin: '0 auto', padding: '6px 24px 16px', boxSizing: 'border-box' }}>{claudeInput('Reply to Claude…')}</div>
+        </div>
+      </div>
+    );
+  }
   if (!chat) {
     return (
-      <div style={{ background: cl.bg, color: cl.ink, padding: '14px 18px 20px', minHeight: 420 }}>
-        <div style={{ fontFamily: cl.serif, fontSize: 26, margin: '4px 0 12px' }}>Recents</div>
-        {CLAUDE_CHATS.map((c, k) => (
-          <button key={c.title} type="button" onClick={() => setOpen(k)} style={{ display: 'flex', width: '100%', alignItems: 'baseline', gap: 10, border: 0, borderBottom: '1px solid #ebe8df', background: 'none', padding: '13px 0', textAlign: 'left', cursor: 'pointer', color: cl.ink, font: 'inherit' }}>
-            <span style={{ flex: 1, fontSize: 15.5 }}>{c.title}</span>
-            <span style={{ fontSize: 12.5, color: cl.sub }}>{c.when}</span>
-          </button>
-        ))}
-        <div style={{ marginTop: 22, border: '1px solid #e3dfd3', borderRadius: 999, padding: '11px 16px', color: cl.sub, fontSize: 15, background: '#fff' }}>How can I help you today?</div>
+      <div style={{ background: cl.bg, color: cl.ink, padding: '14px 18px 20px', minHeight: 420, fontFamily: cl.sans }}>
+        <div style={{ fontFamily: cl.serif, fontSize: 26, margin: '4px 0 10px' }}>Recents</div>
+        {recents}
+        <div style={{ marginTop: 22 }}>{claudeInput('How can I help you today?')}</div>
       </div>
     );
   }
   return (
     <div style={{ background: cl.bg, color: cl.ink, padding: '10px 18px 18px' }}>
-      <button type="button" onClick={() => setOpen(null)} style={{ border: '1px solid #e3dfd3', background: '#fff', borderRadius: 999, width: 38, height: 38, fontSize: 18, cursor: 'pointer', color: cl.ink }} aria-label="back to recents">‹</button>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '12px 0 14px' }}>
-        <div style={{ maxWidth: '86%', background: cl.bubble, borderRadius: 18, padding: '11px 15px', fontSize: 15, lineHeight: 1.45 }}>{chat.q}</div>
-      </div>
-      <div style={{ fontSize: 13.5, color: cl.sub, marginBottom: 12 }}>{chat.status} ›</div>
-      <div style={{ fontFamily: cl.serif, fontSize: 16.5, lineHeight: 1.55 }}>
-        {chat.a.map((b, k) => {
-          if (b.i) return <p key={k} style={{ margin: '0 0 12px', fontStyle: 'italic' }}>{b.i}</p>;
-          if (b.h) return <p key={k} style={{ margin: '14px 0 6px', fontWeight: 700 }}>{b.h}</p>;
-          if (b.m) return <p key={k} style={{ margin: '4px 0 12px', textAlign: 'center', fontStyle: 'italic', fontSize: 19 }}>{b.m}</p>;
-          if (b.li) return <ul key={k} style={{ margin: '0 0 12px', paddingLeft: 20 }}>{b.li.map((x) => <li key={x} style={{ marginBottom: 6 }}>{rich(x)}</li>)}</ul>;
-          return <p key={k} style={{ margin: '0 0 12px' }}>{rich(b.p)}</p>;
-        })}
-      </div>
-      <div style={{ marginTop: 10, border: '1px solid #e3dfd3', borderRadius: 999, padding: '11px 16px', color: cl.sub, fontSize: 15, background: '#fff' }}>Reply or hold to talk</div>
+      <button type="button" onClick={() => setOpen(null)} style={{ border: `1px solid ${cl.line}`, background: '#fff', borderRadius: 999, width: 38, height: 38, fontSize: 18, cursor: 'pointer', color: cl.ink }} aria-label="back to recents">‹</button>
+      <div style={{ marginTop: 10 }}><ClaudeChat chat={chat} /></div>
+      {claudeInput('Reply to Claude…')}
     </div>
   );
 }
@@ -215,9 +264,11 @@ function GroupAvatar({ size = 46 }) {
     </span>
   );
 }
+const domainOf = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 function MessagesMini() {
   const pinned = PEOPLE.filter((x) => x.group);
   const rest = PEOPLE.filter((x) => !x.group);
+  const row = { display: 'flex', alignItems: 'center', gap: 12, padding: '7px 0', color: '#000', textDecoration: 'none' };
   return (
     <div style={{ background: '#fff', color: '#000', padding: '0 16px 18px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', color: '#0a7cff', fontSize: 16, padding: '2px 0' }}><span>Edit</span><span>✎</span></div>
@@ -231,16 +282,24 @@ function MessagesMini() {
           </div>
         ))}
       </div>
-      {rest.map((x) => (
-        <div key={x.name} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 0' }}>
-          <Initials name={x.name} />
-          <span style={{ flex: 1, borderBottom: '1px solid #e5e5ea', padding: '6px 0 14px', display: 'flex', justifyContent: 'space-between' }}>
-            <b style={{ fontWeight: 600, fontSize: 16.5 }}>{x.name}</b>
-            <span style={{ color: '#c7c7cc' }}>›</span>
-          </span>
-        </div>
-      ))}
-      <div style={{ fontSize: 12.5, color: '#8e8e93', textAlign: 'center', marginTop: 10 }}>my fab people ♡</div>
+      {rest.map((x) => {
+        const inner = (
+          <>
+            <Initials name={x.name} />
+            <span style={{ flex: 1, minWidth: 0, borderBottom: '1px solid #e5e5ea', padding: '6px 0 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <b style={{ display: 'block', fontWeight: 600, fontSize: 16.5 }}>{x.name}</b>
+                {x.url ? <span style={{ display: 'block', fontSize: 14, color: '#8e8e93', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{domainOf(x.url)}</span> : null}
+              </span>
+              <span style={{ color: x.url ? '#0a7cff' : '#c7c7cc', fontSize: x.url ? 14 : 16 }}>{x.url ? '↗' : '›'}</span>
+            </span>
+          </>
+        );
+        return x.url
+          ? <a key={x.name} href={x.url} target="_blank" rel="noreferrer" style={row} aria-label={`${x.name}'s website, ${domainOf(x.url)}`}>{inner}</a>
+          : <div key={x.name} style={row}>{inner}</div>;
+      })}
+      <iframe src="https://overengineering.kognise.dev/embed/claire" title="overengineeRING embed" width="100%" height="100" frameBorder="0" style={{ userSelect: 'none', display: 'block', marginTop: 16, border: 0 }} />
     </div>
   );
 }
@@ -522,18 +581,18 @@ function VaultMini() {
 }
 
 export const MORE_APPS = [
-  { id: 'calendar', label: 'calendar', theme: { bg: '#ffffff', fg: '#1d1430', sub: '#7a6f92' }, what: 'what my week actually looked like', Mini: CalendarMini },
-  { id: 'spotify', label: 'spotify', brand: ['#3be477', '#1aa34a'], logo: 'spotify', what: 'what i’m listening to (live)', href: 'https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s', theme: { bg: '#1f3b2c', fg: '#ffffff', sub: '#b3d1bf' }, Mini: SpotifyMini },
-  { id: 'messages', label: 'messages', brand: ['#6ef07a', '#1fc23a'], logo: 'imessage', what: 'my fab people', theme: { bg: '#ffffff', fg: '#000000', sub: '#8e8e93' }, Mini: MessagesMini },
-  { id: 'claudeapp', label: 'claude', theme: { bg: '#faf9f5', fg: '#1f1e1d', sub: '#87867f' }, brand: ['#e89a7c', '#c4613f'], logo: 'claude', what: 'some things i’ve asked claude', Mini: ClaudeMini },
-  { id: 'films', label: 'letterboxd', theme: { bg: '#14181c', fg: '#ffffff', sub: '#9ab' }, brand: ['#3a4654', '#14181c'], logo: 'letterboxd', what: 'my top four, and the ones that almost made it', href: 'https://letterboxd.com/clairebookworm/', Mini: FilmsMini },
-  { id: 'beli', label: 'beli', theme: { bg: '#ffffff', fg: '#111111', sub: '#666666' }, what: 'my top restaurants, ranked', Mini: BeliMini },
-  { id: 'flights', label: 'flighty', theme: { bg: '#03050a', fg: '#ffffff', sub: '#9fb4ff' }, what: 'flights i’ve taken', Mini: FlightsMini },
-  { id: 'polytopia', label: 'polytopia', theme: { bg: '#05050a', fg: '#ffffff', sub: '#c9c4d6' }, what: 'my favorite phone game', Mini: PolyMini },
-  { id: 'rides', label: 'lyft', brand: ['#ff4fd8', '#c2008f'], logo: 'lyft', what: '782 rides and counting; my favorite spots', theme: { bg: '#ffffff', fg: '#1a1225', sub: '#6b6478' }, Mini: LyftMini },
-  { id: 'vault', label: 'vault', theme: { bg: '#efefef', fg: '#111111', sub: '#777777' }, what: 'my secrets (good luck)', Mini: VaultMini },
-  { id: 'substack', label: 'substack', brand: ['#ff9257', '#ff6719'], logo: 'substack', what: 'my substack', href: LINKS_MORE.substack, link: true },
-  { id: 'instagram', label: 'instagram', brand: ['#ffb347', '#ff0069'], logo: 'instagram', what: 'my instagram', href: LINKS_MORE.instagram, link: true },
+  { id: 'calendar', label: 'calendar', theme: { bg: '#ffffff', fg: '#1d1430', sub: '#7a6f92' }, Mini: CalendarMini },
+  { id: 'spotify', mark: '#1ed760', label: 'spotify', brand: ['#3be477', '#1aa34a'], logo: 'spotify', href: 'https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s', theme: { bg: '#1f3b2c', fg: '#ffffff', sub: '#b3d1bf' }, Mini: SpotifyMini },
+  { id: 'messages', mark: '#34c759', label: 'messages', brand: ['#6ef07a', '#1fc23a'], logo: 'imessage', theme: { bg: '#ffffff', fg: '#000000', sub: '#8e8e93' }, Mini: MessagesMini },
+  { id: 'claudeapp', mark: '#d97757', label: 'claude', theme: { bg: '#faf9f5', fg: '#1f1e1d', sub: '#87867f' }, brand: ['#e89a7c', '#c4613f'], logo: 'claude', Mini: ClaudeMini },
+  { id: 'films', mark: 'linear-gradient(90deg,#ff8000 0 34%,#00e054 34% 66%,#40bcf4 66%)', label: 'letterboxd', theme: { bg: '#14181c', fg: '#ffffff', sub: '#9ab' }, brand: ['#3a4654', '#14181c'], logo: 'letterboxd', href: 'https://letterboxd.com/clairebookworm/', Mini: FilmsMini },
+  { id: 'beli', label: 'beli', theme: { bg: '#ffffff', fg: '#111111', sub: '#666666' }, Mini: BeliMini },
+  { id: 'flights', label: 'flighty', theme: { bg: '#03050a', fg: '#ffffff', sub: '#9fb4ff' }, Mini: FlightsMini },
+  { id: 'polytopia', label: 'polytopia', theme: { bg: '#05050a', fg: '#ffffff', sub: '#c9c4d6' }, Mini: PolyMini },
+  { id: 'rides', mark: '#ff00bf', label: 'lyft', brand: ['#ff4fd8', '#c2008f'], logo: 'lyft', theme: { bg: '#ffffff', fg: '#1a1225', sub: '#6b6478' }, Mini: LyftMini },
+  { id: 'vault', label: 'vault', theme: { bg: '#efefef', fg: '#111111', sub: '#777777' }, Mini: VaultMini },
+  { id: 'substack', mark: '#ff6719', label: 'substack', brand: ['#ff9257', '#ff6719'], logo: 'substack', href: LINKS_MORE.substack, link: true },
+  { id: 'instagram', mark: 'radial-gradient(circle at 30% 107%,#fdf497 0,#fd5949 45%,#d6249f 60%,#285aeb 90%)', label: 'instagram', brand: ['#ffb347', '#ff0069'], logo: 'instagram', href: LINKS_MORE.instagram, link: true },
 ].filter((a) => (!DRAFTS.includes(a.id) || SHOW_DRAFTS) && (!a.link || a.href));
 
 export const moreById = (id) => MORE_APPS.find((a) => a.id === id);
@@ -551,17 +610,15 @@ export function MoreIcon({ app, size = 60 }) {
 
 // the app itself, full-bleed: a slim title row in the app's own colors, then its UI
 export const themeOf = (app) => app.theme || { bg: '#ffffff', fg: '#1d1430', sub: '#7a6f92' };
-export function MorePreview({ app }) {
+export function MorePreview({ app, bare, wide }) {
   const { Mini } = app;
   const t = themeOf(app);
+  if (bare) return <div className="cos-full" style={{ background: t.bg, color: t.fg, minHeight: '100%', height: wide ? '100%' : undefined }}>{Mini ? <Mini wide={wide} /> : null}</div>;
   return (
     <div style={{ background: t.bg, color: t.fg, minHeight: '100%' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 16px 12px' }}>
         <MoreIcon app={app} size={34} />
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 17 }}>{app.label}</span>
-          <span style={{ display: 'block', fontSize: 12, color: t.sub }}>{app.what}</span>
-        </span>
+        <span style={{ flex: 1, minWidth: 0, fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 17 }}>{app.label}</span>
         {app.href ? <a href={app.href} target="_blank" rel="noreferrer" style={{ flex: 'none', fontSize: 12.5, color: t.fg, textDecoration: 'none', border: `1px solid ${t.sub}`, borderRadius: 999, padding: '4px 10px', opacity: 0.85 }}>open ↗</a> : null}
       </div>
       <div className="cos-full">{Mini ? <Mini /> : null}</div>
@@ -569,41 +626,44 @@ export function MorePreview({ app }) {
   );
 }
 
-// desktop: the launchpad overlay
-export function Launchpad({ open, onClose }) {
-  const [sel, setSel] = useState(null);
+// desktop: the launchpad overlay; picking an app opens it as a window
+export function Launchpad({ open, onClose, onOpen }) {
   useEffect(() => {
-    if (!open) { setSel(null); return undefined; }
-    const k = (e) => { if (e.key === 'Escape') { if (sel) setSel(null); else onClose(); } };
+    if (!open) return undefined;
+    const k = (e) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [open, sel, onClose]);
+  }, [open, onClose]);
   if (!open) return null;
-  const app = sel && moreById(sel);
   return (
-    <div className="cos-launchpad" onClick={() => (sel ? setSel(null) : onClose())} role="dialog" aria-label="more apps">
-      {!app ? (
-        <div className="cos-launchpad-grid">
-          {MORE_APPS.map((a) => (a.link ? (
-            <a key={a.id} href={a.href} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="cos-launchpad-app">
-              <MoreIcon app={a} size={76} />
-              <span>{a.label} ↗</span>
-            </a>
-          ) : (
-            <button key={a.id} type="button" onClick={(e) => { e.stopPropagation(); setSel(a.id); }} className="cos-launchpad-app">
-              <MoreIcon app={a} size={76} />
-              <span>{a.label}</span>
-            </button>
-          )))}
-        </div>
-      ) : (
-        <div className="cos-launchpad-card" onClick={(e) => e.stopPropagation()} style={{ background: themeOf(app).bg }}>
-          <button type="button" onClick={() => setSel(null)} className="cos-launchpad-back" style={{ color: themeOf(app).fg }}>‹ all apps</button>
-          <MorePreview app={app} />
-        </div>
-      )}
-      <div className="cos-launchpad-hint">{app ? 'esc or click outside to go back' : 'esc or click anywhere to close'}</div>
+    <div className="cos-launchpad" onClick={onClose} role="dialog" aria-label="more apps">
+      <div className="cos-launchpad-grid">
+        {MORE_APPS.map((a) => (a.link ? (
+          <a key={a.id} href={a.href} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="cos-launchpad-app">
+            <MoreIcon app={a} size={76} />
+            <span>{a.label} ↗</span>
+          </a>
+        ) : (
+          <button key={a.id} type="button" onClick={(e) => { e.stopPropagation(); onOpen(a.id); }} className="cos-launchpad-app">
+            <MoreIcon app={a} size={76} />
+            <span>{a.label}</span>
+          </button>
+        )))}
+      </div>
+      <div className="cos-launchpad-hint">esc or click anywhere to close</div>
     </div>
+  );
+}
+
+// desktop: the mark itself, no app tile. Brand marks are painted through the
+// white logo as a mask; apps without one keep their pixel icon.
+export function DeskIcon({ app, size = 56 }) {
+  if (!app.logo) return <PixelIcon id={app.id} size={size} />;
+  const m = `url(/logos/${app.logo}.svg) center / contain no-repeat`;
+  return (
+    <span style={{ width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <span style={{ width: size * 0.82, height: size * 0.82, display: 'block', background: app.mark || app.brand[1], WebkitMask: m, mask: m }} />
+    </span>
   );
 }
 

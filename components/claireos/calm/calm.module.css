@@ -810,23 +810,22 @@ button.popRow:hover {
   50% { transform: scaleY(1); }
 }
 
-/* desktop folders (right side, under the sticker) */
+/* desktop icons: a column grid down the right edge under the sticker,
+   filling right-to-left like a mac desktop */
 .folders {
-  /* bottom-left, under the CLAIRE OS column, where the first window never goes */
   position: absolute;
-  left: 52px;
+  right: 20px;
+  top: 150px;
   bottom: 104px;
   z-index: 6;
-  display: flex;
-  gap: 14px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, 92px);
+  grid-auto-columns: 86px;
+  column-gap: 4px;
+  direction: rtl;
 }
-@media (max-width: 1180px) {
-  .folders {
-    top: 52px;
-    bottom: auto;
-    left: 20px;
-  }
-}
+.folders > * { direction: ltr; }
 .folder {
   border: 0;
   background: none;
@@ -839,6 +838,8 @@ button.popRow:hover {
   cursor: pointer;
   color: #fff;
   font: inherit;
+  height: 88px;
+  box-sizing: border-box;
 }
 .folder:hover,
 .folder:focus-visible {
@@ -852,6 +853,7 @@ button.popRow:hover {
   transform: translateY(-3px) rotate(-3deg);
 }
 .folderLabel {
+  white-space: nowrap;
   font-family: 'Pixelify Sans', sans-serif;
   font-size: 13px;
   padding: 1px 8px;

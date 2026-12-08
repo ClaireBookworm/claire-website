@@ -257,9 +257,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
           </div>
           </div>
           <div className={p.page} aria-label="more apps">
-            <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 20, marginTop: 14 }}>more apps</div>
-            <div style={{ fontSize: 13, opacity: 0.8, marginTop: 2 }}>other places i live. tap one for a peek.</div>
-            <div className={p.grid}>
+            <div className={p.grid} style={{ marginTop: 18 }}>
               {MORE_APPS.filter((a) => !DOCK.includes(a.id)).map((a) => (a.link ? (
                 <a key={a.id} className={`${p.appBtn} ${p.press}`} href={a.href} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', color: '#fff' }} aria-label={`${a.label}, opens in a new tab`}>
                   <MoreIcon app={a} size={60} />

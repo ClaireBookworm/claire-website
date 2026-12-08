@@ -12,7 +12,7 @@ export const APPS = [
   { id: 'recs', label: 'recs', title: 'recs', color: '#ffd84d', d: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z' },
   { id: 'notes', label: 'notes', title: 'notes/', color: '#b9a6ff', d: 'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h3' },
   { id: 'terminal', label: 'terminal', title: 'terminal — claire@os', color: '#2a2440', fg: '#9cf0c8', d: 'M4 6l6 6-6 6 M12 18h8' },
-  { id: 'contact', label: 'contact', title: 'say hi', color: '#fdfbff', d: 'M3 6h18v12H3z M3 6l9 7 9-7' },
+  { id: 'contact', label: 'contact', title: 'say hi', color: '#fdfbff', d: 'M3 6h18v12H3z M3 6l9 7 9-7', dock: false }, // folded into about
   // lives on the desktop as a folder, not in the dock
   { id: 'photos', label: 'photos', title: 'photos/', color: '#ffb3c7', dock: false },
 ];
@@ -142,8 +142,12 @@ export function WindowBody({ id, posts, notes, actions }) {
           <div style={{ color: '#5b4f72' }}><span>▹</span> prev: CoreOS @ Apple · ML at a few robotics places</div>
         </div>
         <p style={{ fontSize: 15.5, lineHeight: 1.6, margin: '14px 0 0' }}>if you ever see me, i&apos;ll probably be talking about Hack Club, professing my undying love for Bleachers &amp; my Spotify playlists, ranting about books, running my weekly radio show (<em>{RADIO.name}</em>), or writing bad music reviews on my blog. <strong>DFTBA!</strong></p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 18 }}>
-          {LINKS.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer" style={chip}>{l.label}</a>)}
+        <div style={{ borderTop: '1px dashed rgba(29,20,48,.18)', marginTop: 20, paddingTop: 16 }}>
+          <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 18 }}>say hi</div>
+          <div style={{ fontSize: 15, marginTop: 6 }}><span style={{ color: '#7a6f92' }}>email ·</span> <span style={{ userSelect: 'all' }}>{EMAIL}</span></div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+            {LINKS.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer" style={chip}>{l.label}</a>)}
+          </div>
         </div>
       </div>
     );
