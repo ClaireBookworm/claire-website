@@ -98,15 +98,34 @@ export default function Desktop({ os, route, path, party, setParty }) {
   };
 
   // ---------- windows ----------
+  // the first window (usually about) sits between the glance column and the desktop
+  // icons. it may cover at most half of an icon: the right column, and the last icon
+  // of the bottom-left row if the window reaches down that far.
+  const RIGHT_ICONS = ['films', 'beli', 'flights', 'polytopia', 'rides', 'vault'];
+  const LEFT_ICONS = ['photos', 'claudeapp', 'messages', 'terminal'];
+  const firstPlacement = (dw, dh, A) => {
+    const rect = (id) => { const el = iconEls.current[id]; return el ? el.getBoundingClientRect() : null; };
+    const right = RIGHT_ICONS.map(rect).filter((r) => r && r.width);
+    const rMax = right.length ? Math.min(A.r, ...right.map((r) => r.left + r.width / 2)) : A.r;
+    const h = Math.min(dh, A.b - A.t);
+    const y = A.t + Math.max(0, Math.min(12, A.b - A.t - h));
+    const left = LEFT_ICONS.map(rect).filter((r) => r && r.width && y + h > r.top + r.height / 2);
+    const lMin = left.length ? Math.max(16, ...left.map((r) => r.left + r.width / 2)) : 16;
+    const w = Math.min(dw, rMax - lMin);
+    // prefer clear of the glance text (x >= A.l), centered in what's left; else slide left as needed
+    const x = Math.max(lMin, Math.min(A.l + Math.max(0, (rMax - A.l - w) / 2), rMax - w));
+    return { x, y, w, h };
+  };
   const makeWin = (id, anim, count) => {
     const [dw, dh] = SIZES[id] || [560, 400];
     // measured now, not from state: the first window can open before state catches up
     const A = areaFor(window.innerWidth, window.innerHeight, count === 0);
-    const w = Math.min(dw, A.r - A.l);
-    const h = Math.min(dh, A.b - A.t);
+    let w = Math.min(dw, A.r - A.l);
+    let h = Math.min(dh, A.b - A.t);
     const off = (count % 5) * 28;
-    const x = Math.max(A.l, Math.min(A.l + Math.max(0, (A.r - A.l - w) / 2) + off, A.r - w));
-    const y = Math.max(A.t, Math.min(A.t + 12 + off, A.b - h));
+    let x = Math.max(A.l, Math.min(A.l + Math.max(0, (A.r - A.l - w) / 2) + off, A.r - w));
+    let y = Math.max(A.t, Math.min(A.t + 12 + off, A.b - h));
+    if (count === 0) ({ x, y, w, h } = firstPlacement(dw, dh, A));
     const c = iconCenter(id);
     topZ.current += 1;
     return { id, x, y, w, h, z: topZ.current, anim, fx: `${Math.round(c.x - (x + w / 2))}px`, fy: `${Math.round(c.y - (y + h / 2))}px`, leaving: null, max: false, prev: null, key: `${id}-${Date.now()}` };

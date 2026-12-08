@@ -18,7 +18,7 @@
   position: absolute;
   inset: 0;
   /* dithered neurons on navy; regenerate with scripts/wallpaper_neurons.py */
-  background: linear-gradient(rgba(11, 21, 48, 0.28), rgba(11, 21, 48, 0.28)), url('/wall/neurons-desk.png') center bottom / cover no-repeat, #0b1530; /* a navy veil dims the art a little */
+  background: linear-gradient(rgba(11, 21, 48, 0.38), rgba(11, 21, 48, 0.38)), url('/wall/neurons-desk.png') center bottom / cover no-repeat, #0b1530; /* a navy veil dims the art a little */
   image-rendering: pixelated;
 }
 .sun {
@@ -821,12 +821,12 @@ button.popRow:hover {
 .folders {
   position: absolute;
   right: 20px;
-  top: 150px;
+  top: 140px;
   bottom: 104px;
   z-index: 6;
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(auto-fill, 92px);
+  grid-template-rows: repeat(auto-fill, 86px);
   grid-auto-columns: 86px;
   column-gap: 4px;
   direction: rtl;
@@ -847,16 +847,16 @@ button.popRow:hover {
 .folder {
   border: 0;
   background: none;
-  padding: 6px;
+  padding: 4px 6px;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   cursor: pointer;
   color: #fff;
   font: inherit;
-  height: 88px;
+  height: 84px;
   box-sizing: border-box;
 }
 .folder:hover,
