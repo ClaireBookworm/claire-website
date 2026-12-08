@@ -4,6 +4,7 @@ import p from './phone.module.css';
 import VaporwaveBackdrop from '../VaporwaveBackdrop';
 import { randomWormColor } from './Worm';
 import { APPS, appById, AppIcon, PhoneBody, Avatar, NOW_LINE, READING } from './apps';
+import { PIXEL_ICONS, PixelIcon } from './pixelIcons';
 import LockPlayer from './LockPlayer';
 import { PhoneReader, ProjectsBody, PhotosBody } from './docs';
 import { URL_APPS } from './Desktop';
@@ -33,6 +34,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
   const [ripples, setRipples] = useState([]);
   const [wormColor] = useState(randomWormColor);
   const [docs, setDocs] = useState({});
+  const [island, setIsland] = useState(false);
   const listen = useListening();
   const start = useRef(null);
   const rootRef = useRef(null);
@@ -90,7 +92,12 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
   };
 
   // swipe up on the lock screen
-  const onDown = (e) => { if (!unlocked) { start.current = e.clientY; setSettling(false); } };
+  const onDown = (e) => {
+    if (unlocked) return;
+    start.current = e.clientY;
+    setSettling(false);
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  };
   const onMove = (e) => { if (start.current != null) setDragY(Math.min(0, e.clientY - start.current)); };
   const onUp = () => {
     if (start.current == null) return;
@@ -99,6 +106,14 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
     setSettling(true);
     if (dy < -90) unlock();
     else setDragY(0);
+  };
+
+  // back to the lock screen
+  const logout = () => {
+    try { window.sessionStorage.removeItem('claireos-in'); } catch (e) { /* ignore */ }
+    setApp(null); setIsland(false); setExpanded(false);
+    setSettling(false); setDragY(0); setLockGone(false); setUnlocked(false);
+    if (path && path.split('?')[0] !== '/') router.push('/', undefined, { scroll: false });
   };
 
   const onTap = (e) => {
@@ -138,12 +153,39 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
 
       {/* HOME */}
       <div className={`${p.home} ${!unlocked ? p.homeLocked : ''} ${app && !closing ? p.homeBehind : ''}`} aria-hidden={!unlocked || !!app}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <span className={p.wordmark}>CLAIRE OS</span>
-          <button type="button" onClick={() => setParty(!party)} className={p.press} style={{ border: 0, background: 'none', color: '#ffc6ea', font: 'inherit', fontSize: 13, padding: 6, cursor: 'pointer' }} aria-pressed={party}>{party ? 'party ✦' : 'calm'}</button>
+        <div className={p.status}>
+          <span className={p.statusTime} suppressHydrationWarning>{time}</span>
+          <button type="button" className={p.press} onClick={logout} style={{ border: 0, background: 'none', color: '#fff', font: 'inherit', fontSize: 13.5, padding: '6px 2px', cursor: 'pointer', opacity: 0.9 }} aria-label="log out (back to the lock screen)">⏻ log out</button>
         </div>
 
-        <button type="button" className={`${p.widget} ${p.glass} ${p.press}`} style={{ marginTop: 14, gap: 14, alignItems: 'center' }} onClick={(e) => openAppAt('about', e.currentTarget)}>
+        {/* the listening "island" — tap to expand */}
+        <button type="button" className={`${p.island} ${island ? p.islandOpen : ''}`} onClick={() => setIsland(!island)} aria-expanded={island} aria-label={`${listenLabel(listen)}: ${listen.track} by ${listen.artist}`}>
+          {island ? (
+            <span style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                {listen.artBig || listen.art ? <img src={listen.artBig || listen.art} alt="" width={52} height={52} style={{ borderRadius: 12, flex: 'none' }} /> : <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: 12, flex: 'none', background: 'linear-gradient(135deg,#ff6ec7,#2f5bff)' }} />}
+                <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+                  <span style={{ display: 'block', fontSize: 11.5, opacity: 0.6 }}>{listenLabel(listen)}</span>
+                  <span style={{ display: 'block', fontWeight: 600, fontSize: 16, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{listen.track}</span>
+                  <span style={{ display: 'block', fontSize: 13.5, opacity: 0.7, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{listen.album ? `${listen.artist} — ${listen.album}` : listen.artist}</span>
+                </span>
+              </span>
+              {listen.live && listen.from ? <a href={listen.from.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className={p.islandRow}>{fromLine(listen.from)} ↗</a> : null}
+              {listen.live && listen.lastAlbum ? <a href={listen.lastAlbum.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className={p.islandRow}>last album: {listen.lastAlbum.name} · {listen.lastAlbum.artist} ↗</a> : null}
+              <a href={listen.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className={p.islandRow} style={{ color: '#1ed760' }}>open in spotify ↗</a>
+            </span>
+          ) : (
+            <>
+              {listen.art ? <img src={listen.art} alt="" width={20} height={20} style={{ borderRadius: 6, flex: 'none' }} /> : <span aria-hidden="true" style={{ width: 20, height: 20, borderRadius: 6, flex: 'none', background: 'linear-gradient(135deg,#ff6ec7,#2f5bff)' }} />}
+              <span style={{ flex: 1, minWidth: 0, fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'left' }}>{listen.track}</span>
+              {listen.isPlaying ? <span className={p.eq} aria-hidden="true"><i /><i /><i /></span> : <span aria-hidden="true" style={{ fontSize: 12, opacity: 0.7 }}>♪</span>}
+            </>
+          )}
+        </button>
+
+        <span className={p.wordmark}>CLAIRE OS</span>
+
+        <button type="button" className={`${p.widget} ${p.glass} ${p.press}`} style={{ marginTop: 10, gap: 14, alignItems: 'center' }} onClick={(e) => openAppAt('about', e.currentTarget)}>
           <Avatar size={54} radius={14} />
           <span>
             <span style={{ display: 'block', fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 21 }}>claire wang</span>
@@ -151,25 +193,22 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
           </span>
         </button>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 12, marginTop: 12 }}>
-          <a href={listen.url} target="_blank" rel="noreferrer" className={`${p.widget} ${p.press}`} style={{ flexDirection: 'column', gap: 8, height: 120, boxSizing: 'border-box', background: 'rgba(20,7,31,.72)', WebkitBackdropFilter: 'blur(20px)', backdropFilter: 'blur(20px)', overflow: 'hidden' }}>
-            <span style={{ fontSize: 11, color: '#ffd84d', letterSpacing: '.06em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{listenLabel(listen)}</span>
-            {listen.art ? <img src={listen.art} alt="" width={38} height={38} style={{ borderRadius: 9 }} /> : <span aria-hidden="true" style={{ width: 38, height: 38, borderRadius: 9, background: 'linear-gradient(135deg,#ff6ec7,#2f5bff)' }} />}
-            <span style={{ fontSize: 13, lineHeight: 1.2, overflow: 'hidden' }}><b style={{ fontWeight: 600 }}>{listen.track}</b><br />{listen.from && listen.from.name ? fromLine(listen.from) : listen.artist}</span>
-          </a>
-          <button type="button" className={`${p.widget} ${p.press}`} onClick={(e) => { setOriginFrom(e.currentTarget); if (latest) router.push(`/posts/${latest.id}`, undefined, { scroll: false }); }} style={{ flexDirection: 'column', gap: 6, height: 120, boxSizing: 'border-box', background: 'rgba(253,251,255,.92)', color: '#1d1430', border: 0 }}>
-            <span style={{ fontSize: 11, color: '#c2187a', letterSpacing: '.06em' }}>NEW POST</span>
-            <span style={{ fontFamily: "'Newsreader', serif", fontSize: 18, lineHeight: 1.15 }}>{latest ? latest.title : 'cold-brew-blog'}</span>
-          </button>
-        </div>
+        <button type="button" className={`${p.widget} ${p.press}`} onClick={(e) => { setOriginFrom(e.currentTarget); if (latest) router.push(`/posts/${latest.id}`, undefined, { scroll: false }); }} style={{ marginTop: 10, padding: '10px 14px', gap: 10, alignItems: 'baseline', background: 'rgba(253,251,255,.92)', color: '#1d1430', border: 0 }}>
+          <span style={{ fontSize: 10.5, color: '#c2187a', letterSpacing: '.06em', flex: 'none' }}>NEW POST</span>
+          <span style={{ fontFamily: "'Newsreader', serif", fontSize: 17, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{latest ? latest.title : 'cold-brew-blog'}</span>
+        </button>
 
         <div className={p.grid}>
-          {APPS.map((a) => (
+          {APPS.filter((a) => !DOCK.includes(a.id)).map((a) => (
             <button key={a.id} type="button" className={`${p.appBtn} ${p.press}`} onClick={(e) => openAppAt(a.id, e.currentTarget.firstChild)} aria-label={`open ${a.label}`}>
               <AppIcon app={a} size={60} />
               <span className={p.appLabel}>{a.label}</span>
             </button>
           ))}
+          <a className={`${p.appBtn} ${p.press}`} href="https://htmaa.clairebookworm.com/" target="_blank" rel="noreferrer" aria-label="how to make (almost) anything, opens in a new tab" style={{ textDecoration: 'none', color: '#fff' }}>
+            <span style={{ width: 60, height: 60, borderRadius: 14, background: PIXEL_ICONS.htmaa.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 6px rgba(0,0,0,.08), 0 6px 14px rgba(10,0,30,.28)' }}><PixelIcon id="htmaa" size={43} /></span>
+            <span className={p.appLabel}>htmaa ↗</span>
+          </a>
         </div>
 
         <div className={`${p.dock} ${p.glass}`}>
@@ -177,7 +216,8 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
             const a = appById(id);
             return (
               <button key={id} type="button" className={`${p.appBtn} ${p.press}`} onClick={(e) => openAppAt(id, e.currentTarget.firstChild)} aria-label={`open ${a.label} from the dock`}>
-                <AppIcon app={a} size={60} />
+                <AppIcon app={a} size={56} />
+                <span className={p.appLabel}>{a.label}</span>
               </button>
             );
           })}
@@ -247,11 +287,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
           </div>
 
           <div className={p.lockBottom}>
-            <div className={p.lockButtons}>
-              <span />
-              <a href="https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s" target="_blank" rel="noreferrer" className={`${p.circle} ${p.glass} ${p.press}`} onPointerDown={(e) => e.stopPropagation()} aria-label="claire's playlists on spotify" style={{ textDecoration: 'none', fontSize: 20 }}>♪</a>
-            </div>
-            <button type="button" className={`${p.swipe} ${p.hint}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => unlock()}>
+            <button type="button" className={`${p.swipe} ${p.hint}`} onClick={() => unlock()}>
               swipe up or tap to open
               <span className={p.bar} />
             </button>
