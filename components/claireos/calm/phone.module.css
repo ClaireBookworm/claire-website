@@ -15,7 +15,7 @@
 .wall {
   position: absolute;
   inset: 0;
-  background: #0b1530 url('/wall/neurons-phone.png') center bottom / cover no-repeat;
+  background: linear-gradient(rgba(11, 21, 48, 0.28), rgba(11, 21, 48, 0.28)), url('/wall/neurons-phone.png') center bottom / cover no-repeat, #0b1530; /* a navy veil dims the art a little */
   image-rendering: pixelated;
 }
 .sun {
@@ -67,7 +67,7 @@
   align-items: center;
   padding: max(40px, env(safe-area-inset-top)) 16px 0;
   touch-action: none; /* the swipe is ours, not the browser's */
-  background: #0b1530 url('/wall/neurons-phone.png') center bottom / cover no-repeat;
+  background: linear-gradient(rgba(11, 21, 48, 0.28), rgba(11, 21, 48, 0.28)), url('/wall/neurons-phone.png') center bottom / cover no-repeat, #0b1530; /* a navy veil dims the art a little */
   image-rendering: pixelated;
   will-change: transform;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);

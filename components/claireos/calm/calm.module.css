@@ -18,7 +18,7 @@
   position: absolute;
   inset: 0;
   /* dithered neurons on navy; regenerate with scripts/wallpaper_neurons.py */
-  background: #0b1530 url('/wall/neurons-desk.png') center bottom / cover no-repeat;
+  background: linear-gradient(rgba(11, 21, 48, 0.28), rgba(11, 21, 48, 0.28)), url('/wall/neurons-desk.png') center bottom / cover no-repeat, #0b1530; /* a navy veil dims the art a little */
   image-rendering: pixelated;
 }
 .sun {
