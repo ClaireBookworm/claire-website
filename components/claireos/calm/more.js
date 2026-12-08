@@ -271,8 +271,7 @@ function MessagesMini() {
   const row = { display: 'flex', alignItems: 'center', gap: 12, padding: '2px 0', color: '#000', textDecoration: 'none' };
   return (
     <div style={{ background: '#fff', color: '#000', padding: '0 16px 18px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', color: '#0a7cff', fontSize: 16, padding: '2px 0' }}><span>Edit</span><span>✎</span></div>
-      <div style={{ fontWeight: 800, fontSize: 32, letterSpacing: '-.02em', margin: '2px 0 8px' }}>Messages</div>
+      <div style={{ fontWeight: 800, fontSize: 32, letterSpacing: '-.02em', margin: '4px 0 8px' }}>Messages</div>
       <div style={{ background: '#eeeef0', borderRadius: 10, padding: '8px 12px', color: '#8e8e93', fontSize: 15, marginBottom: 14 }}>🔍︎ Search</div>
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${pinned.length}, 1fr)`, gap: 6, marginBottom: 10 }}>
         {pinned.map((g) => (
@@ -285,7 +284,11 @@ function MessagesMini() {
       {rest.map((x) => {
         const inner = (
           <>
-            <span style={{ width: 44, height: 44, borderRadius: '50%', flex: 'none', background: `linear-gradient(180deg, ${x.c[0]}, ${x.c[1]})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 23 }} aria-hidden="true">{x.emoji}</span>
+            {x.gc ? <GroupAvatar size={44} /> : (
+              <span style={{ width: 44, height: 44, borderRadius: '50%', flex: 'none', background: `linear-gradient(180deg, ${x.c[0]}, ${x.c[1]})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: x.emoji ? 23 : 17, fontWeight: 600, color: 'rgba(0,0,0,.5)' }} aria-hidden="true">
+                {x.emoji || x.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
+              </span>
+            )}
             <span style={{ flex: 1, minWidth: 0, borderBottom: '1px solid #e5e5ea', padding: '10px 0 13px', display: 'flex', alignItems: 'baseline', gap: 8 }}>
               <b style={{ fontWeight: 600, fontSize: 16.5, flex: 'none' }}>{x.name}</b>
               {x.url ? <span style={{ fontSize: 12.5, color: '#0a7cff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{domainOf(x.url)} ↗</span> : null}
