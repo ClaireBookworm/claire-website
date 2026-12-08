@@ -511,7 +511,14 @@
 
 /* short screens (small phones, Safari with its bars showing, landscape):
    trim the about widget so the app grid clears the dock */
+.moreHint { display: none; }
 @media (max-height: 720px) {
+  .moreHint {
+    display: inline-block; flex: none; align-self: center;
+    font-size: 12px; padding: 4px 9px; border-radius: 999px;
+    background: rgba(255, 179, 138, 0.16); color: #ffb38a;
+    animation: moreNudge 2.6s ease-in-out infinite;
+  }
   .intro { display: -webkit-box !important; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px !important; }
   .grid { row-gap: 12px; margin-top: 14px; }
 }
@@ -535,3 +542,5 @@
   .stack { margin-top: 12px; }
   .stack > :not(:first-child) { display: none; }
 }
+@keyframes moreNudge { 0%, 75%, 100% { transform: translateX(0); } 85% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .moreHint { animation: none; } }

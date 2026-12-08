@@ -221,10 +221,12 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
           <button type="button" className={`${p.widget} ${p.glass} ${p.flat} ${p.press}`} style={{ marginTop: 14, gap: 12, flexDirection: 'column', alignItems: 'stretch', padding: 16 }} onClick={(e) => openAppAt('about', e.currentTarget)}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <Avatar size={48} radius={13} />
-              <span>
+              <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: 'block', fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 22, lineHeight: 1.1 }}>claire wang</span>
                 <span style={{ display: 'block', fontSize: 12.5, opacity: 0.8, marginTop: 2 }}>neuro + cs @ MIT (on leave) · thiel fellow · sf</span>
               </span>
+              {/* only on short screens, where the bio is cut or hidden: says there's more inside */}
+              <span className={p.moreHint} aria-hidden="true">more ›</span>
             </span>
             <span className={p.intro} style={{ display: 'block', fontSize: 14.5, lineHeight: 1.45 }}>{ABOUT_INTRO}</span>
           </button>
