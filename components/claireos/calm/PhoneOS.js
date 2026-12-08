@@ -6,7 +6,7 @@ import { randomWormColor } from './Worm';
 import { APPS, appById, AppIcon, PhoneBody, Avatar, NOW_LINE, READING, ABOUT_INTRO } from './apps';
 import { PIXEL_ICONS, PixelIcon } from './pixelIcons';
 import LockPlayer from './LockPlayer';
-import { MORE_APPS, moreById, MorePreview, MoreIcon } from './more';
+import { MORE_APPS, moreById, MorePreview, MoreIcon, themeOf } from './more';
 import { PhoneReader, ProjectsBody, PhotosBody } from './docs';
 import { URL_APPS } from './Desktop';
 import { useListening, listenLabel, fromLine } from './useListening';
@@ -182,7 +182,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
     if (app === 'notes') return <PhoneReader kind="notes" list={notes} doc={docs.notes} single={single} />;
     if (app === 'projects') return <ProjectsBody compact />;
     if (app === 'photos') return <PhotosBody compact />;
-    if (more) return <div style={{ padding: '4px 16px 0' }}><MorePreview app={more} compact /></div>;
+    if (more) return <MorePreview app={more} />;
     return <PhoneBody id={app} posts={posts} notes={notes} actions={actions} />;
   };
   const back = single
@@ -291,15 +291,15 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
 
       {/* APP — zooms out of its icon */}
       {cur ? (
-        <div className={`${p.app} ${closing ? p.appOut : ''}`} style={{ '--ox': origin.x, '--oy': origin.y, animation: !animate && !closing ? 'none' : undefined, ...(appDrag ? { transform: `translateY(${appDrag * 0.6}px) scale(${Math.max(0.82, 1 + appDrag / 1400)})`, borderRadius: 28, transition: 'none' } : {}) }} role="dialog" aria-label={cur.title || cur.label}>
+        <div className={`${p.app} ${closing ? p.appOut : ''}`} style={{ ...(more ? { background: themeOf(more).bg, color: themeOf(more).fg } : {}), '--ox': origin.x, '--oy': origin.y, animation: !animate && !closing ? 'none' : undefined, ...(appDrag ? { transform: `translateY(${appDrag * 0.6}px) scale(${Math.max(0.82, 1 + appDrag / 1400)})`, borderRadius: 28, transition: 'none' } : {}) }} role="dialog" aria-label={cur.title || cur.label} data-more={more ? 'yes' : undefined}>
           <div className={p.nav}>
-            <button type="button" className={p.back} onClick={back.go}><span style={{ fontSize: 26, lineHeight: 1, marginTop: -2 }}>‹</span> {back.label}</button>
+            <button type="button" className={p.back} onClick={back.go} style={more ? { color: themeOf(more).fg } : undefined}><span style={{ fontSize: 26, lineHeight: 1, marginTop: -2 }}>‹</span> {back.label}</button>
             {single || more ? null : <div className={p.largeTitle}>{cur.label}</div>}
           </div>
           <div className={p.appScroll} key={single && docs[app] ? docs[app].id : app}>
             {appBody()}
           </div>
-          <button type="button" className={p.homeBar} onClick={barClick} onPointerDown={barDown} onPointerMove={barMove} onPointerUp={barUp} onPointerCancel={barUp} aria-label="back to home (tap or swipe up)"><span className={p.bar} style={{ display: 'block', background: '#1d1430' }} /></button>
+          <button type="button" className={p.homeBar} onClick={barClick} onPointerDown={barDown} onPointerMove={barMove} onPointerUp={barUp} onPointerCancel={barUp} aria-label="back to home (tap or swipe up)"><span className={p.bar} style={{ display: 'block', background: more ? themeOf(more).fg : '#1d1430' }} /></button>
         </div>
       ) : null}
 

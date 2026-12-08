@@ -1266,9 +1266,12 @@ body:has(.radio-page) {
 .cos-launchpad-app { display: flex; flex-direction: column; align-items: center; gap: 9px; border: 0; background: none; color: #fff; font: inherit; font-size: 14px; text-decoration: none; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,.45); transition: transform .2s cubic-bezier(.3,1.5,.5,1); }
 .cos-launchpad-app:hover { transform: translateY(-3px); }
 .cos-launchpad-app:active { transform: scale(.94); }
-.cos-launchpad-card { width: min(520px, 90vw); max-height: 82vh; overflow-y: auto; background: rgba(250, 247, 255, .96); border-radius: 22px; padding: 18px 20px 20px; box-shadow: 0 10px 40px rgba(12, 2, 30, .3); animation: cosCardIn .3s cubic-bezier(.2,1.2,.4,1) both; }
+.cos-launchpad-card { width: min(460px, 90vw); max-height: 86vh; overflow-y: auto; border-radius: 26px; padding: 0; box-shadow: 0 10px 40px rgba(12, 2, 30, .3); animation: cosCardIn .3s cubic-bezier(.2,1.2,.4,1) both; }
 @keyframes cosCardIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
-.cos-launchpad-back { border: 0; background: none; color: #2f5bff; font: inherit; font-size: 14px; padding: 0 0 10px; cursor: pointer; }
+.cos-launchpad-back { border: 0; background: none; font: inherit; font-size: 14px; padding: 14px 16px 4px; cursor: pointer; opacity: .8; }
 .cos-launchpad-hint { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.6); font-size: 12.5px; font-family: 'JetBrains Mono', ui-monospace, monospace; pointer-events: none; }
 @keyframes cosShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(4px); } }
 @keyframes cosSpin { to { transform: rotate(360deg); } }
+
+/* more apps fill their screen: no inner frames */
+.cos-full > div { border-radius: 0 !important; box-shadow: none !important; }
