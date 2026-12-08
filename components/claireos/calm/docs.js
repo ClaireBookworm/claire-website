@@ -99,6 +99,13 @@ export function ReaderBody({ kind, list, doc, view }) {
 
 // One project. Cards with `images` get a photo on top; the little strip
 // underneath swaps which photo is showing.
+// a project's logo from /public/logos/<name>.svg|png, falling back to its glyph if the file isn't there
+function Logo({ p }) {
+  const [ok, setOk] = useState(true);
+  if (!p.logo || !ok) return p.glyph;
+  return <img src={`/logos/${p.logo}.${p.logoExt || 'svg'}`} alt="" onError={() => setOk(false)} style={{ width: 22, height: 22, objectFit: 'contain' }} />;
+}
+
 function ProjectCard({ p }) {
   const [pick, setPick] = useState(0);
   const imgs = p.images || [];
@@ -125,7 +132,7 @@ function ProjectCard({ p }) {
       <div style={{ padding: '14px 15px 13px', display: 'flex', flexDirection: 'column', gap: 9, flex: 'auto' }}>
         <a href={p.href} target="_blank" rel="noreferrer" style={{ display: 'flex', flexDirection: 'column', gap: 9, textDecoration: 'none', color: '#1d1430', flex: 1 }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ width: 32, height: 32, flex: 'none', borderRadius: 9, background: p.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, boxShadow: 'inset 0 0 0 1px rgba(29,20,48,.08)' }}>{p.glyph}</span>
+            <span style={{ width: 32, height: 32, flex: 'none', borderRadius: 9, background: p.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, boxShadow: 'inset 0 0 0 1px rgba(29,20,48,.08)', overflow: 'hidden' }}><Logo p={p} /></span>
             <span style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 15.5, lineHeight: 1.15 }}>{p.title}</span>
           </span>
           <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>

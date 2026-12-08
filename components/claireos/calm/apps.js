@@ -37,7 +37,7 @@ export const RADIO = { name: 'Death Car for QT', when: 'Tue 12–1AM EST · 88.1
 export const READING = { title: 'diaspora', author: 'greg egan' };
 export const NOW_LINE = 'building next-gen brain-computer interfaces, emulating worms, and thinking about ai safety';
 const WORK = [
-  { what: 'tweaking ultrasound waves', where: 'bridge neurotech', href: null },
+  { what: 'tweaking ultrasound waves', where: 'bridge neurotech', href: 'https://bridgeneurotech.com' },
   { what: 'doing everything waves', where: 'axo neurotech', href: 'https://axoneurotech.com' },
   { what: 'whole-brain emulation of C. elegans', where: 'Boyden Lab', href: 'https://synthneuro.org/' },
   { what: 'the mouse-brain connectome', where: 'e11.bio', href: 'https://e11.bio' },
