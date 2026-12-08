@@ -11,7 +11,7 @@ export const APPS = [
   { id: 'radio', label: 'radio', title: 'radio', color: '#ff6ec7', d: 'M4 9h16v11H4z M8 9l8-5 M14 13h3 M14 16h3' },
   { id: 'recs', label: 'recs', title: 'recs', color: '#ffd84d', d: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z' },
   { id: 'notes', label: 'notes', title: 'notes/', color: '#b9a6ff', d: 'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h3' },
-  { id: 'terminal', label: 'terminal', title: 'terminal — claire@os', color: '#2a2440', fg: '#9cf0c8', d: 'M4 6l6 6-6 6 M12 18h8' },
+  { id: 'terminal', label: 'terminal', title: 'terminal — claire@os', color: '#2a2440', fg: '#9cf0c8', d: 'M4 6l6 6-6 6 M12 18h8', dock: false }, // a desktop icon now
   { id: 'contact', label: 'contact', title: 'say hi', color: '#fdfbff', d: 'M3 6h18v12H3z M3 6l9 7 9-7', dock: false }, // folded into about
   // lives on the desktop as a folder, not in the dock
   { id: 'photos', label: 'photos', title: 'photos/', color: '#ffb3c7', dock: false },

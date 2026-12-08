@@ -386,7 +386,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
 
         {/* DESKTOP ICONS: the marks themselves, no app tiles.
             the ones i use most sit bottom-left under the glance column; the rest on the right */}
-        {[['left', ['photos', 'htmaa', 'claudeapp', 'messages']], ['right', ['films', 'beli', 'flights', 'polytopia', 'rides', 'vault']]].map(([side, ids]) => (
+        {[['left', ['photos', 'htmaa', 'claudeapp', 'messages', 'terminal']], ['right', ['films', 'beli', 'flights', 'polytopia', 'rides', 'vault']]].map(([side, ids]) => (
           <div key={side} className={side === 'left' ? s.foldersLeft : s.folders}>
             {ids.map((id) => {
               if (id === 'photos') {
@@ -405,11 +405,11 @@ export default function Desktop({ os, route, path, party, setParty }) {
                   </a>
                 );
               }
-              const a = moreById(id);
+              const a = moreById(id) || appById(id);
               if (!a) return null;
               return (
                 <button key={id} type="button" className={s.folder} onClick={() => launch(id)} aria-label={`open ${a.label}`}>
-                  <span ref={(el) => { iconEls.current[id] = el; }} className={s.folderIcon}><DeskIcon app={a} /></span>
+                  <span ref={(el) => { iconEls.current[id] = el; }} className={s.folderIcon}>{moreById(id) ? <DeskIcon app={a} /> : <PixelIcon id={id} size={56} />}</span>
                   <span className={s.folderLabel}>{a.label}</span>
                 </button>
               );

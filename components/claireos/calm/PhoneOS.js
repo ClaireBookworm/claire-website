@@ -13,6 +13,8 @@ import { useListening, listenLabel, fromLine } from './useListening';
 
 const DOCK = ['about', 'writing', 'projects', 'spotify']; // spotify lives in the dock, far right
 const HIDDEN = ['contact']; // its info lives on the about page now
+const PAGE1_MORE = ['messages', 'claudeapp']; // more-apps promoted to the first page
+const PAGE2_APPS = ['terminal']; // os apps demoted to the second page
 const tile = () => undefined; // tiles are uniform navy now (AppIcon)
 
 export default function PhoneOS({ os, route, path, party, setParty }) {
@@ -233,9 +235,15 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
           </button>
 
           <div className={p.grid}>
-            {APPS.filter((a) => !DOCK.includes(a.id) && !HIDDEN.includes(a.id)).map((a) => (
+            {APPS.filter((a) => !DOCK.includes(a.id) && !HIDDEN.includes(a.id) && !PAGE2_APPS.includes(a.id)).map((a) => (
               <button key={a.id} type="button" className={`${p.appBtn} ${p.press}`} onClick={(e) => openAppAt(a.id, e.currentTarget.firstChild)} aria-label={`open ${a.label}`}>
                 <AppIcon app={a} size={60} style={tile(a.id)} />
+                <span className={p.appLabel}>{a.label}</span>
+              </button>
+            ))}
+            {PAGE1_MORE.map(moreById).filter(Boolean).map((a) => (
+              <button key={a.id} type="button" className={`${p.appBtn} ${p.press}`} onClick={(e) => openAppAt(a.id, e.currentTarget.firstChild)} aria-label={`open ${a.label}`}>
+                <MoreIcon app={a} size={60} />
                 <span className={p.appLabel}>{a.label}</span>
               </button>
             ))}
@@ -247,14 +255,14 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
           </div>
           <div className={p.page} aria-label="more apps">
             <div className={p.grid} style={{ marginTop: 18 }}>
-              {MORE_APPS.filter((a) => !DOCK.includes(a.id)).map((a) => (a.link ? (
+              {[...MORE_APPS.filter((a) => !DOCK.includes(a.id) && !PAGE1_MORE.includes(a.id) && !a.link), ...PAGE2_APPS.map(appById), ...MORE_APPS.filter((a) => a.link)].map((a) => (a.link ? (
                 <a key={a.id} className={`${p.appBtn} ${p.press}`} href={a.href} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', color: '#fff' }} aria-label={`${a.label}, opens in a new tab`}>
                   <MoreIcon app={a} size={60} />
                   <span className={p.appLabel}>{a.label} ↗</span>
                 </a>
               ) : (
                 <button key={a.id} type="button" className={`${p.appBtn} ${p.press}`} onClick={(e) => openAppAt(a.id, e.currentTarget.firstChild)} aria-label={`open ${a.label}`}>
-                  <MoreIcon app={a} size={60} />
+                  {moreById(a.id) ? <MoreIcon app={a} size={60} /> : <AppIcon app={a} size={60} />}
                   <span className={p.appLabel}>{a.label}</span>
                 </button>
               )))}
