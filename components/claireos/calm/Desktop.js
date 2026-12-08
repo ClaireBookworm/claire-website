@@ -6,6 +6,7 @@ import WormLayer from './WormLayer';
 import { IdleWorm, randomWormColor } from './Worm';
 import { APPS, DOCK_APPS, appById, AppIcon, WindowBody, ON_REPEAT, RADIO, NOW_LINE, READING } from './apps';
 import LockPlayer from './LockPlayer';
+import { Launchpad, LaunchpadIcon } from './more';
 import { ReaderBody, ProjectsBody, PhotosBody } from './docs';
 import { PixelIcon } from './pixelIcons';
 import { useListening, listenLabel, fromLine, ago } from './useListening';
@@ -63,6 +64,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
   const [np, setNp] = useState(false);
   const [wormColor] = useState(randomWormColor);
   const [city, setCity] = useState(null);
+  const [pad, setPad] = useState(false); // the launchpad
   const [docs, setDocs] = useState({});
   const [dragging, setDragging] = useState(false);
   // worm cursor on/off (remembered). Party mode still lives in the terminal.
@@ -437,8 +439,14 @@ export default function Desktop({ os, route, path, party, setParty }) {
                 </button>
               </div>
             ))}
+            <span className={s.dockSep} aria-hidden="true" />
+            <button type="button" className={s.dockBtn} onClick={() => setPad(true)} aria-label="more apps (launchpad)">
+              <span className={s.dockIcon}><LaunchpadIcon size={52} /></span>
+              <span className={s.dockLabel}>more</span>
+            </button>
           </nav>
         </div>
+        <Launchpad open={pad} onClose={() => setPad(false)} />
 
       </div>
 

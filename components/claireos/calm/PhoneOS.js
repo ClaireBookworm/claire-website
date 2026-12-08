@@ -6,6 +6,7 @@ import { randomWormColor } from './Worm';
 import { APPS, appById, AppIcon, PhoneBody, Avatar, NOW_LINE, READING, ABOUT_INTRO } from './apps';
 import { PIXEL_ICONS, PixelIcon } from './pixelIcons';
 import LockPlayer from './LockPlayer';
+import { MORE_APPS, moreById, MorePreview } from './more';
 import { PhoneReader, ProjectsBody, PhotosBody } from './docs';
 import { URL_APPS } from './Desktop';
 import { useListening, listenLabel, fromLine } from './useListening';
@@ -48,6 +49,8 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
   const [wormColor] = useState(randomWormColor);
   const [docs, setDocs] = useState({});
   const [island, setIsland] = useState(false);
+  const [page, setPage] = useState(0);
+  const pagerRef = useRef(null);
   const [appDrag, setAppDrag] = useState(0);
   const barStart = useRef(null);
   const barMoved = useRef(false);
@@ -112,7 +115,8 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
     if (unlocked) return;
     start.current = e.clientY;
     setSettling(false);
-    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    // no explicit pointer capture: touch already sticks to where it started,
+    // and capturing here would swallow the tap on "tap to open"
   };
   const onMove = (e) => { if (start.current != null) setDragY(Math.min(0, e.clientY - start.current)); };
   const onUp = () => {
@@ -168,7 +172,8 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
     { app: 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `most recent post: “${latest.title}”` : 'most recent post' },
     { app: 'recs', icon: 'recs', meta: 'keep reading', text: `${READING.title} by ${READING.author}` },
   ];
-  const cur = app ? appById(app) : null;
+  const more = app ? moreById(app) : null;
+  const cur = app ? (appById(app) || more) : null;
   const single = route && route.single && route.app === app;
   const actions = { open: (id) => openAppAt(id, null), party: setParty, feed: () => {} };
 
@@ -177,6 +182,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
     if (app === 'notes') return <PhoneReader kind="notes" list={notes} doc={docs.notes} single={single} />;
     if (app === 'projects') return <ProjectsBody compact />;
     if (app === 'photos') return <PhotosBody compact />;
+    if (more) return <div style={{ padding: '4px 16px 0' }}><MorePreview app={more} compact /></div>;
     return <PhoneBody id={app} posts={posts} notes={notes} actions={actions} />;
   };
   const back = single
@@ -219,34 +225,56 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
           )}
         </button>
 
-        <button type="button" className={`${p.widget} ${p.glass} ${p.flat} ${p.press}`} style={{ marginTop: 14, gap: 12, flexDirection: 'column', alignItems: 'stretch', padding: 16 }} onClick={(e) => openAppAt('about', e.currentTarget)}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <Avatar size={48} radius={13} />
-            <span>
-              <span style={{ display: 'block', fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 22, lineHeight: 1.1 }}>claire wang</span>
-              <span style={{ display: 'block', fontSize: 12.5, opacity: 0.8, marginTop: 2 }}>neuro + cs @ MIT (on leave) · thiel fellow · sf</span>
+        <div className={p.pager} ref={pagerRef} onScroll={(e) => setPage(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
+          <div className={p.page}>
+          <button type="button" className={`${p.widget} ${p.glass} ${p.flat} ${p.press}`} style={{ marginTop: 14, gap: 12, flexDirection: 'column', alignItems: 'stretch', padding: 16 }} onClick={(e) => openAppAt('about', e.currentTarget)}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <Avatar size={48} radius={13} />
+              <span>
+                <span style={{ display: 'block', fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 22, lineHeight: 1.1 }}>claire wang</span>
+                <span style={{ display: 'block', fontSize: 12.5, opacity: 0.8, marginTop: 2 }}>neuro + cs @ MIT (on leave) · thiel fellow · sf</span>
+              </span>
             </span>
-          </span>
-          <span style={{ display: 'block', fontSize: 14.5, lineHeight: 1.45 }}>{ABOUT_INTRO}</span>
-        </button>
+            <span style={{ display: 'block', fontSize: 14.5, lineHeight: 1.45 }}>{ABOUT_INTRO}</span>
+          </button>
 
-        <button type="button" className={`${p.widget} ${p.press}`} onClick={(e) => { setOriginFrom(e.currentTarget); if (latest) router.push(`/posts/${latest.id}`, undefined, { scroll: false }); }} style={{ marginTop: 14, padding: '10px 14px', gap: 10, alignItems: 'baseline', background: 'rgba(253,251,255,.92)', color: '#1d1430', border: 0 }}>
-          <span style={{ fontSize: 10.5, color: '#c2187a', letterSpacing: '.06em', flex: 'none' }}>MOST RECENT POST</span>
-          <span style={{ fontFamily: "'Newsreader', serif", fontSize: 17, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{latest ? latest.title : 'cold-brew-blog'}</span>
-        </button>
+          <button type="button" className={`${p.widget} ${p.press}`} onClick={(e) => { setOriginFrom(e.currentTarget); if (latest) router.push(`/posts/${latest.id}`, undefined, { scroll: false }); }} style={{ marginTop: 14, padding: '10px 14px', gap: 10, alignItems: 'baseline', background: 'rgba(253,251,255,.92)', color: '#1d1430', border: 0 }}>
+            <span style={{ fontSize: 10.5, color: '#c2187a', letterSpacing: '.06em', flex: 'none' }}>MOST RECENT POST</span>
+            <span style={{ fontFamily: "'Newsreader', serif", fontSize: 17, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{latest ? latest.title : 'cold-brew-blog'}</span>
+          </button>
 
-        <div className={p.grid}>
-          {APPS.filter((a) => !DOCK.includes(a.id) && !HIDDEN.includes(a.id)).map((a) => (
-            <button key={a.id} type="button" className={`${p.appBtn} ${p.press}`} onClick={(e) => openAppAt(a.id, e.currentTarget.firstChild)} aria-label={`open ${a.label}`}>
-              <AppIcon app={a} size={60} style={tile(a.id)} />
-              <span className={p.appLabel}>{a.label}</span>
-            </button>
-          ))}
-          <a className={`${p.appBtn} ${p.press}`} href="https://htmaa.clairebookworm.com/" target="_blank" rel="noreferrer" aria-label="how to make (almost) anything, opens in a new tab" style={{ textDecoration: 'none', color: '#fff' }}>
-            <span style={{ width: 60, height: 60, borderRadius: 14, background: PHONE_BG.htmaa, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 6px rgba(0,0,0,.08), 0 6px 14px rgba(10,0,30,.28)' }}><PixelIcon id="htmaa" size={43} /></span>
-            <span className={p.appLabel}>htmaa ↗</span>
-          </a>
+          <div className={p.grid}>
+            {APPS.filter((a) => !DOCK.includes(a.id) && !HIDDEN.includes(a.id)).map((a) => (
+              <button key={a.id} type="button" className={`${p.appBtn} ${p.press}`} onClick={(e) => openAppAt(a.id, e.currentTarget.firstChild)} aria-label={`open ${a.label}`}>
+                <AppIcon app={a} size={60} style={tile(a.id)} />
+                <span className={p.appLabel}>{a.label}</span>
+              </button>
+            ))}
+            <a className={`${p.appBtn} ${p.press}`} href="https://htmaa.clairebookworm.com/" target="_blank" rel="noreferrer" aria-label="how to make (almost) anything, opens in a new tab" style={{ textDecoration: 'none', color: '#fff' }}>
+              <span style={{ width: 60, height: 60, borderRadius: 14, background: PHONE_BG.htmaa, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 6px rgba(0,0,0,.08), 0 6px 14px rgba(10,0,30,.28)' }}><PixelIcon id="htmaa" size={43} /></span>
+              <span className={p.appLabel}>htmaa ↗</span>
+            </a>
+          </div>
+          </div>
+          <div className={p.page} aria-label="more apps">
+            <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 20, marginTop: 14 }}>more apps</div>
+            <div style={{ fontSize: 13, opacity: 0.8, marginTop: 2 }}>other places i live. tap one for a peek.</div>
+            <div className={p.grid}>
+              {MORE_APPS.map((a) => (a.link ? (
+                <a key={a.id} className={`${p.appBtn} ${p.press}`} href={a.href} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', color: '#fff' }} aria-label={`${a.label}, opens in a new tab`}>
+                  <AppIcon app={a} size={60} />
+                  <span className={p.appLabel}>{a.label} ↗</span>
+                </a>
+              ) : (
+                <button key={a.id} type="button" className={`${p.appBtn} ${p.press}`} onClick={(e) => openAppAt(a.id, e.currentTarget.firstChild)} aria-label={`open ${a.label}`}>
+                  <AppIcon app={a} size={60} />
+                  <span className={p.appLabel}>{a.label}</span>
+                </button>
+              )))}
+            </div>
+          </div>
         </div>
+        <div className={p.pageDots} aria-hidden="true"><i className={page === 0 ? p.dotOn : ''} /><i className={page === 1 ? p.dotOn : ''} /></div>
 
         <div className={`${p.dock} ${p.glass}`}>
           {DOCK.map((id) => {
@@ -263,10 +291,10 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
 
       {/* APP — zooms out of its icon */}
       {cur ? (
-        <div className={`${p.app} ${closing ? p.appOut : ''}`} style={{ '--ox': origin.x, '--oy': origin.y, animation: !animate && !closing ? 'none' : undefined, ...(appDrag ? { transform: `translateY(${appDrag * 0.6}px) scale(${Math.max(0.82, 1 + appDrag / 1400)})`, borderRadius: 28, transition: 'none' } : {}) }} role="dialog" aria-label={cur.title}>
+        <div className={`${p.app} ${closing ? p.appOut : ''}`} style={{ '--ox': origin.x, '--oy': origin.y, animation: !animate && !closing ? 'none' : undefined, ...(appDrag ? { transform: `translateY(${appDrag * 0.6}px) scale(${Math.max(0.82, 1 + appDrag / 1400)})`, borderRadius: 28, transition: 'none' } : {}) }} role="dialog" aria-label={cur.title || cur.label}>
           <div className={p.nav}>
             <button type="button" className={p.back} onClick={back.go}><span style={{ fontSize: 26, lineHeight: 1, marginTop: -2 }}>‹</span> {back.label}</button>
-            {single ? null : <div className={p.largeTitle}>{cur.label}</div>}
+            {single || more ? null : <div className={p.largeTitle}>{cur.label}</div>}
           </div>
           <div className={p.appScroll} key={single && docs[app] ? docs[app].id : app}>
             {appBody()}
