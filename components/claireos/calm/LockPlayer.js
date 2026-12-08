@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ON_REPEAT } from './apps';
-import { listenLabel } from './useListening';
+import { listenLabel, fromLine } from './useListening';
 
 // The lock-screen music player. Live Spotify data when it's connected:
 // a playing track ticks forward from the server's progress, a finished one
@@ -72,7 +72,7 @@ export default function LockPlayer({ listen, className = '', compact = false }) 
             : <span aria-hidden="true" style={{ width: 48, height: 48, borderRadius: 9, display: 'block', background: 'linear-gradient(135deg,#ff6ec7,#7a5cff 55%,#2f5bff)' }} />}
         </a>
         <a href={url} target="_blank" rel="noreferrer" style={{ flex: 1, minWidth: 0, color: '#fff', textDecoration: 'none' }}>
-          <span style={{ display: 'block', fontSize: 11, opacity: 0.7, textTransform: 'lowercase', letterSpacing: '.02em' }}>{listenLabel(listen)}</span>
+          <span style={{ display: 'block', fontSize: 11, opacity: 0.7, textTransform: 'lowercase', letterSpacing: '.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{listenLabel(listen)}{listen.live && listen.from ? ` · ${fromLine(listen.from)}` : ''}</span>
           <span style={{ display: 'block', fontWeight: 600, fontSize: 15.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{track}</span>
           <span style={{ display: 'block', fontSize: 13.5, opacity: 0.75, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{album ? `${artist} — ${album}` : artist}</span>
         </a>

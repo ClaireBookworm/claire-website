@@ -7,7 +7,7 @@ import { APPS, appById, AppIcon, PhoneBody, Avatar, NOW_LINE, READING } from './
 import LockPlayer from './LockPlayer';
 import { PhoneReader, ProjectsBody, PhotosBody } from './docs';
 import { URL_APPS } from './Desktop';
-import { useListening, listenLabel } from './useListening';
+import { useListening, listenLabel, fromLine } from './useListening';
 
 const DOCK = ['about', 'writing', 'radio', 'contact'];
 
@@ -155,7 +155,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
           <a href={listen.url} target="_blank" rel="noreferrer" className={`${p.widget} ${p.press}`} style={{ flexDirection: 'column', gap: 8, height: 120, boxSizing: 'border-box', background: 'rgba(20,7,31,.72)', WebkitBackdropFilter: 'blur(20px)', backdropFilter: 'blur(20px)', overflow: 'hidden' }}>
             <span style={{ fontSize: 11, color: '#ffd84d', letterSpacing: '.06em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{listenLabel(listen)}</span>
             {listen.art ? <img src={listen.art} alt="" width={38} height={38} style={{ borderRadius: 9 }} /> : <span aria-hidden="true" style={{ width: 38, height: 38, borderRadius: 9, background: 'linear-gradient(135deg,#ff6ec7,#2f5bff)' }} />}
-            <span style={{ fontSize: 13, lineHeight: 1.2, overflow: 'hidden' }}><b style={{ fontWeight: 600 }}>{listen.track}</b><br />{listen.playlist && listen.playlist.name ? `from ${listen.playlist.name}` : listen.artist}</span>
+            <span style={{ fontSize: 13, lineHeight: 1.2, overflow: 'hidden' }}><b style={{ fontWeight: 600 }}>{listen.track}</b><br />{listen.from && listen.from.name ? fromLine(listen.from) : listen.artist}</span>
           </a>
           <button type="button" className={`${p.widget} ${p.press}`} onClick={(e) => { setOriginFrom(e.currentTarget); if (latest) router.push(`/posts/${latest.id}`, undefined, { scroll: false }); }} style={{ flexDirection: 'column', gap: 6, height: 120, boxSizing: 'border-box', background: 'rgba(253,251,255,.92)', color: '#1d1430', border: 0 }}>
             <span style={{ fontSize: 11, color: '#c2187a', letterSpacing: '.06em' }}>NEW POST</span>

@@ -46,18 +46,34 @@ const shape = (t) => ({
   durationMs: t.duration_ms || null,
 });
 
-async function playlist(ctx, token) {
-  if (!ctx || ctx.type !== 'playlist' || !ctx.uri) return null;
+// Where a track was played from. Spotify gives a "context" (playlist, album,
+// artist, or the liked-songs collection); we look up its name. Spotify-made
+// playlists often can't be described through the API, so name may be null.
+const KINDS = { playlist: 'playlist', album: 'album', artist: 'artist', collection: 'liked songs' };
+async function describe(ctx, token) {
+  if (!ctx || !ctx.uri || !KINDS[ctx.type]) return null;
   const id = ctx.uri.split(':').pop();
-  const fallback = { name: null, url: `https://open.spotify.com/playlist/${id}` };
+  const url = (ctx.external_urls && ctx.external_urls.spotify) || (ctx.type === 'collection' ? 'https://open.spotify.com/collection/tracks' : `https://open.spotify.com/${ctx.type}/${id}`);
+  if (ctx.type === 'collection') return { type: 'collection', name: 'liked songs', url };
+  const path = { playlist: `playlists/${id}?fields=name,external_urls`, album: `albums/${id}`, artist: `artists/${id}` }[ctx.type];
   try {
-    const r = await fetch(`${API}/playlists/${id}?fields=name,external_urls`, { headers: { Authorization: `Bearer ${token}` } });
-    if (!r.ok) return fallback; // e.g. spotify-made playlists the API won't describe
+    const r = await fetch(`${API}/${path}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!r.ok) return { type: ctx.type, name: null, url };
     const j = await r.json();
-    return { name: j.name || null, url: (j.external_urls && j.external_urls.spotify) || fallback.url };
+    return { type: ctx.type, name: j.name || null, url: (j.external_urls && j.external_urls.spotify) || url };
   } catch (e) {
-    return fallback;
+    return { type: ctx.type, name: null, url };
   }
+}
+
+// The track's own source if it was a playlist/album/liked songs; otherwise the
+// most recent playlist or album in her last 50 plays (marked recent: true).
+async function source(ctx, recentItems, token) {
+  if (ctx && ['playlist', 'album', 'collection'].includes(ctx.type)) return describe(ctx, token);
+  const hit = (recentItems || []).find((it) => it.context && ['playlist', 'album'].includes(it.context.type));
+  if (!hit) return ctx ? describe(ctx, token) : null;
+  const d = await describe(hit.context, token);
+  return d ? { ...d, recent: true } : null;
 }
 
 export default async function handler(req, res) {
@@ -68,20 +84,23 @@ export default async function handler(req, res) {
     const { token } = a;
     const auth = { headers: { Authorization: `Bearer ${token}` } };
 
-    const now = await fetch(`${API}/me/player/currently-playing`, auth);
+    const [now, recent] = await Promise.all([
+      fetch(`${API}/me/player/currently-playing`, auth),
+      fetch(`${API}/me/player/recently-played?limit=50`, auth),
+    ]);
+    const items = recent.ok ? ((await recent.json()).items || []) : [];
+
     if (now.status === 200) {
       const j = await now.json();
       if (j && j.item && j.currently_playing_type === 'track') {
-        return res.status(200).json({ configured: true, isPlaying: !!j.is_playing, progressMs: j.progress_ms || 0, at: Date.now(), ...shape(j.item), playlist: await playlist(j.context, token) });
+        return res.status(200).json({ configured: true, isPlaying: !!j.is_playing, progressMs: j.progress_ms || 0, at: Date.now(), ...shape(j.item), from: await source(j.context, items, token) });
       }
     }
 
-    const recent = await fetch(`${API}/me/player/recently-played?limit=1`, auth);
     if (!recent.ok) return res.status(200).json({ configured: true, error: true });
-    const r = await recent.json();
-    const it = r.items && r.items[0];
+    const it = items[0];
     if (!it) return res.status(200).json({ configured: true, empty: true });
-    return res.status(200).json({ configured: true, isPlaying: false, playedAt: it.played_at, ...shape(it.track), playlist: await playlist(it.context, token) });
+    return res.status(200).json({ configured: true, isPlaying: false, playedAt: it.played_at, ...shape(it.track), from: await source(it.context, items, token) });
   } catch (e) {
     return res.status(200).json({ configured: true, error: true });
   }

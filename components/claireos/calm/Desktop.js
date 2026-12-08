@@ -8,7 +8,7 @@ import { APPS, DOCK_APPS, appById, AppIcon, WindowBody, ON_REPEAT, RADIO, NOW_LI
 import LockPlayer from './LockPlayer';
 import { ReaderBody, ProjectsBody, PhotosBody } from './docs';
 import { PixelIcon } from './pixelIcons';
-import { useListening, listenLabel } from './useListening';
+import { useListening, listenLabel, fromLine, ago } from './useListening';
 
 
 // Apps that have their own URL. Opening them navigates; the URL opens the window.
@@ -312,8 +312,8 @@ export default function Desktop({ os, route, path, party, setParty }) {
                     {listen.art ? <img src={listen.art} alt="" width={40} height={40} style={{ borderRadius: 8, flex: 'none' }} /> : null}
                     <span><b style={{ fontWeight: 600 }}>{listen.track}</b><br /><span style={{ color: '#7a6f92', fontSize: 12.5 }}>{listen.artist}</span></span>
                   </a>
-                  {listen.playlist ? (
-                    <a className={s.popRow} href={listen.playlist.url} target="_blank" rel="noreferrer" style={{ color: '#2f5bff' }}>from the playlist {listen.playlist.name ? `“${listen.playlist.name}”` : ''} →</a>
+                  {listen.from ? (
+                    <a className={s.popRow} href={listen.from.url} target="_blank" rel="noreferrer" style={{ color: '#2f5bff' }}>{fromLine(listen.from)} →</a>
                   ) : null}
                   <div style={{ height: 1, background: 'rgba(29,20,48,.08)', margin: '4px 8px' }} />
                 </>
@@ -349,10 +349,16 @@ export default function Desktop({ os, route, path, party, setParty }) {
               ) : null}
               <div className={s.glanceRow}><span className={s.glanceKey}>on air</span><button type="button" className={s.glanceLink} onClick={() => launch('radio')}>{RADIO.name}</button></div>
               <div className={s.glanceRow}>
-                <span className={s.glanceKey}>{listen.isPlaying ? 'hearing' : listen.live ? 'listened' : 'on repeat'}</span>
+                <span className={s.glanceKey}>{listen.live ? 'listening to' : 'on repeat'}</span>
                 <span>
                   <a className={s.glanceLink} href={listen.url} target="_blank" rel="noreferrer">{listen.track}</a> · {listen.artist}
-                  {listen.playlist ? <><br /><span style={{ opacity: 0.75, fontSize: 14 }}>from <a className={s.glanceLink} href={listen.playlist.url} target="_blank" rel="noreferrer">{listen.playlist.name || 'a playlist'}</a>{listen.live && !listen.isPlaying && listen.playedAt ? ` · ${listenLabel(listen).replace('last listened ', '')}` : ''}</span></> : null}
+                  {listen.live && (listen.from || listen.playedAt) ? (
+                    <><br /><span style={{ opacity: 0.75, fontSize: 14 }}>
+                      {listen.from ? <a className={s.glanceLink} href={listen.from.url} target="_blank" rel="noreferrer">{fromLine(listen.from)}</a> : null}
+                      {listen.from && !listen.isPlaying && listen.playedAt ? ' · ' : ''}
+                      {!listen.isPlaying && listen.playedAt ? ago(listen.playedAt) : ''}
+                    </span></>
+                  ) : null}
                 </span>
               </div>
             </div>

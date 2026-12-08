@@ -27,3 +27,12 @@ export function ago(iso) {
 }
 
 export const listenLabel = (l) => (l.isPlaying ? 'listening now' : l.live ? `last listened ${ago(l.playedAt)}`.trim() : 'on repeat');
+
+// "from the playlist “x”", "from liked songs", or "last album: x" when the
+// track itself had no playlist/album and we fell back to her recent plays.
+export function fromLine(f) {
+  if (!f) return '';
+  if (f.type === 'collection') return 'from liked songs';
+  if (f.recent) return f.name ? `last ${f.type}: ${f.name}` : `a recent ${f.type}`;
+  return f.name ? `from the ${f.type} “${f.name}”` : `from a ${f.type}`;
+}
