@@ -281,7 +281,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
     <div className={s.root}>
       <div className={`${s.desk} ${unlocked ? '' : s.deskLocked}`}>
         {party ? <VaporwaveBackdrop titleSize="60px" /> : (
-          <div className={s.wall} aria-hidden="true"><div className={s.sun} /><div className={s.floor} /></div>
+          <div className={s.wall} aria-hidden="true" />
         )}
 
         {/* MENU BAR */}
@@ -380,8 +380,8 @@ export default function Desktop({ os, route, path, party, setParty }) {
         ) : null}
 
         <div className={s.sticker} aria-hidden="true" style={{ top: party ? 72 : 60 }}>
-          <div style={{ color: '#ffd84d', fontWeight: 700, fontSize: 19, letterSpacing: '.04em' }}>BLEACHERS</div>
-          <div style={{ color: '#ff6ec7', fontSize: 10, letterSpacing: '.5em', marginTop: 3 }}>FOREVER</div>
+          <div style={{ color: '#ffd27a', fontWeight: 700, fontSize: 19, letterSpacing: '.04em' }}>BLEACHERS</div>
+          <div style={{ color: '#ff8fb8', fontSize: 10, letterSpacing: '.5em', marginTop: 3 }}>FOREVER</div>
         </div>
 
         {/* DESKTOP ICONS: the marks themselves, no app tiles.

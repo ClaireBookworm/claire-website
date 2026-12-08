@@ -454,14 +454,59 @@ PIXEL_ICONS.instagram = {
   ],
 };
 
-export function PixelIcon({ id, size = 32 }) {
+// night palette: every sprite is redrawn in one pastel accent picked from its
+// own dominant hue, so the icons keep their identity on the uniform navy tiles
+export const NIGHT = { navy: '#0b1530', tile: '#16224a', ink: '#dfe6ff' };
+export const ACCENTS = ['#ffb38a', '#ff8fb8', '#7fe0c0', '#ffd27a', '#b9a6ff', '#8fc8ff'];
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const lum = (m) => (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255;
+function hue(m) {
+  const [r, g, b] = m.map((v) => v / 255);
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  if (mx - mn < 0.08) return null;
+  let h;
+  if (mx === r) h = ((g - b) / (mx - mn)) % 6;
+  else if (mx === g) h = (b - r) / (mx - mn) + 2;
+  else h = (r - g) / (mx - mn) + 4;
+  return (h * 60 + 360) % 360;
+}
+const ACC_H = ACCENTS.map((a) => hue(rgb(a)));
+export function snapAccent(color) {
+  const h = color ? hue(rgb(color)) : null;
+  if (h == null) return ACCENTS[5];
+  let best = 0;
+  let bd = 999;
+  ACC_H.forEach((a, i) => { const d = Math.min(Math.abs(a - h), 360 - Math.abs(a - h)); if (d < bd) { bd = d; best = i; } });
+  return ACCENTS[best];
+}
+const mix = (a, b, t) => '#' + rgb(a).map((v, i) => Math.round(v * (1 - t) + rgb(b)[i] * t).toString(16).padStart(2, '0')).join('');
+const toned = {};
+function nightPal(id) {
+  if (toned[id]) return toned[id];
+  const ic = PIXEL_ICONS[id];
+  const count = {};
+  ic.map.forEach((row) => { for (const c of row) { const f = ic.pal[c]; if (!f) continue; const m = rgb(f); const l = lum(m); if (hue(m) != null && l > 0.3 && l < 0.9) count[f] = (count[f] || 0) + 1; } });
+  const top = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
+  const acc = snapAccent(top ? top[0] : null);
+  const lite = mix(acc, '#ffffff', 0.55);
+  const deep = mix(acc, NIGHT.tile, 0.5);
+  const pal = {};
+  Object.entries(ic.pal).forEach(([c, f]) => { const l = lum(rgb(f)); pal[c] = l < 0.3 ? acc : l < 0.72 ? deep : lite; });
+  toned[id] = { pal, acc };
+  return toned[id];
+}
+export const accentOf = (id) => (PIXEL_ICONS[id] ? nightPal(id).acc : ACCENTS[5]);
+
+export function PixelIcon({ id, size = 32, original = false }) {
   const ic = PIXEL_ICONS[id];
   if (!ic) return null;
+  const pal = original ? ic.pal : nightPal(id).pal;
   const rects = [];
   ic.map.forEach((row, y) => {
     for (let x = 0; x < 16; x++) {
       const c = row[x];
-      const fill = c && ic.pal[c];
+      const fill = c && pal[c];
       if (fill) rects.push(<rect key={`${x}-${y}`} x={x} y={y} width="1.02" height="1.02" fill={fill} />);
     }
   });

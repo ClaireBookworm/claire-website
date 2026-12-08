@@ -17,7 +17,9 @@
 .wall {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #160829 0%, #2b1150 46%, #6e2a7c 66%, #e8678f 84%, #ffb36b 100%);
+  /* dithered neurons on navy; regenerate with scripts/wallpaper_neurons.py */
+  background: #0b1530 url('/wall/neurons-desk.png') center bottom / cover no-repeat;
+  image-rendering: pixelated;
 }
 .sun {
   position: absolute;
@@ -94,7 +96,7 @@
   padding: 0 10px;
   color: #fff;
   font-size: 13px;
-  background: rgba(20, 8, 40, 0.3);
+  background: rgba(11, 21, 48, 0.5);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   backdrop-filter: blur(20px) saturate(160%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -193,7 +195,9 @@ button.popRow:hover {
   left: 64px;
   top: 96px;
   width: 400px;
-  color: #f6ecff;
+  color: #dfe6ff;
+  /* a soft navy halo so dendrites behind the text don't fight it */
+  text-shadow: 0 0 3px #0b1530, 0 0 8px #0b1530, 0 0 14px #0b1530;
   z-index: 5;
 }
 .wordmark {
@@ -201,14 +205,14 @@ button.popRow:hover {
   font-weight: 700;
   font-size: 88px;
   line-height: 0.9;
-  color: #ff6ec7;
-  text-shadow: 5px 5px 0 #2f5bff;
+  color: #e6ecff;
+  text-shadow: 5px 5px 0 #ffb38a;
 }
 .kana {
   font-family: 'Pixelify Sans', sans-serif;
   font-size: 15px;
   letter-spacing: 0.3em;
-  color: #ffc6ea;
+  color: #c9d6ff;
   margin-top: 16px;
 }
 .glanceRows {
@@ -226,7 +230,7 @@ button.popRow:hover {
 }
 .glanceKey {
   font-family: 'Pixelify Sans', sans-serif;
-  color: #ffb36b;
+  color: #ffb38a;
   width: 84px;
   flex: none;
 }
@@ -253,8 +257,8 @@ button.popRow:hover {
   top: 60px;
   z-index: 4;
   transform: rotate(6deg);
-  background: #14071f;
-  border: 3px solid #ffd84d;
+  background: #0f1b3d;
+  border: 3px solid #ffb38a;
   border-radius: 10px;
   padding: 12px 16px;
   text-align: center;
@@ -431,6 +435,8 @@ button.popRow:hover {
   gap: 4px;
   padding: 6px 10px 3px;
   border-radius: 22px;
+  background: rgba(11, 21, 48, 0.55);
+  border-color: rgba(143, 166, 227, 0.22);
 }
 .dockSep {
   width: 1px;

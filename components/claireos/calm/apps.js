@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PixelIcon, PIXEL_ICONS } from './pixelIcons';
+import { PixelIcon, NIGHT } from './pixelIcons';
 
 // Everything the OS can open, in one place. The desktop renders these inside
 // a window (WindowBody); the phone renders them as iOS-style pages (PhoneBody).
@@ -52,10 +52,11 @@ const PROJECTS = [
 ];
 
 // Pixel-art icon on its own gradient tile. `size` is the tile size.
+// every app sits on the same navy tile; the sprite carries the color
+export const TILE_SHADOW = 'inset 0 0 0 1px rgba(143,166,227,.2), inset 0 1px 0 rgba(255,255,255,.08), 0 4px 12px rgba(0,0,0,.3)';
 export function AppIcon({ app, size = 50, radius = '26%', style }) {
-  const ic = PIXEL_ICONS[app.id];
   return (
-    <span style={{ width: size, height: size, borderRadius: radius, background: ic ? ic.bg : app.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 6px rgba(0,0,0,.08), 0 6px 14px rgba(10,0,30,.28)', ...style }}>
+    <span style={{ width: size, height: size, borderRadius: radius, background: NIGHT.tile, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', boxShadow: TILE_SHADOW, ...style }}>
       <PixelIcon id={app.id} size={Math.round(size * 0.72)} />
     </span>
   );

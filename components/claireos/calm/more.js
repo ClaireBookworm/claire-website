@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { AppIcon, ON_REPEAT } from './apps';
+import { AppIcon, ON_REPEAT, TILE_SHADOW } from './apps';
 import { useListening, listenLabel } from './useListening';
-import { PixelIcon } from './pixelIcons';
+import { PixelIcon, NIGHT, ACCENTS } from './pixelIcons';
 import { SHOW_DRAFTS, DRAFTS, LYFT, PEOPLE, FILMS, BELI, RESTAURANTS, CALENDAR, CLAUDE_CHATS, AIRPORTS, TRIPS, CITY, PASSPORT, LINKS_MORE } from '../../../lib/moreApps';
 
 // "more apps": other apps Claire lives in, each with a one-line summary and a
@@ -581,17 +581,17 @@ function VaultMini() {
 
 export const MORE_APPS = [
   { id: 'calendar', label: 'calendar', theme: { bg: '#ffffff', fg: '#1d1430', sub: '#7a6f92' }, Mini: CalendarMini },
-  { id: 'spotify', mark: '#1ed760', label: 'spotify', brand: ['#3be477', '#1aa34a'], logo: 'spotify', href: 'https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s', theme: { bg: '#1f3b2c', fg: '#ffffff', sub: '#b3d1bf' }, Mini: SpotifyMini },
-  { id: 'messages', mark: '#34c759', label: 'messages', brand: ['#6ef07a', '#1fc23a'], logo: 'imessage', theme: { bg: '#ffffff', fg: '#000000', sub: '#8e8e93' }, Mini: MessagesMini },
-  { id: 'claudeapp', mark: '#d97757', label: 'claude', theme: { bg: '#faf9f5', fg: '#1f1e1d', sub: '#87867f' }, brand: ['#e89a7c', '#c4613f'], logo: 'claude', Mini: ClaudeMini },
-  { id: 'films', mark: 'linear-gradient(90deg,#ff8000 0 34%,#00e054 34% 66%,#40bcf4 66%)', label: 'letterboxd', theme: { bg: '#14181c', fg: '#ffffff', sub: '#9ab' }, brand: ['#3a4654', '#14181c'], logo: 'letterboxd', href: 'https://letterboxd.com/clairebookworm/', Mini: FilmsMini },
+  { id: 'spotify', mark: '#7fe0c0', label: 'spotify', brand: ['#3be477', '#1aa34a'], logo: 'spotify', href: 'https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s', theme: { bg: '#1f3b2c', fg: '#ffffff', sub: '#b3d1bf' }, Mini: SpotifyMini },
+  { id: 'messages', mark: '#7fe0c0', label: 'messages', brand: ['#6ef07a', '#1fc23a'], logo: 'imessage', theme: { bg: '#ffffff', fg: '#000000', sub: '#8e8e93' }, Mini: MessagesMini },
+  { id: 'claudeapp', mark: '#ffb38a', label: 'claude', theme: { bg: '#faf9f5', fg: '#1f1e1d', sub: '#87867f' }, brand: ['#e89a7c', '#c4613f'], logo: 'claude', Mini: ClaudeMini },
+  { id: 'films', mark: 'linear-gradient(90deg,#ffb38a 0 34%,#7fe0c0 34% 66%,#8fc8ff 66%)', label: 'letterboxd', theme: { bg: '#14181c', fg: '#ffffff', sub: '#9ab' }, brand: ['#3a4654', '#14181c'], logo: 'letterboxd', href: 'https://letterboxd.com/clairebookworm/', Mini: FilmsMini },
   { id: 'beli', label: 'beli', theme: { bg: '#ffffff', fg: '#111111', sub: '#666666' }, Mini: BeliMini },
   { id: 'flights', label: 'flighty', theme: { bg: '#03050a', fg: '#ffffff', sub: '#9fb4ff' }, Mini: FlightsMini },
   { id: 'polytopia', label: 'polytopia', theme: { bg: '#05050a', fg: '#ffffff', sub: '#c9c4d6' }, Mini: PolyMini },
-  { id: 'rides', mark: '#ff00bf', label: 'lyft', brand: ['#ff4fd8', '#c2008f'], logo: 'lyft', theme: { bg: '#ffffff', fg: '#1a1225', sub: '#6b6478' }, Mini: LyftMini },
+  { id: 'rides', mark: '#ff8fb8', label: 'lyft', brand: ['#ff4fd8', '#c2008f'], logo: 'lyft', theme: { bg: '#ffffff', fg: '#1a1225', sub: '#6b6478' }, Mini: LyftMini },
   { id: 'vault', label: 'vault', theme: { bg: '#efefef', fg: '#111111', sub: '#777777' }, Mini: VaultMini },
-  { id: 'substack', mark: '#ff6719', label: 'substack', brand: ['#ff9257', '#ff6719'], logo: 'substack', href: LINKS_MORE.substack, link: true },
-  { id: 'instagram', mark: 'radial-gradient(circle at 30% 107%,#fdf497 0,#fd5949 45%,#d6249f 60%,#285aeb 90%)', label: 'instagram', brand: ['#ffb347', '#ff0069'], logo: 'instagram', href: LINKS_MORE.instagram, link: true },
+  { id: 'substack', mark: '#ffb38a', label: 'substack', brand: ['#ff9257', '#ff6719'], logo: 'substack', href: LINKS_MORE.substack, link: true },
+  { id: 'instagram', mark: '#ff8fb8', label: 'instagram', brand: ['#ffb347', '#ff0069'], logo: 'instagram', href: LINKS_MORE.instagram, link: true },
 ].filter((a) => (!DRAFTS.includes(a.id) || SHOW_DRAFTS) && (!a.link || a.href));
 
 export const moreById = (id) => MORE_APPS.find((a) => a.id === id);
@@ -600,9 +600,10 @@ export const moreById = (id) => MORE_APPS.find((a) => a.id === id);
 // apps without a published mark keep their pixel icon
 export function MoreIcon({ app, size = 60 }) {
   if (!app.logo) return <AppIcon app={app} size={size} />;
+  const m = `url(/logos/${app.logo}.svg) center / contain no-repeat`;
   return (
-    <span style={{ width: size, height: size, borderRadius: '26%', background: `linear-gradient(160deg, ${app.brand[0]}, ${app.brand[1]})`, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 6px rgba(0,0,0,.12), 0 6px 14px rgba(10,0,30,.28)' }}>
-      <img src={`/logos/${app.logo}.svg`} alt="" width={size * 0.52} height={size * 0.52} style={{ display: 'block' }} />
+    <span style={{ width: size, height: size, borderRadius: '26%', background: NIGHT.tile, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', boxShadow: TILE_SHADOW }}>
+      <span style={{ width: size * 0.52, height: size * 0.52, display: 'block', background: app.mark, WebkitMask: m, mask: m }} />
     </span>
   );
 }
@@ -661,17 +662,17 @@ export function DeskIcon({ app, size = 56 }) {
   const m = `url(/logos/${app.logo}.svg) center / contain no-repeat`;
   return (
     <span style={{ width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <span style={{ width: size * 0.82, height: size * 0.82, display: 'block', background: app.mark || app.brand[1], WebkitMask: m, mask: m }} />
+      <span style={{ width: size * 0.82, height: size * 0.82, display: 'block', background: app.mark, WebkitMask: m, mask: m }} />
     </span>
   );
 }
 
 // the launchpad's own dock icon: a 3×3 grid of colored squares
 export function LaunchpadIcon({ size = 52 }) {
-  const cols = ['#ff6ec7', '#ffd23f', '#40d39c', '#4fb3ff', '#b9a6ff', '#ff8a3d', '#7ec8ff', '#ffb3c7', '#9cf0c8'];
+  const cols = [...ACCENTS, ...ACCENTS.slice(0, 3)];
   return (
-    <span style={{ width: size, height: size, borderRadius: '26%', background: 'linear-gradient(160deg,#3a3358,#1b1630)', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: size * 0.07, padding: size * 0.18, boxSizing: 'border-box', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.25), 0 6px 14px rgba(10,0,30,.28)' }}>
-      {cols.map((c) => <span key={c} style={{ background: c, borderRadius: size * 0.05 }} />)}
+    <span style={{ width: size, height: size, borderRadius: '26%', background: NIGHT.tile, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: size * 0.07, padding: size * 0.18, boxSizing: 'border-box', boxShadow: TILE_SHADOW }}>
+      {cols.map((c, i) => <span key={i} style={{ background: c, borderRadius: size * 0.05 }} />)}
     </span>
   );
 }

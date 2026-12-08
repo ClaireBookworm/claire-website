@@ -15,7 +15,8 @@
 .wall {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #160829 0%, #2b1150 42%, #6e2a7c 64%, #e8678f 84%, #ffb36b 100%);
+  background: #0b1530 url('/wall/neurons-phone.png') center bottom / cover no-repeat;
+  image-rendering: pixelated;
 }
 .sun {
   position: absolute;
@@ -66,7 +67,8 @@
   align-items: center;
   padding: max(40px, env(safe-area-inset-top)) 16px 0;
   touch-action: none; /* the swipe is ours, not the browser's */
-  background: linear-gradient(180deg, #160829 0%, #2b1150 42%, #6e2a7c 64%, #e8678f 84%, #ffb36b 100%);
+  background: #0b1530 url('/wall/neurons-phone.png') center bottom / cover no-repeat;
+  image-rendering: pixelated;
   will-change: transform;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
 }
@@ -211,8 +213,8 @@
   font-weight: 700;
   font-size: 26px;
   margin-top: 6px;
-  color: #ff6ec7;
-  text-shadow: 3px 3px 0 #2f5bff;
+  color: #e6ecff;
+  text-shadow: 3px 3px 0 #ffb38a;
 }
 .widget {
   border-radius: 22px;
@@ -257,6 +259,8 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 .dock {
+  background: rgba(11, 21, 48, 0.55) !important;
+  border-color: rgba(143, 166, 227, 0.22) !important;
   position: absolute;
   left: 12px;
   right: 12px;
@@ -501,3 +505,5 @@
   transition: background 0.2s;
 }
 .pageDots i.dotOn { background: #fff; }
+/* the lock's background is pixel art; its photos and album art are not */
+.lock img { image-rendering: auto; }

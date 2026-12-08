@@ -3,8 +3,8 @@ import { useRouter } from 'next/router';
 import p from './phone.module.css';
 import VaporwaveBackdrop from '../VaporwaveBackdrop';
 import { randomWormColor } from './Worm';
-import { APPS, appById, AppIcon, PhoneBody, Avatar, NOW_LINE, READING, ABOUT_INTRO } from './apps';
-import { PIXEL_ICONS, PixelIcon } from './pixelIcons';
+import { APPS, appById, AppIcon, PhoneBody, Avatar, NOW_LINE, READING, ABOUT_INTRO, TILE_SHADOW } from './apps';
+import { PixelIcon, NIGHT } from './pixelIcons';
 import LockPlayer from './LockPlayer';
 import { MORE_APPS, moreById, MorePreview, MoreIcon, themeOf } from './more';
 import { PhoneReader, ProjectsBody, PhotosBody } from './docs';
@@ -13,18 +13,7 @@ import { useListening, listenLabel, fromLine } from './useListening';
 
 const DOCK = ['about', 'writing', 'projects', 'spotify']; // spotify lives in the dock, far right
 const HIDDEN = ['contact']; // its info lives on the about page now
-// phone icons get a bit more color spread than the desktop's pastels
-const PHONE_BG = {
-  about: 'linear-gradient(160deg,#fff1a8,#ffc94d)',
-  projects: 'linear-gradient(160deg,#c4f1ff,#6cc3ff)',
-  writing: 'linear-gradient(160deg,#ffd9bd,#ff9466)',
-  radio: 'linear-gradient(160deg,#ffc9ec,#ff74c4)',
-  recs: 'linear-gradient(160deg,#dcffd2,#86dc72)',
-  notes: 'linear-gradient(160deg,#e9e0ff,#a587ff)',
-  photos: 'linear-gradient(160deg,#cdfff5,#4fdcc4)',
-  htmaa: 'linear-gradient(160deg,#f6e8d8,#dba574)',
-};
-const tile = (id) => (PHONE_BG[id] ? { background: PHONE_BG[id] } : undefined);
+const tile = () => undefined; // tiles are uniform navy now (AppIcon)
 
 export default function PhoneOS({ os, route, path, party, setParty }) {
   const router = useRouter();
@@ -191,7 +180,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
 
   return (
     <div ref={rootRef} className={p.phone} onPointerDown={onTap}>
-      {party ? <VaporwaveBackdrop titleSize="34px" /> : <div className={p.wall} aria-hidden="true"><div className={p.sun} /></div>}
+      {party ? <VaporwaveBackdrop titleSize="34px" /> : <div className={p.wall} aria-hidden="true" />}
 
       {/* HOME */}
       <div className={`${p.home} ${!unlocked ? p.homeLocked : ''} ${app && !closing ? p.homeBehind : ''}`} aria-hidden={!unlocked || !!app}>
@@ -251,7 +240,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
               </button>
             ))}
             <a className={`${p.appBtn} ${p.press}`} href="https://htmaa.clairebookworm.com/" target="_blank" rel="noreferrer" aria-label="how to make (almost) anything, opens in a new tab" style={{ textDecoration: 'none', color: '#fff' }}>
-              <span style={{ width: 60, height: 60, borderRadius: 14, background: PHONE_BG.htmaa, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 6px rgba(0,0,0,.08), 0 6px 14px rgba(10,0,30,.28)' }}><PixelIcon id="htmaa" size={43} /></span>
+              <span style={{ width: 60, height: 60, borderRadius: 14, background: NIGHT.tile, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: TILE_SHADOW }}><PixelIcon id="htmaa" size={43} /></span>
               <span className={p.appLabel}>htmaa ↗</span>
             </a>
           </div>
@@ -311,7 +300,6 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
           onPointerUp={onUp}
           onPointerCancel={onUp}
         >
-          <div className={p.sun} aria-hidden="true" style={{ zIndex: -1 }} />
           <div className={p.date}>{date}</div>
           <div className={p.clock} suppressHydrationWarning>{time}</div>
 
