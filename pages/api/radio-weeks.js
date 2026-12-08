@@ -10,14 +10,18 @@ export default async function handler(req, res) {
   const t = await accessToken();
   if (!t.token) return res.status(200).json({ configured: false, why: t.why });
   const auth = { headers: { Authorization: `Bearer ${t.token}` } };
-  const me = await fetch(`${API}/me`, auth).then((r) => (r.ok ? r.json() : null));
+  const ME = 'rsjahryaqu08yocko5k5cfd9s'; // claire's spotify user id (public, it's in her profile url)
   const mine = [];
-  let url = `${API}/me/playlists?limit=50`;
+  let url = `${API}/users/${ME}/playlists?limit=50`;
   for (let i = 0; url && i < 20; i++) {
     const r = await fetch(url, auth);
-    if (!r.ok) return res.status(200).json({ configured: true, error: r.status });
+    if (!r.ok) {
+      let msg = null;
+      try { msg = (await r.json()).error.message; } catch (e) { /* ignore */ }
+      return res.status(200).json({ configured: true, error: r.status, msg });
+    }
     const j = await r.json();
-    (j.items || []).forEach((p) => { if (p && p.public && me && p.owner && p.owner.id === me.id && WEEK.test(p.name)) mine.push(p); });
+    (j.items || []).forEach((p) => { if (p && p.public !== false && p.owner && p.owner.id === ME && WEEK.test(p.name)) mine.push(p); });
     url = j.next;
   }
   const weeks = await Promise.all(mine.map(async (p) => {

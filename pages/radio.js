@@ -50,12 +50,12 @@ function Visualizer() {
   );
 }
 
-function WinampWindow({ week, frame, onClose, onDownTitle }) {
+function WinampWindow({ id, week, frame, onClose, onDownTitle }) {
   const tracks = week.tracks || [];
   const scroll = tracks.length ? tracks[0].who : `${week.wk} — tracklist syncing`;
   const playlistUrl = `https://open.spotify.com/playlist/${week.pid}`;
   return (
-    <div style={{ background: 'linear-gradient(#3a4456,#2a3240)', border: '2px solid #0a0d14', boxShadow: '0 10px 28px rgba(0,0,0,.55)', display: 'flex', flexDirection: 'column', ...frame }}>
+    <div id={id} style={{ background: 'linear-gradient(#3a4456,#2a3240)', border: '2px solid #0a0d14', boxShadow: '0 10px 28px rgba(0,0,0,.55)', display: 'flex', flexDirection: 'column', scrollMarginTop: 52, ...frame }}>
       {/* title bar */}
       <div onPointerDown={onDownTitle} style={{ ...panelHead, borderBottom: '1px solid #0a0d14', flex: 'none' }}>
         <span onPointerDown={onClose} role="button" tabIndex={0} aria-label="close window" title="close" style={{ width: 14, height: 14, background: '#ff5d6c', border: '1px solid #0a0d14', marginRight: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'VT323',monospace", fontSize: 13, lineHeight: 1, color: '#2a0a0f', fontWeight: 700 }}>×</span>
@@ -144,7 +144,17 @@ export default function Radio({ weeks }) {
     setZ((zz) => ({ ...zz, [id]: nz }));
   };
 
+  // on mobile the windows stack below the library, so jump to the one just tapped
+  const [jump, setJump] = useState(null);
+  useEffect(() => {
+    if (jump == null || !mobile) return;
+    const el = document.getElementById(`week-${jump}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setJump(null);
+  }, [jump, mobile, openIds]);
+
   const openWeek = (i) => {
+    setJump(i);
     setOpenIds((ids) => {
       if (ids.includes(i)) return ids;
       const k = ids.length;
@@ -224,14 +234,16 @@ export default function Radio({ weeks }) {
                   </div>
                 );
               })}
-              <div style={{ padding: '8px 12px 4px', fontSize: 14, color: '#5f6f8c' }}>// click a week to open it ↗</div>
+              <div style={{ padding: '8px 12px 4px', fontSize: 14, color: '#5f6f8c' }}>{mobile ? '// tap a week, it opens below ↓' : '// click a week to open it ↗'}</div>
             </div>
           </div>
 
           {/* OPEN WEEK WINDOWS */}
-          {openIds.map((i) => (
+          {/* on mobile the newest week sits right under the library */}
+          {(mobile ? [...openIds].reverse() : openIds).map((i) => (
             <WinampWindow
               key={i}
+              id={`week-${i}`}
               week={weeks[i]}
               frame={winFrame(i, 412)}
               onClose={closeWeek(i)}
