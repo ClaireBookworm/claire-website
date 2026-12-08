@@ -76,6 +76,24 @@ async function source(ctx, recentItems, token) {
   return d ? { ...d, recent: true } : null;
 }
 
+// The last album she listened to that isn't the current song's album: an album
+// she played as an album if there is one in her last 50 plays, otherwise the
+// album of the most recent other track (skipping singles).
+function lastAlbum(items, currentTrack) {
+  const skip = currentTrack && currentTrack.album ? currentTrack.album.id : null;
+  const pack = (al, how) => ({
+    name: al.name,
+    artist: (al.artists || []).map((a) => a.name).join(', '),
+    url: al.external_urls && al.external_urls.spotify,
+    art: al.images && al.images.length ? al.images[al.images.length - 1].url : null,
+    how,
+  });
+  const played = items.find((it) => it.context && it.context.type === 'album' && it.track.album && it.track.album.id !== skip);
+  if (played) return pack(played.track.album, 'played as an album');
+  const any = items.find((it) => it.track && it.track.album && it.track.album.id !== skip && it.track.album.album_type === 'album');
+  return any ? pack(any.track.album, 'from a recent song') : null;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
   try {
@@ -93,14 +111,14 @@ export default async function handler(req, res) {
     if (now.status === 200) {
       const j = await now.json();
       if (j && j.item && j.currently_playing_type === 'track') {
-        return res.status(200).json({ configured: true, isPlaying: !!j.is_playing, progressMs: j.progress_ms || 0, at: Date.now(), ...shape(j.item), from: await source(j.context, items, token) });
+        return res.status(200).json({ configured: true, isPlaying: !!j.is_playing, progressMs: j.progress_ms || 0, at: Date.now(), ...shape(j.item), from: await source(j.context, items, token), lastAlbum: lastAlbum(items, j.item) });
       }
     }
 
     if (!recent.ok) return res.status(200).json({ configured: true, error: true });
     const it = items[0];
     if (!it) return res.status(200).json({ configured: true, empty: true });
-    return res.status(200).json({ configured: true, isPlaying: false, playedAt: it.played_at, ...shape(it.track), from: await source(it.context, items, token) });
+    return res.status(200).json({ configured: true, isPlaying: false, playedAt: it.played_at, ...shape(it.track), from: await source(it.context, items, token), lastAlbum: lastAlbum(items, it.track) });
   } catch (e) {
     return res.status(200).json({ configured: true, error: true });
   }

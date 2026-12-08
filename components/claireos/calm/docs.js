@@ -132,7 +132,7 @@ function ProjectCard({ p }) {
       <div style={{ padding: '14px 15px 13px', display: 'flex', flexDirection: 'column', gap: 9, flex: 'auto' }}>
         <a href={p.href} target="_blank" rel="noreferrer" style={{ display: 'flex', flexDirection: 'column', gap: 9, textDecoration: 'none', color: '#1d1430', flex: 1 }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ width: 32, height: 32, flex: 'none', borderRadius: 9, background: p.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, boxShadow: 'inset 0 0 0 1px rgba(29,20,48,.08)', overflow: 'hidden' }}><Logo p={p} /></span>
+            <span style={{ width: 32, height: 32, flex: 'none', borderRadius: 9, background: p.logo ? '#fff' : p.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, boxShadow: 'inset 0 0 0 1px rgba(29,20,48,.08)', overflow: 'hidden' }}><Logo p={p} /></span>
             <span style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 15.5, lineHeight: 1.15 }}>{p.title}</span>
           </span>
           <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>

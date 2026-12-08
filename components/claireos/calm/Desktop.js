@@ -315,6 +315,12 @@ export default function Desktop({ os, route, path, party, setParty }) {
                   {listen.from ? (
                     <a className={s.popRow} href={listen.from.url} target="_blank" rel="noreferrer" style={{ color: '#2f5bff' }}>{fromLine(listen.from)} →</a>
                   ) : null}
+                  {listen.lastAlbum ? (
+                    <a className={s.popRow} href={listen.lastAlbum.url} target="_blank" rel="noreferrer">
+                      {listen.lastAlbum.art ? <img src={listen.lastAlbum.art} alt="" width={40} height={40} style={{ borderRadius: 8, flex: 'none' }} /> : null}
+                      <span><span style={{ color: '#7a6f92', fontSize: 11.5, letterSpacing: '.06em', textTransform: 'uppercase' }}>last album</span><br /><b style={{ fontWeight: 600 }}>{listen.lastAlbum.name}</b> <span style={{ color: '#7a6f92', fontSize: 12.5 }}>· {listen.lastAlbum.artist}</span></span>
+                    </a>
+                  ) : null}
                   <div style={{ height: 1, background: 'rgba(29,20,48,.08)', margin: '4px 8px' }} />
                 </>
               ) : null}
@@ -358,6 +364,9 @@ export default function Desktop({ os, route, path, party, setParty }) {
                       {listen.from && !listen.isPlaying && listen.playedAt ? ' · ' : ''}
                       {!listen.isPlaying && listen.playedAt ? ago(listen.playedAt) : ''}
                     </span></>
+                  ) : null}
+                  {listen.live && listen.lastAlbum ? (
+                    <><br /><span style={{ opacity: 0.75, fontSize: 14 }}>last album: <a className={s.glanceLink} href={listen.lastAlbum.url} target="_blank" rel="noreferrer">{listen.lastAlbum.name}</a> · {listen.lastAlbum.artist}</span></>
                   ) : null}
                 </span>
               </div>
