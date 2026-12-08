@@ -55,12 +55,13 @@ async function describe(ctx, token) {
   const id = ctx.uri.split(':').pop();
   const url = (ctx.external_urls && ctx.external_urls.spotify) || (ctx.type === 'collection' ? 'https://open.spotify.com/collection/tracks' : `https://open.spotify.com/${ctx.type}/${id}`);
   if (ctx.type === 'collection') return { type: 'collection', name: 'liked songs', url };
-  const path = { playlist: `playlists/${id}?fields=name,external_urls`, album: `albums/${id}`, artist: `artists/${id}` }[ctx.type];
+  const path = { playlist: `playlists/${id}?fields=name,external_urls,images`, album: `albums/${id}`, artist: `artists/${id}` }[ctx.type];
   try {
     const r = await fetch(`${API}/${path}`, { headers: { Authorization: `Bearer ${token}` } });
     if (!r.ok) return { type: ctx.type, name: null, url };
     const j = await r.json();
-    return { type: ctx.type, name: j.name || null, url: (j.external_urls && j.external_urls.spotify) || url };
+    const imgs = j.images || [];
+    return { type: ctx.type, name: j.name || null, url: (j.external_urls && j.external_urls.spotify) || url, art: imgs.length ? imgs[imgs.length > 1 ? 1 : 0].url : null };
   } catch (e) {
     return { type: ctx.type, name: null, url };
   }
@@ -107,6 +108,19 @@ function recentList(items) {
   return out;
 }
 
+// the playlists she's played from most recently (distinct, up to 6)
+async function recentPlaylists(items, token) {
+  const seen = new Set(); const ctxs = [];
+  for (const it of items) {
+    const c = it.context;
+    if (!c || c.type !== 'playlist' || seen.has(c.uri)) continue;
+    seen.add(c.uri); ctxs.push(c);
+    if (ctxs.length >= 6) break;
+  }
+  const out = await Promise.all(ctxs.map((c) => describe(c, token)));
+  return out.filter((x) => x && x.name);
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
   try {
@@ -124,14 +138,14 @@ export default async function handler(req, res) {
     if (now.status === 200) {
       const j = await now.json();
       if (j && j.item && j.currently_playing_type === 'track') {
-        return res.status(200).json({ configured: true, isPlaying: !!j.is_playing, progressMs: j.progress_ms || 0, at: Date.now(), ...shape(j.item), from: await source(j.context, items, token), lastAlbum: lastAlbum(items, j.item), recent: recentList(items) });
+        return res.status(200).json({ configured: true, isPlaying: !!j.is_playing, progressMs: j.progress_ms || 0, at: Date.now(), ...shape(j.item), from: await source(j.context, items, token), lastAlbum: lastAlbum(items, j.item), recent: recentList(items), playlists: await recentPlaylists(items, token) });
       }
     }
 
     if (!recent.ok) return res.status(200).json({ configured: true, error: true });
     const it = items[0];
     if (!it) return res.status(200).json({ configured: true, empty: true });
-    return res.status(200).json({ configured: true, isPlaying: false, playedAt: it.played_at, ...shape(it.track), from: await source(it.context, items, token), lastAlbum: lastAlbum(items, it.track), recent: recentList(items) });
+    return res.status(200).json({ configured: true, isPlaying: false, playedAt: it.played_at, ...shape(it.track), from: await source(it.context, items, token), lastAlbum: lastAlbum(items, it.track), recent: recentList(items), playlists: await recentPlaylists(items, token) });
   } catch (e) {
     return res.status(200).json({ configured: true, error: true });
   }

@@ -11,7 +11,7 @@ import { PhoneReader, ProjectsBody, PhotosBody } from './docs';
 import { URL_APPS } from './Desktop';
 import { useListening, listenLabel, fromLine } from './useListening';
 
-const DOCK = ['about', 'writing', 'radio', 'projects'];
+const DOCK = ['about', 'writing', 'projects', 'spotify']; // spotify lives in the dock, far right
 const HIDDEN = ['contact']; // its info lives on the about page now
 // phone icons get a bit more color spread than the desktop's pastels
 const PHONE_BG = {
@@ -260,7 +260,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
             <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 20, marginTop: 14 }}>more apps</div>
             <div style={{ fontSize: 13, opacity: 0.8, marginTop: 2 }}>other places i live. tap one for a peek.</div>
             <div className={p.grid}>
-              {MORE_APPS.map((a) => (a.link ? (
+              {MORE_APPS.filter((a) => !DOCK.includes(a.id)).map((a) => (a.link ? (
                 <a key={a.id} className={`${p.appBtn} ${p.press}`} href={a.href} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', color: '#fff' }} aria-label={`${a.label}, opens in a new tab`}>
                   <MoreIcon app={a} size={60} />
                   <span className={p.appLabel}>{a.label} ↗</span>
@@ -278,10 +278,10 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
 
         <div className={`${p.dock} ${p.glass}`}>
           {DOCK.map((id) => {
-            const a = appById(id);
+            const a = appById(id) || moreById(id);
             return (
               <button key={id} type="button" className={`${p.appBtn} ${p.press}`} onClick={(e) => openAppAt(id, e.currentTarget.firstChild)} aria-label={`open ${a.label} from the dock`}>
-                <AppIcon app={a} size={56} style={tile(id)} />
+                {appById(id) ? <AppIcon app={a} size={56} style={tile(id)} /> : <MoreIcon app={a} size={56} />}
                 <span className={p.appLabel}>{a.label}</span>
               </button>
             );

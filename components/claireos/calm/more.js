@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AppIcon, ON_REPEAT } from './apps';
 import { useListening, listenLabel } from './useListening';
 import { PixelIcon } from './pixelIcons';
-import { SHOW_DRAFTS, FILMS, BELI, RESTAURANTS, CALENDAR, CLAUDE_CHATS, AIRPORTS, TRIPS, CITY, PASSPORT, LINKS_MORE } from '../../../lib/moreApps';
+import { SHOW_DRAFTS, DRAFTS, LYFT, PEOPLE, FILMS, BELI, RESTAURANTS, CALENDAR, CLAUDE_CHATS, AIRPORTS, TRIPS, CITY, PASSPORT, LINKS_MORE } from '../../../lib/moreApps';
 
 // "more apps": other apps Claire lives in, each with a one-line summary and a
 // tiny working imitation of its UI (in Claire OS style, not the real app's).
@@ -104,6 +104,20 @@ function SpotifyMini() {
           </a>
         ))}
       </div>
+      {l.playlists && l.playlists.length ? (
+        <>
+          <div style={{ fontWeight: 800, fontSize: 19, margin: '20px 0 10px' }}>Your recent playlists</div>
+          <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 6 }}>
+            {l.playlists.map((pl) => (
+              <a key={pl.url} href={pl.url} target="_blank" rel="noreferrer" style={{ width: 112, flex: 'none', color: '#fff', textDecoration: 'none' }}>
+                {art(pl.art, 112, 4)}
+                <span style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginTop: 6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{pl.name}</span>
+                <span style={{ display: 'block', fontSize: 11.5, color: '#b3b3b3' }}>Playlist</span>
+              </a>
+            ))}
+          </div>
+        </>
+      ) : null}
       <div style={{ fontWeight: 800, fontSize: 19, margin: '20px 0 10px' }}>Recently played</div>
       <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 6 }}>
         {recent.map((r) => (
@@ -128,6 +142,109 @@ function SpotifyMini() {
   );
 }
 
+/* ---------- lyft-style profile + "where to?" ---------- */
+const BADGE_CLIP = {
+  shield: 'polygon(50% 100%, 0 72%, 0 12%, 50% 0, 100% 12%, 100% 72%)',
+  penta: 'polygon(50% 0, 100% 38%, 81% 100%, 19% 100%, 0 38%)',
+  house: 'polygon(50% 0, 100% 30%, 100% 100%, 0 100%, 0 30%)',
+  hex: 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)',
+};
+function LyftMini() {
+  const [to, setTo] = useState(null);
+  const pink = '#a1239b';
+  return (
+    <div style={{ background: '#fff', color: '#1a1225', paddingBottom: 18 }}>
+      <div style={{ textAlign: 'center', fontWeight: 700, fontSize: 16, padding: '4px 0 12px' }}>Profile</div>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <img src="/clairebookworm.jpg" alt="" width={92} height={92} style={{ borderRadius: '50%', display: 'block' }} />
+        <div style={{ fontWeight: 800, fontSize: 28, marginTop: 8 }}>Claire <span style={{ color: pink, fontSize: 20 }}>✔︎</span></div>
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'center', margin: '14px 22px 0', paddingTop: 14, borderTop: '1px solid #e7e4ea' }}>
+        {[[LYFT.rides, 'Rides'], [`★${LYFT.rating}`, 'Rating'], [LYFT.years, 'Years']].map(([v, k], i) => (
+          <span key={k} style={{ flex: 1, textAlign: 'center', borderLeft: i ? '2px solid #e7e4ea' : 0 }}>
+            <span style={{ display: 'block', fontWeight: 800, fontSize: 24 }}>{v}</span>
+            <span style={{ display: 'block', fontSize: 13, color: '#6b6478' }}>{k}</span>
+          </span>
+        ))}
+      </div>
+      <div style={{ height: 8, background: '#f1eff3', margin: '18px 0 14px' }} />
+      <div style={{ padding: '0 16px' }}>
+        <div style={{ fontWeight: 800, fontSize: 20, marginBottom: 10 }}>Your badges</div>
+        <div style={{ display: 'flex', gap: 14, overflowX: 'auto', paddingBottom: 4 }}>
+          {LYFT.badges.map((b) => (
+            <div key={b.name} style={{ flex: 'none', width: 84, textAlign: 'center' }}>
+              <div style={{ width: 70, height: 70, margin: '0 auto', clipPath: BADGE_CLIP[b.shape], background: `linear-gradient(160deg, ${b.c[0]}, ${b.c[1]})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26 }}>{b.icon}</div>
+              <div style={{ fontWeight: 800, fontSize: 12.5, marginTop: 6 }}>{b.name}</div>
+              <div style={{ fontSize: 12, color: '#6b6478' }}>{b.sub}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{ height: 8, background: '#f1eff3', margin: '16px 0 14px' }} />
+      <div style={{ padding: '0 16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#f1eff3', borderRadius: 999, padding: '12px 16px', fontWeight: 700, fontSize: 17 }}>
+          <span style={{ color: pink }}>●</span>{to ? <span>To: {to.name}</span> : 'Where to?'}
+        </div>
+        <div style={{ fontSize: 12, color: '#6b6478', letterSpacing: '.06em', margin: '12px 0 2px' }}>CLAIRE’S FAVORITE SPOTS</div>
+        {LYFT.places.map((pl) => (
+          <button key={pl.name} type="button" onClick={() => setTo(pl)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', border: 0, borderBottom: '1px solid #eee', background: to === pl ? '#faf0fa' : 'none', padding: '11px 4px', textAlign: 'left', cursor: 'pointer', font: 'inherit', color: '#1a1225' }}>
+            <span style={{ width: 34, height: 34, borderRadius: '50%', background: '#f1eff3', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>📍</span>
+            <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 600, fontSize: 15 }}>{pl.name}</span><span style={{ display: 'block', fontSize: 12.5, color: '#6b6478' }}>{pl.sub}, San Francisco</span></span>
+            <span style={{ color: '#aaa' }}>›</span>
+          </button>
+        ))}
+        {to ? (
+          <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(to.q)}`} target="_blank" rel="noreferrer" style={{ display: 'block', textAlign: 'center', marginTop: 14, background: pink, color: '#fff', borderRadius: 999, padding: '12px 0', fontWeight: 700, textDecoration: 'none' }}>see {to.name} on a map ↗</a>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- messages-style: her fab people (names only for now) ---------- */
+function Initials({ name, size = 46 }) {
+  const ini = name.replace(/[^a-zA-Z &]/g, '').split(/\s|&/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  return <span style={{ width: size, height: size, borderRadius: '50%', flex: 'none', background: 'linear-gradient(180deg,#a5a9b4,#858a96)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: size * 0.38 }}>{ini}</span>;
+}
+function GroupAvatar({ size = 46 }) {
+  const s = size * 0.6;
+  return (
+    <span style={{ width: size, height: size, position: 'relative', flex: 'none' }}>
+      <span style={{ position: 'absolute', left: 0, top: 0 }}><Initials name="·" size={s} /></span>
+      <span style={{ position: 'absolute', right: 0, bottom: 0, border: '2px solid #fff', borderRadius: '50%' }}><Initials name="·" size={s} /></span>
+    </span>
+  );
+}
+function MessagesMini() {
+  const pinned = PEOPLE.filter((x) => x.group);
+  const rest = PEOPLE.filter((x) => !x.group);
+  return (
+    <div style={{ background: '#fff', color: '#000', padding: '0 16px 18px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', color: '#0a7cff', fontSize: 16, padding: '2px 0' }}><span>Edit</span><span>✎</span></div>
+      <div style={{ fontWeight: 800, fontSize: 32, letterSpacing: '-.02em', margin: '2px 0 8px' }}>Messages</div>
+      <div style={{ background: '#eeeef0', borderRadius: 10, padding: '8px 12px', color: '#8e8e93', fontSize: 15, marginBottom: 14 }}>🔍︎ Search</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 10 }}>
+        {pinned.map((g) => (
+          <div key={g.name} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+            <GroupAvatar size={70} />
+            <span style={{ fontSize: 12.5, color: '#3c3c43', textAlign: 'center' }}>{g.name}</span>
+          </div>
+        ))}
+      </div>
+      {rest.map((x) => (
+        <div key={x.name} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 0' }}>
+          <Initials name={x.name} />
+          <span style={{ flex: 1, borderBottom: '1px solid #e5e5ea', padding: '6px 0 14px', display: 'flex', justifyContent: 'space-between' }}>
+            <b style={{ fontWeight: 600, fontSize: 16.5 }}>{x.name}</b>
+            <span style={{ color: '#c7c7cc' }}>›</span>
+          </span>
+        </div>
+      ))}
+      <div style={{ fontSize: 12.5, color: '#8e8e93', textAlign: 'center', marginTop: 10 }}>my fab people ♡</div>
+    </div>
+  );
+}
+
 /* ---------- letterboxd-style profile: dark, favorites, recent activity, ratings ---------- */
 const lb = { bg: '#14181c', line: '#2c3440', text: '#9ab', white: '#fff', green: '#00e054' };
 const starStr = (n) => '★'.repeat(Math.floor(n)) + (n % 1 ? '½' : '');
@@ -147,7 +264,7 @@ function FilmsMini() {
       <div style={{ textAlign: 'center', color: lb.white, fontWeight: 700, fontSize: 16, marginBottom: 10 }}>clairebookworm</div>
       <div style={{ display: 'flex', background: '#2c3440', borderRadius: 9, padding: 3, marginBottom: 14 }}>
         {['Profile', 'Diary', 'Lists', 'Watchlist'].map((t) => (
-          <button key={t} type="button" onClick={() => setTab(t === 'Watchlist' || t === 'Diary' ? tab : t)} style={{ flex: 1, border: 0, borderRadius: 7, padding: '5px 0', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', background: t === tab ? '#456' : 'transparent', color: t === tab ? '#fff' : lb.text }}>{t}</button>
+          <button key={t} type="button" onClick={() => setTab(t === 'Watchlist' || t === 'Lists' ? tab : t)} style={{ flex: 1, border: 0, borderRadius: 7, padding: '5px 0', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', background: t === tab ? '#456' : 'transparent', color: t === tab ? '#fff' : lb.text }}>{t}</button>
         ))}
       </div>
       {tab === 'Profile' ? (
@@ -155,12 +272,13 @@ function FilmsMini() {
           {label('FAVORITES')}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 7 }}>{FILMS.top.map((f) => <Poster key={f.title} f={f} />)}</div>
           <div style={{ height: 14 }} />
-          {label('RECENT ACTIVITY')}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 7 }}>
-            {FILMS.recent.map((f) => (
-              <div key={f.title}><Poster f={f} small /><div style={{ fontSize: 11, color: '#678', marginTop: 4, letterSpacing: '.05em' }}>{starStr(f.stars)}</div></div>
-            ))}
-          </div>
+          {label('ALSO LOVE')}
+          {FILMS.mentions.map((m) => (
+            <div key={m.title} style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '6px 0', borderBottom: `1px solid ${lb.line}` }}>
+              <span style={{ flex: 1, color: '#def', fontSize: 14 }}>{m.title} <span style={{ color: '#678', fontSize: 12 }}>{m.year}</span></span>
+              <span style={{ color: lb.green, fontSize: 12, letterSpacing: '.04em' }}>{starStr(m.stars)}</span>
+            </div>
+          ))}
           <div style={{ height: 12 }} />
           {label('RATINGS')}
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
@@ -173,12 +291,12 @@ function FilmsMini() {
         </>
       ) : (
         <>
-          {label('ALMOST MADE THE TOP FOUR')}
-          {FILMS.mentions.map((m, i) => (
-            <div key={m} style={{ display: 'flex', gap: 10, padding: '7px 0', borderBottom: `1px solid ${lb.line}`, fontSize: 13.5, color: '#def' }}>
-              <span style={{ color: '#678', width: 18, textAlign: 'right', fontFamily: mono, fontSize: 11 }}>{i + 1}</span>{m}
-            </div>
-          ))}
+          {label('RECENT ACTIVITY')}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 7 }}>
+            {FILMS.recent.map((f) => (
+              <div key={f.title}><Poster f={f} small /><div style={{ fontSize: 11, color: '#678', marginTop: 4, letterSpacing: '.05em' }}>{starStr(f.stars)}</div></div>
+            ))}
+          </div>
         </>
       )}
     </div>
@@ -404,17 +522,19 @@ function VaultMini() {
 }
 
 export const MORE_APPS = [
-  { id: 'calendar', label: 'calendar', theme: { bg: '#ffffff', fg: '#1d1430', sub: '#7a6f92' }, what: 'what my week actually looked like', draft: true, Mini: CalendarMini },
+  { id: 'calendar', label: 'calendar', theme: { bg: '#ffffff', fg: '#1d1430', sub: '#7a6f92' }, what: 'what my week actually looked like', Mini: CalendarMini },
   { id: 'spotify', label: 'spotify', brand: ['#3be477', '#1aa34a'], logo: 'spotify', what: 'what i’m listening to (live)', href: 'https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s', theme: { bg: '#1f3b2c', fg: '#ffffff', sub: '#b3d1bf' }, Mini: SpotifyMini },
-  { id: 'claudeapp', label: 'claude', theme: { bg: '#faf9f5', fg: '#1f1e1d', sub: '#87867f' }, brand: ['#e89a7c', '#c4613f'], logo: 'claude', what: 'some things i’ve asked claude', draft: true, Mini: ClaudeMini },
+  { id: 'messages', label: 'messages', brand: ['#6ef07a', '#1fc23a'], logo: 'imessage', what: 'my fab people', theme: { bg: '#ffffff', fg: '#000000', sub: '#8e8e93' }, Mini: MessagesMini },
+  { id: 'claudeapp', label: 'claude', theme: { bg: '#faf9f5', fg: '#1f1e1d', sub: '#87867f' }, brand: ['#e89a7c', '#c4613f'], logo: 'claude', what: 'some things i’ve asked claude', Mini: ClaudeMini },
   { id: 'films', label: 'letterboxd', theme: { bg: '#14181c', fg: '#ffffff', sub: '#9ab' }, brand: ['#3a4654', '#14181c'], logo: 'letterboxd', what: 'my top four, and the ones that almost made it', href: 'https://letterboxd.com/clairebookworm/', Mini: FilmsMini },
   { id: 'beli', label: 'beli', theme: { bg: '#ffffff', fg: '#111111', sub: '#666666' }, what: 'my top restaurants, ranked', Mini: BeliMini },
-  { id: 'flights', label: 'flighty', theme: { bg: '#03050a', fg: '#ffffff', sub: '#9fb4ff' }, what: 'flights i’ve taken', draft: true, Mini: FlightsMini },
+  { id: 'flights', label: 'flighty', theme: { bg: '#03050a', fg: '#ffffff', sub: '#9fb4ff' }, what: 'flights i’ve taken', Mini: FlightsMini },
   { id: 'polytopia', label: 'polytopia', theme: { bg: '#05050a', fg: '#ffffff', sub: '#c9c4d6' }, what: 'my favorite phone game', Mini: PolyMini },
+  { id: 'rides', label: 'lyft', brand: ['#ff4fd8', '#c2008f'], logo: 'lyft', what: '782 rides and counting; my favorite spots', theme: { bg: '#ffffff', fg: '#1a1225', sub: '#6b6478' }, Mini: LyftMini },
   { id: 'vault', label: 'vault', theme: { bg: '#efefef', fg: '#111111', sub: '#777777' }, what: 'my secrets (good luck)', Mini: VaultMini },
   { id: 'substack', label: 'substack', brand: ['#ff9257', '#ff6719'], logo: 'substack', what: 'my substack', href: LINKS_MORE.substack, link: true },
   { id: 'instagram', label: 'instagram', brand: ['#ffb347', '#ff0069'], logo: 'instagram', what: 'my instagram', href: LINKS_MORE.instagram, link: true },
-].filter((a) => (!a.draft || SHOW_DRAFTS) && (!a.link || a.href));
+].filter((a) => (!DRAFTS.includes(a.id) || SHOW_DRAFTS) && (!a.link || a.href));
 
 export const moreById = (id) => MORE_APPS.find((a) => a.id === id);
 
