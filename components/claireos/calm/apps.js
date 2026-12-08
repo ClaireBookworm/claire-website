@@ -25,6 +25,7 @@ export const LINKS = [
   { label: 'substack', href: 'https://clairebookworm.substack.com' },
   { label: 'spotify', href: 'https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s' },
   { label: 'goodreads', href: 'https://www.goodreads.com/clairebookworm' },
+  { label: 'instagram', href: 'https://instagram.com/clairebookworm' },
 ];
 export const EMAIL = 'claire [at] angelhacks [dot] org';
 export const ON_REPEAT = [

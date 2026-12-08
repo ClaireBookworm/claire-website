@@ -826,6 +826,18 @@ button.popRow:hover {
   direction: rtl;
 }
 .folders > * { direction: ltr; }
+/* bottom-left, under the glance column */
+.foldersLeft {
+  position: absolute;
+  left: 52px;
+  bottom: 104px;
+  z-index: 6;
+  display: flex;
+  gap: 6px;
+}
+@media (max-width: 1180px) {
+  .foldersLeft { left: 16px; }
+}
 .folder {
   border: 0;
   background: none;

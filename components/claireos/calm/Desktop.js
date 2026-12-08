@@ -6,7 +6,7 @@ import WormLayer from './WormLayer';
 import { IdleWorm, randomWormColor } from './Worm';
 import { APPS, DOCK_APPS, appById, AppIcon, WindowBody, ON_REPEAT, RADIO, NOW_LINE, READING } from './apps';
 import LockPlayer from './LockPlayer';
-import { Launchpad, LaunchpadIcon, MORE_APPS, moreById, MorePreview, MoreIcon, DeskIcon } from './more';
+import { Launchpad, LaunchpadIcon, moreById, MorePreview, MoreIcon, DeskIcon } from './more';
 import { ReaderBody, ProjectsBody, PhotosBody } from './docs';
 import { PixelIcon } from './pixelIcons';
 import { useListening, listenLabel, fromLine, ago } from './useListening';
@@ -88,8 +88,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
 
   const glanceOn = vp.w >= 1180;
   const DOCK_H = 94;
-  // first windows land between the glance column and the desktop icons
-  const areaFor = (w, h, avoidGlance) => ({ l: avoidGlance && w >= 1180 ? 500 : 16, t: 40, r: w - (avoidGlance && w >= 1180 ? 200 : 16), b: h - DOCK_H });
+  const areaFor = (w, h, avoidGlance) => ({ l: avoidGlance && w >= 1180 ? 500 : 16, t: 40, r: w - 16, b: h - DOCK_H });
 
   const iconCenter = (id) => {
     const el = iconEls.current[id];
@@ -385,28 +384,38 @@ export default function Desktop({ os, route, path, party, setParty }) {
           <div style={{ color: '#ff6ec7', fontSize: 10, letterSpacing: '.5em', marginTop: 3 }}>FOREVER</div>
         </div>
 
-        {/* DESKTOP ICONS: the marks themselves, no app tiles */}
-        <div className={s.folders}>
-          <button type="button" className={s.folder} onClick={() => launch('photos')} aria-label="open the photos folder">
-            <span ref={(el) => { iconEls.current.photos = el; }} className={s.folderIcon}><PixelIcon id="photos" size={56} /></span>
-            <span className={s.folderLabel}>photos</span>
-          </button>
-          <a className={s.folder} href="https://htmaa.clairebookworm.com/" target="_blank" rel="noreferrer" aria-label="how to make (almost) anything — my fab class site, opens in a new tab" title="how to make (almost) anything" style={{ textDecoration: 'none' }}>
-            <span className={s.folderIcon}><PixelIcon id="htmaa" size={56} /></span>
-            <span className={s.folderLabel}>htmaa ↗</span>
-          </a>
-          {MORE_APPS.filter((a) => a.id !== 'spotify').map((a) => (a.link ? (
-            <a key={a.id} className={s.folder} href={a.href} target="_blank" rel="noreferrer" aria-label={`my ${a.label}, opens in a new tab`} style={{ textDecoration: 'none' }}>
-              <span className={s.folderIcon}><DeskIcon app={a} /></span>
-              <span className={s.folderLabel}>{a.label} ↗</span>
-            </a>
-          ) : (
-            <button key={a.id} type="button" className={s.folder} onClick={() => launch(a.id)} aria-label={`open ${a.label}`}>
-              <span ref={(el) => { iconEls.current[a.id] = el; }} className={s.folderIcon}><DeskIcon app={a} /></span>
-              <span className={s.folderLabel}>{a.label}</span>
-            </button>
-          )))}
-        </div>
+        {/* DESKTOP ICONS: the marks themselves, no app tiles.
+            the ones i use most sit bottom-left under the glance column; the rest on the right */}
+        {[['left', ['photos', 'htmaa', 'claudeapp', 'messages']], ['right', ['films', 'beli', 'flights', 'polytopia', 'rides', 'vault']]].map(([side, ids]) => (
+          <div key={side} className={side === 'left' ? s.foldersLeft : s.folders}>
+            {ids.map((id) => {
+              if (id === 'photos') {
+                return (
+                  <button key={id} type="button" className={s.folder} onClick={() => launch('photos')} aria-label="open the photos folder">
+                    <span ref={(el) => { iconEls.current.photos = el; }} className={s.folderIcon}><PixelIcon id="photos" size={56} /></span>
+                    <span className={s.folderLabel}>photos</span>
+                  </button>
+                );
+              }
+              if (id === 'htmaa') {
+                return (
+                  <a key={id} className={s.folder} href="https://htmaa.clairebookworm.com/" target="_blank" rel="noreferrer" aria-label="how to make (almost) anything — my fab class site, opens in a new tab" title="how to make (almost) anything" style={{ textDecoration: 'none' }}>
+                    <span className={s.folderIcon}><PixelIcon id="htmaa" size={56} /></span>
+                    <span className={s.folderLabel}>htmaa ↗</span>
+                  </a>
+                );
+              }
+              const a = moreById(id);
+              if (!a) return null;
+              return (
+                <button key={id} type="button" className={s.folder} onClick={() => launch(id)} aria-label={`open ${a.label}`}>
+                  <span ref={(el) => { iconEls.current[id] = el; }} className={s.folderIcon}><DeskIcon app={a} /></span>
+                  <span className={s.folderLabel}>{a.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
 
         {/* WINDOWS */}
         {wins.map((w) => {
@@ -464,6 +473,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
             <button type="button" className={s.dockBtn} onClick={() => setPad(true)} aria-label="more apps (launchpad)">
               <span className={s.dockIcon}><LaunchpadIcon size={52} /></span>
               <span className={s.dockLabel}>more</span>
+              <span className={s.dot} style={{ opacity: 0 }} />
             </button>
           </nav>
         </div>
