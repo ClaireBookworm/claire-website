@@ -66,9 +66,11 @@ const TRASH = [
 const DOWNLOADS = [
   { name: 'claire_resume.pdf', kind: 'PDF document', note: 'my resume. it also lives at clairebookworm.com/resume.', href: '/resume',
     preview: <object data="/claire_resume.pdf#toolbar=0&navpanes=0&view=FitH" type="application/pdf" aria-label="resume preview" style={{ width: '100%', height: 260, borderRadius: 8, border: '1px solid #e4e2ea', display: 'block', background: '#fff' }}><a href="/resume" target="_blank" rel="noreferrer">open the resume</a></object> },
-  ...[['blonk-cover', 'blonk, my htmaa final project'], ['htmaa-chair', 'cnc’d chair that’s also a bookshelf'], ['htmaa-bracelet', '3d-scanned + printed bracelet'], ['htmaa-pcb', 'a milled pcb'], ['htmaa-edm', 'edm’d puzzle, wildcard week'], ['angelhacks', 'angelhacks'], ['sinerider', 'sinerider']]
+  { name: 'sinerider.png', kind: 'PNG image', note: 'sinerider: a math game played in real classrooms. #2 on hacker news, made with 3b1b & hack club.', href: 'https://sinerider.com', preview: <img src="/projects/sinerider.webp" alt="" style={{ width: '100%', borderRadius: 8, display: 'block' }} /> },
+  { name: 'Engineering X.webloc', kind: 'web link', note: 'engineering x, where x equals serendipity, understanding, or existence. essays i write with ed boyden & nina khera.', href: 'https://engineeringx.substack.com/', icon: 'writing' },
+  ...[['blonk-cover', 'blonk, my htmaa final project'], ['htmaa-chair', 'cnc’d chair that’s also a bookshelf'], ['htmaa-bracelet', '3d-scanned + printed bracelet'], ['htmaa-pcb', 'a milled pcb'], ['htmaa-edm', 'edm’d puzzle, wildcard week'], ['angelhacks', 'angelhacks']]
     .map(([f, note]) => ({ name: `${f}.webp`, kind: 'WebP image', note, preview: <img src={`/projects/${f}.webp`} alt="" style={{ width: '100%', borderRadius: 8, display: 'block' }} /> })),
-  { name: 'PRISM preprint.pdf', kind: 'PDF (opens biorxiv)', note: 'the e11 bio paper i made figures for.', href: (PROJECTS.find((p) => p.title === 'E11 Bio') || { links: [{}] }).links[0].href, icon: 'notes' },
+  { name: 'PRISM preprint.pdf', kind: 'PDF document', note: 'the e11 bio paper i made figures for.', href: (PROJECTS.find((p) => p.title === 'E11 Bio') || { links: [{}] }).links[0].href, icon: 'notes' },
   { name: 'neurons wallpaper.png', kind: 'PNG image', note: 'this desktop’s wallpaper. dithered by a python script.', preview: <img src="/wall/neurons-desk.png" alt="" style={{ width: '100%', borderRadius: 8, display: 'block', imageRendering: 'pixelated' }} /> },
   { name: 'clairebookworm.jpg', kind: 'JPEG image', note: 'me, as batman pikachu.', preview: <img src="/clairebookworm.jpg" alt="" style={{ width: '60%', borderRadius: 12, display: 'block', margin: '0 auto' }} /> },
 ];
@@ -246,7 +248,7 @@ export function MacMessages() {
   const [sel, setSel] = useState(PEOPLE.find((x) => x.url) || PEOPLE[0]);
   return (
     <div style={{ display: 'flex', height: '100%', fontFamily: mac.sans, color: mac.ink, background: '#fff' }}>
-      <div style={{ width: 250, flex: 'none', background: mac.side, borderRight: `1px solid ${mac.line}`, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ width: 'min(420px, 52%)', flex: 'none', background: mac.side, borderRight: `1px solid ${mac.line}`, display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: '10px 12px 6px' }}><div style={{ background: '#e6e5ec', borderRadius: 8, padding: '5px 10px', fontSize: 13, color: mac.sub }}>⌕ Search</div></div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4, padding: '6px 8px 10px' }}>
           {PEOPLE.filter((x) => x.group).map((g) => (

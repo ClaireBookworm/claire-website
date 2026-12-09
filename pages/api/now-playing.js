@@ -8,6 +8,7 @@
 // the hand-written "on repeat" list.
 
 import { accessToken } from '../../lib/spotifyToken';
+import { getPlaylistData } from '../../lib/spotify';
 
 const API = 'https://api.spotify.com/v1';
 
@@ -34,7 +35,15 @@ async function describe(ctx, token) {
   const path = { playlist: `playlists/${id}?fields=name,external_urls,images`, album: `albums/${id}`, artist: `artists/${id}` }[ctx.type];
   try {
     const r = await fetch(`${API}/${path}`, { headers: { Authorization: `Bearer ${token}` } });
-    if (!r.ok) return { type: ctx.type, name: null, url };
+    if (!r.ok) {
+      // spotify no longer lets this app read playlists through the api; the public
+      // embed page still has the name + cover (private playlists stay hidden)
+      if (ctx.type === 'playlist') {
+        const e = await getPlaylistData(id);
+        if (e && e.name) return { type: 'playlist', name: e.name, url, art: e.art };
+      }
+      return { type: ctx.type, name: null, url };
+    }
     const j = await r.json();
     const imgs = j.images || [];
     return { type: ctx.type, name: j.name || null, url: (j.external_urls && j.external_urls.spotify) || url, art: imgs.length ? imgs[imgs.length > 1 ? 1 : 0].url : null };
