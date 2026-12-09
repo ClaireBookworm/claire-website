@@ -100,10 +100,11 @@ async function recentPlaylists(items, token) {
     const c = it.context;
     if (!c || c.type !== 'playlist' || seen.has(c.uri)) continue;
     seen.add(c.uri); ctxs.push(c);
-    if (ctxs.length >= 6) break;
+    if (ctxs.length >= 10) break;
   }
   const out = await Promise.all(ctxs.map((c) => describe(c, token)));
-  return out.filter((x) => x && x.name);
+  const names = new Set();
+  return out.filter((x) => x && x.name && !names.has(x.name) && names.add(x.name));
 }
 
 export default async function handler(req, res) {
