@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Ico } from './glyphs';
 import { APPS, AppIcon } from './apps';
 import { MORE_APPS, MoreIcon } from './more';
 import { PROJECTS } from '../../../lib/projects';
@@ -101,7 +102,7 @@ export default function Spotlight({ open, onClose, posts, notes, onApp, onRoute 
     <div className="cos-spot" onClick={onClose} role="dialog" aria-label="search">
       <div className="cos-spot-box" onClick={(e) => e.stopPropagation()}>
         <div className="cos-spot-field">
-          <span aria-hidden="true" style={{ fontSize: 20, opacity: 0.7 }}>⌕</span>
+          <span aria-hidden="true" style={{ opacity: 0.7 }}><Ico name="search" size={18} /></span>
           <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="search claire os: apps, posts, notes, people, films…" aria-label="search" spellCheck={false} />
           <kbd>esc</kbd>
         </div>

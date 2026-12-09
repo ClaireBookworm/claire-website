@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Ico } from './glyphs';
 import { PixelIcon } from './pixelIcons';
-import { Avatar, READING, LINKS, NOW_LINE } from './apps';
+import { Avatar, READING, LINKS } from './apps';
 import { PEOPLE } from '../../../lib/moreApps';
 import { PROJECTS } from '../../../lib/projects';
 
@@ -13,37 +14,49 @@ const mac = { bg: '#ffffff', side: '#f3f2f7', line: '#e4e2ea', ink: '#1d1430', s
 const domain = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 /* ---------- about this mac ---------- */
-export function AboutOS() {
-  const [up, setUp] = useState(0);
-  useEffect(() => {
-    const t0 = Date.now();
-    const id = setInterval(() => setUp(Math.floor((Date.now() - t0) / 1000)), 1000);
-    return () => clearInterval(id);
-  }, []);
+export function AboutOS({ dark = true, onMore }) {
+  // laid out like macOS "About This Mac": laptop, model name, spec rows, More Info…
+  const ink = dark ? '#ececec' : '#1d1d1f';
+  const sub = dark ? '#9a9a9f' : '#6e6e73';
   const rows = [
-    ['owner', 'claire wang'],
-    ['chip', 'one human brain (~86 billion neurons)'],
-    ['currently running', NOW_LINE],
-    ['startup disk', 'MIT (on leave)'],
-    ['location', 'san francisco'],
-    ['reading', `${READING.title}, ${READING.author}`],
-    ['serial number', 'clairebookworm'],
-    ['uptime', `${Math.floor(up / 60)}m ${up % 60}s (since you got here)`],
+    ['Chip', 'Claire V21 Pro'],
+    ['Memory', '86 billion neurons'],
+    ['Startup disk', 'MIT (on leave)'],
+    ['Serial number', 'clairebookworm'],
+    ['Claire OS', 'Neurons 2.0'],
   ];
   return (
-    <div style={{ padding: '26px 30px 24px', fontFamily: mac.sans, color: mac.ink, textAlign: 'center' }}>
-      <div style={{ display: 'flex', justifyContent: 'center' }}><Avatar size={88} radius={22} /></div>
-      <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 30, marginTop: 14 }}>claire os</div>
-      <div style={{ fontSize: 12.5, color: mac.sub, marginTop: 2 }}>version 2.0 “neurons” · built dec 2026</div>
-      <div style={{ margin: '18px auto 0', maxWidth: 420, textAlign: 'left', fontSize: 13 }}>
+    <div style={{ padding: '22px 24px 20px', fontFamily: mac.sans, color: ink, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', minHeight: '100%', boxSizing: 'border-box' }}>
+      <Laptop dark={dark} />
+      <div style={{ fontSize: 25, fontWeight: 700, letterSpacing: -0.3, marginTop: 16 }}>Claire OS</div>
+      <div style={{ fontSize: 11.5, color: sub, marginTop: 2 }}>San Francisco, V21, 2026</div>
+      <div style={{ marginTop: 20, fontSize: 11.5, lineHeight: 1.75, width: '100%' }}>
         {rows.map(([k, v]) => (
-          <div key={k} style={{ display: 'flex', gap: 14, padding: '4px 0' }}>
-            <span style={{ width: 128, flex: 'none', textAlign: 'right', color: mac.sub }}>{k}</span>
-            <span style={{ flex: 1 }}>{v}</span>
+          <div key={k} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 8 }}>
+            <span style={{ textAlign: 'right', fontWeight: 600 }}>{k}</span>
+            <span style={{ textAlign: 'left', color: sub }}>{v}</span>
           </div>
         ))}
       </div>
-      <div style={{ fontSize: 11.5, color: mac.sub, marginTop: 18 }}>™ and © 2026 claire wang. all rights reserved. please don’t steal my worm.</div>
+      <button type="button" onClick={onMore} style={{ marginTop: 20, font: `500 12px ${mac.sans}`, color: ink, background: dark ? '#5a5a5f' : '#ffffff', border: dark ? 0 : '0.5px solid rgba(0,0,0,0.18)', boxShadow: dark ? 'inset 0 0.5px 0 rgba(255,255,255,0.18)' : '0 0.5px 1px rgba(0,0,0,0.12)', borderRadius: 6, padding: '3px 14px', cursor: 'pointer' }}>More Info…</button>
+      <div style={{ flex: 1, minHeight: 16 }} />
+      <div style={{ fontSize: 10.5, color: sub, lineHeight: 1.5 }}>™ and © 2026 claire wang.<br />All Rights Reserved.</div>
+    </div>
+  );
+}
+
+// a little macbook in css: the screen shows the real wallpaper
+function Laptop({ dark }) {
+  return (
+    <div style={{ width: 196 }} aria-hidden="true">
+      <div style={{ margin: '0 auto', width: 172, padding: '5px 5px 6px', borderRadius: '9px 9px 2px 2px', background: '#0d0d0f', boxShadow: `0 0 0 1px ${dark ? '#55555a' : '#b9b9be'}` }}>
+        <div style={{ height: 104, borderRadius: 3, background: `#0b1530 url(/wall/neurons-desk${dark ? '' : '-light'}.png) center / cover`, imageRendering: 'pixelated', position: 'relative' }}>
+          <span style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 5, background: 'rgba(11,21,48,0.6)' }} />
+        </div>
+      </div>
+      <div style={{ height: 7, borderRadius: '0 0 9px 9px', background: dark ? 'linear-gradient(180deg,#9a9aa0,#6c6c72)' : 'linear-gradient(180deg,#e2e2e6,#b4b4ba)', position: 'relative' }}>
+        <span style={{ position: 'absolute', left: '50%', top: 0, width: 30, height: 3, transform: 'translateX(-50%)', borderRadius: '0 0 4px 4px', background: dark ? '#55555a' : '#a4a4aa' }} />
+      </div>
     </div>
   );
 }
@@ -202,9 +215,9 @@ export function SafariWindow({ posts, onOpenPost }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', fontFamily: mac.sans, color: mac.ink, background: '#f6f6f9' }}>
       <form onSubmit={go} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 14px', background: '#ecebf1' }}>
-        <span style={{ color: mac.sub, fontSize: 16, letterSpacing: 4 }}>‹ ›</span>
+        <span style={{ color: mac.sub, display: 'flex', gap: 10 }}><Ico name="left" size={16} weight={2.4} /><Ico name="right" size={16} weight={2.4} style={{ opacity: 0.45 }} /></span>
         <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder={tab === 'curius' ? 'curius.app/claire-wang' : 'Search or enter website name'} aria-label="address bar" style={{ flex: 1, border: 0, borderRadius: 8, padding: '6px 12px', font: 'inherit', fontSize: 13, background: '#fff', textAlign: 'center', outline: 'none' }} />
-        <span style={{ color: mac.sub, fontSize: 14 }}>⤴︎</span>
+        <span style={{ color: mac.sub }}><Ico name="share" size={16} weight={2} /></span>
       </form>
       <div style={{ display: 'flex', background: '#e4e3ea', borderBottom: `1px solid ${mac.line}` }}>
         {tabs.map(([k, label]) => (
@@ -279,7 +292,7 @@ export function MacMessages() {
           <button type="button" onClick={() => isGroup && setRoster((v) => !v)} aria-expanded={isGroup ? roster : undefined}
             style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, width: '100%', border: 0, background: 'none', font: 'inherit', color: mac.ink, padding: '10px 16px 8px', cursor: isGroup ? 'pointer' : 'default' }}>
             <Avatar44 x={sel} size={34} />
-            <span style={{ fontWeight: 600, fontSize: 13 }}>{sel.name}{isGroup ? <span style={{ color: mac.sub, fontWeight: 400 }}> {roster ? '⌃' : '›'}</span> : null}</span>
+            <span style={{ fontWeight: 600, fontSize: 13 }}>{sel.name}{isGroup ? <Ico name={roster ? 'up' : 'right'} size={11} weight={2.6} style={{ display: 'inline-block', verticalAlign: '-1px', marginLeft: 4, color: mac.sub }} /> : null}</span>
             {isGroup ? <span style={{ fontSize: 11.5, color: mac.sub }}>{members.length} people</span> : null}
           </button>
           {isGroup && roster ? (

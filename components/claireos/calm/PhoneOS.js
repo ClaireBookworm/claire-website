@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Ico } from './glyphs';
 import { useRouter } from 'next/router';
 import p from './phone.module.css';
 import { randomWormColor } from './Worm';
@@ -204,8 +205,8 @@ export default function PhoneOS({ os, route, path, light, setLight }) {
         <div className={p.status}>
           <span className={p.statusTime} suppressHydrationWarning>{time}</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <button type="button" className={p.press} onClick={() => setLight(!light)} style={{ border: 0, background: 'none', color: 'inherit', font: 'inherit', fontSize: 15, padding: '6px 2px', cursor: 'pointer', opacity: 0.9 }} aria-label={light ? 'dark mode' : 'light mode'} aria-pressed={light}>{light ? '☾' : '☀︎'}</button>
-            <button type="button" className={p.press} onClick={logout} style={{ border: 0, background: 'none', color: 'inherit', font: 'inherit', fontSize: 13.5, padding: '6px 2px', cursor: 'pointer', opacity: 0.9 }} aria-label="log out (back to the lock screen)">⏻ log out</button>
+            <button type="button" className={p.press} onClick={() => setLight(!light)} style={{ border: 0, background: 'none', color: 'inherit', font: 'inherit', fontSize: 15, padding: '6px 2px', cursor: 'pointer', opacity: 0.9 }} aria-label={light ? 'dark mode' : 'light mode'} aria-pressed={light}><Ico name={light ? 'moon' : 'sun'} size={15} /></button>
+            <button type="button" className={p.press} onClick={logout} style={{ border: 0, background: 'none', color: 'inherit', font: 'inherit', fontSize: 13.5, padding: '6px 2px', cursor: 'pointer', opacity: 0.9 }} aria-label="log out (back to the lock screen)"><span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Ico name="power" size={13} weight={2.4} />log out</span></button>
           </span>
         </div>
 
@@ -308,7 +309,7 @@ export default function PhoneOS({ os, route, path, light, setLight }) {
       {cur ? (
         <div className={`${p.app} ${closing ? p.appOut : ''}`} style={{ ...(more ? { background: themeOf(more).bg, color: themeOf(more).fg } : app === 'radio' ? { background: '#11151f', color: '#e6ecff' } : {}), '--ox': origin.x, '--oy': origin.y, animation: !animate && !closing ? 'none' : undefined, ...(appDrag ? { transform: `translateY(${appDrag * 0.6}px) scale(${Math.max(0.82, 1 + appDrag / 1400)})`, borderRadius: 28, transition: 'none' } : {}) }} role="dialog" aria-label={cur.title || cur.label} data-more={more ? 'yes' : undefined}>
           <div className={p.nav}>
-            <button type="button" className={p.back} onClick={back.go} style={more ? { color: themeOf(more).fg } : app === 'radio' ? { color: '#8fc8ff' } : undefined}><span style={{ fontSize: 26, lineHeight: 1, marginTop: -2 }}>‹</span> {back.label}</button>
+            <button type="button" className={p.back} onClick={back.go} style={more ? { color: themeOf(more).fg } : app === 'radio' ? { color: '#8fc8ff' } : undefined}><Ico name="left" size={22} weight={2.6} style={{ marginRight: 2 }} />{back.label}</button>
             {single || more ? null : <div className={p.largeTitle}>{cur.label}</div>}
           </div>
           <div className={p.appScroll} key={single && docs[app] ? docs[app].id : app}>

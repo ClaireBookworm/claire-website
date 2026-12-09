@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Ico } from './calm/glyphs';
 import styles from './LibraryMusic.module.css';
 
 function useWheel(ref, step) {
@@ -44,7 +45,7 @@ export function RecordHolder({ items, onOpen }) {
       <div className={styles.crate} aria-hidden="true"><span>LP / 33⅓</span></div>
     </div>
     <div className={styles.recordCaption} aria-live="polite"><strong>{album.title}</strong><span>{album.by}</span></div>
-    <div className={styles.recordControls}><button type="button" aria-label="Previous record" onClick={() => step(-1)}>←</button><span>flip through</span><button type="button" aria-label="Next record" onClick={() => step(1)}>→</button></div>
+    <div className={styles.recordControls}><button type="button" aria-label="Previous record" onClick={() => step(-1)}><Ico name="arrowL" size={20} /></button><span>flip through</span><button type="button" aria-label="Next record" onClick={() => step(1)}><Ico name="arrowR" size={20} /></button></div>
   </section>;
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Ico } from './glyphs';
 import Link from 'next/link';
 import { PROJECTS, FILTERS } from '../../../lib/projects';
 import PHOTOS from '../../../lib/photos.json';
@@ -242,7 +243,7 @@ export function PhotosBody({ compact }) {
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     if (e.key === 'Escape') setSel(null);
   };
-  const btn = { border: 0, borderRadius: 999, background: 'rgba(255,255,255,.14)', color: '#fff', width: 44, height: 44, fontSize: 20, cursor: 'pointer', backdropFilter: 'blur(10px)' };
+  const btn = { border: 0, borderRadius: 999, background: 'rgba(255,255,255,.14)', color: '#fff', width: 44, height: 44, fontSize: 20, cursor: 'pointer', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 };
   return (
     <div ref={box} tabIndex={-1} onKeyDown={onKey} style={{ position: 'relative', height: compact ? 'auto' : '100%', outline: 'none' }}>
       <div style={{ height: compact ? 'auto' : '100%', overflowY: compact ? 'visible' : 'auto', padding: compact ? '0 12px 24px' : 14, background: compact ? 'transparent' : 'rgba(245,241,250,.6)' }}>
@@ -264,9 +265,9 @@ export function PhotosBody({ compact }) {
             <img src={`/photos/full/${PHOTOS[sel].id}.webp`} alt={CAPTIONS[PHOTOS[sel].id] || ''} style={{ width: '100%', height: '100%', display: 'block', objectFit: 'cover', borderRadius: 10, boxShadow: '0 20px 60px rgba(0,0,0,.5)' }} />
             {CAPTIONS[PHOTOS[sel].id] ? <span className="cos-stamp" style={{ fontSize: 22, left: 16, bottom: 12 }}>{CAPTIONS[PHOTOS[sel].id]}</span> : null}
           </span>
-          <button type="button" aria-label="previous photo" onClick={(e) => { e.stopPropagation(); go(-1); }} style={{ ...btn, position: 'absolute', left: 12, top: '50%', marginTop: -22 }}>‹</button>
-          <button type="button" aria-label="next photo" onClick={(e) => { e.stopPropagation(); go(1); }} style={{ ...btn, position: 'absolute', right: 12, top: '50%', marginTop: -22 }}>›</button>
-          <button type="button" aria-label="close photo" onClick={() => setSel(null)} style={{ ...btn, position: 'absolute', right: 12, top: 12, width: 36, height: 36, fontSize: 16 }}>×</button>
+          <button type="button" aria-label="previous photo" onClick={(e) => { e.stopPropagation(); go(-1); }} style={{ ...btn, position: 'absolute', left: 12, top: '50%', marginTop: -22 }}><Ico name="left" size={20} weight={2.6} /></button>
+          <button type="button" aria-label="next photo" onClick={(e) => { e.stopPropagation(); go(1); }} style={{ ...btn, position: 'absolute', right: 12, top: '50%', marginTop: -22 }}><Ico name="right" size={20} weight={2.6} /></button>
+          <button type="button" aria-label="close photo" onClick={() => setSel(null)} style={{ ...btn, position: 'absolute', right: 12, top: 12, width: 36, height: 36, fontSize: 16 }}><Ico name="close" size={15} weight={2.6} /></button>
           <span style={{ position: 'absolute', bottom: 12, left: 0, right: 0, textAlign: 'center', color: 'rgba(255,255,255,.7)', fontSize: 12.5 }}>{sel + 1} / {PHOTOS.length}</span>
         </div>
       ) : null}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Ico } from './calm/glyphs';
 import artwork from '../../lib/table-art.json';
 import styles from './RecsRoom.module.css';
 import { layoutTable } from '../../lib/tableLayout';
@@ -238,13 +239,13 @@ export default function RecsRoom({ data = {} }) {
     <footer className={styles.footer}>
       <span className={styles.count}>{shown.length} {view === 'library' ? 'things in the library' : 'things on the table'}{process.env.NODE_ENV === 'development' && <a className={styles.editorLink} href="/recs/edit" target="_blank" rel="noreferrer">edit descriptions ↗</a>}</span>
       <span className={styles.hint}>{layout.compact ? 'swipe to explore · tap to open' : <>scroll to zoom in <i>·</i> drag to explore</>}</span>
-      <div className={styles.zoom}><button type="button" aria-label="Zoom out" disabled={zoom <= MIN_ZOOM} onClick={() => changeZoom(zoom / 1.2)}>−</button><output aria-label="Zoom level">{Math.round(zoom * 100)}%</output><button type="button" aria-label="Zoom in" disabled={zoom >= MAX_ZOOM} onClick={() => changeZoom(zoom * 1.2)}>+</button><button type="button" className={styles.reset} aria-pressed={fitted && (overview || !layout.compact)} onClick={() => resetView(!(layout.compact && overview && fitted))}>{layout.compact && overview && fitted ? 'reading size ↗' : view === 'library' ? 'fit library ↖' : 'fit whole table ↖'}</button></div>
+      <div className={styles.zoom}><button type="button" aria-label="Zoom out" disabled={zoom <= MIN_ZOOM} onClick={() => changeZoom(zoom / 1.2)}><Ico name="minus" size={16} /></button><output aria-label="Zoom level">{Math.round(zoom * 100)}%</output><button type="button" aria-label="Zoom in" disabled={zoom >= MAX_ZOOM} onClick={() => changeZoom(zoom * 1.2)}><Ico name="plus" size={16} /></button><button type="button" className={styles.reset} aria-pressed={fitted && (overview || !layout.compact)} onClick={() => resetView(!(layout.compact && overview && fitted))}>{layout.compact && overview && fitted ? 'reading size ↗' : view === 'library' ? 'fit library ↖' : 'fit whole table ↖'}</button></div>
     </footer>
     <dialog ref={dialog} className={styles.dialog} aria-labelledby="table-detail-title" onCancel={close} onClose={() => setSelected(null)} onClick={event => { if (event.target === event.currentTarget) close(); }}>
       {selected && <div className={styles.openItem} key={selected.id}>
         <div className={styles.openArt} style={{ '--object-aspect': selected.type === 'album' ? 1 : selected.type === 'playlist' ? 1.5 : selected.art?.aspect || .65 }}><Jacket item={selected} large /></div>
         <article className={styles.note}>
-          <button autoFocus type="button" className={styles.close} aria-label="Put it back" onClick={close}>×</button>
+          <button autoFocus type="button" className={styles.close} aria-label="Put it back" onClick={close}><Ico name="close" size={20} /></button>
           <span className={styles.eyebrow}>{({ book: 'from the bookshelf', album: 'on the turntable', playlist: 'made you a mixtape', blog: 'from the internet', film: 'at the movies' })[selected.type]}{selected.fave ? ' / a favorite' : ''}</span>
           <h2 id="table-detail-title">{selected.title}</h2>
           {selected.by && <p className={styles.byline}>{selected.by}</p>}

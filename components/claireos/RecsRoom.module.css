@@ -60,7 +60,7 @@
 .hint { color: #777168; font-family: 'Newsreader',serif; font-size: 15px; }
 .hint i { padding: 0 7px; }
 .zoom { display: flex; gap: 8px; align-items: center; }
-.zoom button { background: transparent; color: #484a41; border: 0; padding: 5px 9px; font-size: 20px; cursor: pointer; }
+.zoom button { background: transparent; color: #484a41; border: 0; padding: 5px 9px; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .zoom button:disabled { opacity: .3; cursor: default; }
 .zoom output { min-width: 35px; text-align: center; font-variant-numeric: tabular-nums; }
 .zoom button.reset { font: 12px 'Space Grotesk',sans-serif; border-left: 1px solid #c6c0b1; padding-left: 16px; margin-left: 4px; }
@@ -83,7 +83,7 @@
 .largeObject.playlist .reels { height: 43px; }
 .largeObject.playlist .reels i { width: 35px; height: 35px; border-width: 10px; }
 .note { position: relative; align-self: center; min-height: 350px; background: #f2eddf; padding: 40px 32px 32px 38px; box-shadow: inset 10px 0 16px -12px #36281190, 2px 3px 0 #c8c0ad; transform-origin: left center; animation: unfold .5s ease both; }
-.close { position: absolute; right: 12px; top: 8px; padding: 4px 8px; border: 0; background: transparent; font-size: 26px; color: #726c5d; cursor: pointer; }
+.close { position: absolute; right: 12px; top: 8px; padding: 4px 8px; border: 0; background: transparent; font-size: 26px; color: #726c5d; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: .09em; color: #837967; }
 .note h2 { font: 34px/1.05 'Newsreader',serif; margin: 25px 0 10px; letter-spacing: -.025em; }
 .byline { font: italic 18px/1.3 'Newsreader',serif; color: #79705e; }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Ico } from './glyphs';
 import { ON_REPEAT } from './apps';
 import { useListening, listenLabel } from './useListening';
 import { MacMessages } from './macapps';
@@ -71,7 +72,7 @@ function ClaudeChat({ chat }) {
           <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '6px 0 16px' }}>
             <div style={{ maxWidth: '82%', background: cl.bubble, borderRadius: 14, padding: '10px 14px', lineHeight: 1.5 }}>{t.q}</div>
           </div>
-          {t.status ? <div style={{ fontSize: 13.5, color: cl.sub, marginBottom: 12 }}>{t.status} <span style={{ fontSize: 12 }}>›</span></div> : null}
+          {t.status ? <div style={{ fontSize: 13.5, color: cl.sub, marginBottom: 12 }}>{t.status} <Ico name="right" size={11} weight={2.6} style={{ display: 'inline-block', verticalAlign: '-1px' }} /></div> : null}
           {t.a.map((b, k) => <ClaudeBlock key={k} b={b} />)}
         </div>
       ))}
@@ -97,14 +98,14 @@ function ClaudeMini({ wide }) {
       <div style={{ display: 'flex', background: cl.bg, color: cl.ink, fontFamily: cl.sans, height: '100%' }}>
         <div style={{ width: 210, flex: 'none', background: cl.side, borderRight: `1px solid ${cl.line}`, padding: '14px 10px', display: 'flex', flexDirection: 'column', gap: 2 }}>
           <div style={{ fontFamily: cl.serif, fontSize: 21, padding: '0 10px 12px' }}>Claude</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', fontSize: 13.5 }}><span style={{ width: 20, height: 20, borderRadius: '50%', background: cl.accent, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, lineHeight: 1 }}>+</span>New chat</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', fontSize: 13.5 }}><span style={{ width: 20, height: 20, borderRadius: '50%', background: cl.accent, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Ico name="plus" size={12} weight={2.8} /></span>New chat</div>
           <div style={{ fontSize: 12, color: cl.sub, padding: '14px 10px 6px' }}>Recents</div>
           {recents}
           <div style={{ flex: 1 }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderTop: `1px solid ${cl.line}`, fontSize: 13 }}><img src="/clairebookworm.jpg" alt="" width={24} height={24} style={{ borderRadius: '50%' }} />Claire</div>
         </div>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ padding: '12px 22px', fontSize: 13.5, borderBottom: `1px solid ${cl.line}` }}>{chat.title} <span style={{ color: cl.sub }}>⌄</span></div>
+          <div style={{ padding: '12px 22px', fontSize: 13.5, borderBottom: `1px solid ${cl.line}` }}><span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{chat.title} <span style={{ color: cl.sub }}><Ico name="down" size={13} /></span></span></div>
           <div style={{ flex: 1, overflowY: 'auto', padding: '18px 0 6px' }}>
             <div style={{ maxWidth: 640, margin: '0 auto', padding: '0 24px' }}><ClaudeChat key={open} chat={chat} /></div>
           </div>
@@ -124,7 +125,7 @@ function ClaudeMini({ wide }) {
   }
   return (
     <div style={{ background: cl.bg, color: cl.ink, padding: '10px 18px 18px' }}>
-      <button type="button" onClick={() => setOpen(null)} style={{ border: `1px solid ${cl.line}`, background: '#fff', borderRadius: 999, width: 38, height: 38, fontSize: 18, cursor: 'pointer', color: cl.ink }} aria-label="back to recents">‹</button>
+      <button type="button" onClick={() => setOpen(null)} style={{ border: `1px solid ${cl.line}`, background: '#fff', borderRadius: 999, width: 38, height: 38, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: cl.ink }} aria-label="back to recents"><Ico name="left" size={18} /></button>
       <div style={{ marginTop: 10 }}><ClaudeChat chat={chat} /></div>
       {claudeInput('Reply to Claude…')}
     </div>
@@ -167,7 +168,7 @@ function SpotifyMini({ wide }) {
         <span style={{ display: 'block', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.track}</span>
         <span style={{ display: 'block', fontSize: 12, color: '#cfcfcf' }}>{l.artist} · <span style={{ color: green }}>{listenLabel(l)}</span></span>
       </span>
-      <span style={{ fontSize: 20, paddingRight: 6 }}>{l.isPlaying ? '❚❚' : '▶'}</span>
+      <span style={{ paddingRight: 8 }}><Ico name={l.isPlaying ? 'pause' : 'play'} size={22} /></span>
       <span style={{ position: 'absolute', left: wide ? 16 : 7, right: wide ? 16 : 7, bottom: 2, height: 2, background: 'rgba(255,255,255,.25)', borderRadius: 2 }}><span style={{ display: 'block', height: '100%', width: l.isPlaying && l.durationMs ? `${Math.min(100, ((l.progressMs || 0) / l.durationMs) * 100)}%` : '0%', background: '#fff' }} /></span>
     </a>
   );
@@ -180,7 +181,7 @@ function SpotifyMini({ wide }) {
       <div style={{ display: 'grid', gridTemplateColumns: wide ? 'repeat(4, 1fr)' : '1fr 1fr', gap: 7 }}>
         {tiles.map((t) => (
           <a key={t.name} href={t.url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,.08)', borderRadius: 5, overflow: 'hidden', color: '#fff', textDecoration: 'none', height: wide ? 56 : 48 }}>
-            {t.liked ? <span style={{ width: wide ? 56 : 48, height: wide ? 56 : 48, flex: 'none', background: 'linear-gradient(135deg,#450af5,#c4efd9)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>♥</span> : art(t.art, wide ? 56 : 48, 0)}
+            {t.liked ? <span style={{ width: wide ? 56 : 48, height: wide ? 56 : 48, flex: 'none', background: 'linear-gradient(135deg,#450af5,#c4efd9)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico name="heart" size={wide ? 22 : 19} /></span> : art(t.art, wide ? 56 : 48, 0)}
             <span style={{ fontSize: 12.5, fontWeight: 700, lineHeight: 1.2, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', paddingRight: 6 }}>{t.name}</span>
           </a>
         ))}
@@ -211,7 +212,7 @@ function SpotifyMini({ wide }) {
             </div>
             {lib.map((x) => (
               <a key={x.url + x.name} href={x.url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 6, borderRadius: 6, color: '#fff', textDecoration: 'none' }}>
-                {x.liked ? <span style={{ width: 44, height: 44, flex: 'none', borderRadius: 4, background: 'linear-gradient(135deg,#450af5,#c4efd9)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>♥</span> : art(x.art, 44, 4)}
+                {x.liked ? <span style={{ width: 44, height: 44, flex: 'none', borderRadius: 4, background: 'linear-gradient(135deg,#450af5,#c4efd9)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico name="heart" size={18} /></span> : art(x.art, 44, 4)}
                 <span style={{ minWidth: 0 }}>
                   <span style={{ display: 'block', fontSize: 13.5, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.name}</span>
                   <span style={{ display: 'block', fontSize: 12, color: '#a7a7a7', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.sub}</span>
@@ -280,9 +281,9 @@ function LyftMini() {
         <div style={{ fontSize: 12, color: '#6b6478', letterSpacing: '.06em', margin: '12px 0 2px' }}>RECENT DESTINATIONS</div>
         {LYFT.places.map((pl) => (
           <button key={pl.name} type="button" onClick={() => setTo(pl)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', border: 0, borderBottom: '1px solid #eee', background: to === pl ? '#faf0fa' : 'none', padding: '11px 4px', textAlign: 'left', cursor: 'pointer', font: 'inherit', color: '#1a1225' }}>
-            <span style={{ width: 34, height: 34, borderRadius: '50%', background: '#f1eff3', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>📍</span>
+            <span style={{ width: 34, height: 34, borderRadius: '50%', background: '#f1eff3', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', color: '#ff00bf' }}><Ico name="pin" size={17} /></span>
             <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 600, fontSize: 15 }}>{pl.name}</span><span style={{ display: 'block', fontSize: 12.5, color: '#6b6478' }}>{pl.sub}, San Francisco</span></span>
-            <span style={{ color: '#aaa' }}>›</span>
+            <span style={{ color: '#aaa' }}><Ico name="right" size={15} /></span>
           </button>
         ))}
         {to ? (
@@ -336,7 +337,7 @@ function MessagesMini({ wide }) {
             <span style={{ flex: 1, minWidth: 0, borderBottom: '1px solid #e5e5ea', padding: '10px 0 13px', display: 'flex', alignItems: 'baseline', gap: 8 }}>
               <b style={{ fontWeight: 600, fontSize: 16.5, flex: 'none' }}>{x.name}</b>
               {x.url ? <span style={{ fontSize: 12.5, color: '#0a7cff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{domainOf(x.url)} ↗</span> : x.members ? <span style={{ fontSize: 12.5, color: '#8e8e93', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{x.members}</span> : null}
-              <span style={{ marginLeft: 'auto', color: '#c7c7cc', fontSize: 16, flex: 'none' }}>›</span>
+              <span style={{ marginLeft: 'auto', color: '#c7c7cc', flex: 'none' }}><Ico name="right" size={15} weight={2.6} /></span>
             </span>
           </>
         );
@@ -426,13 +427,13 @@ function BeliMini() {
     <div style={{ background: '#fff', borderRadius: 14, padding: '12px 14px 14px', color: '#111', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.06)' }}>
       <a href={BELI.invite} target="_blank" rel="noreferrer" style={{ display: 'block', textAlign: 'center', fontSize: 12, color: '#1f6f78', textDecoration: 'none', marginBottom: 8 }}>do you have beli? if not, use my invite link &lt;3 ↗</a>
       <div style={{ textAlign: 'center', fontWeight: 700, fontSize: 12.5, letterSpacing: '.12em' }}>MY LISTS</div>
-      <div style={{ fontWeight: 800, fontSize: 22, margin: '8px 0 6px' }}>All ⌄</div>
+      <div style={{ fontWeight: 800, fontSize: 22, margin: '8px 0 6px', display: 'flex', alignItems: 'center', gap: 6 }}>All <Ico name="down" size={18} weight={2.8} /></div>
       <div style={{ display: 'flex', gap: 16, fontWeight: 700, fontSize: 13.5, borderBottom: '1px solid #e6e6e6', marginBottom: 10 }}>
         {['Been', 'Want to Try', 'Recs', 'Guides'].map((t, i) => <span key={t} style={{ padding: '4px 0 7px', color: i ? '#b5b5b5' : '#111', borderBottom: i ? 'none' : '3px solid #111', marginBottom: -1 }}>{t}</span>)}
       </div>
       <div style={{ display: 'flex', gap: 7, overflowX: 'auto', paddingBottom: 4 }}>
-        <span style={{ ...chip, cursor: 'default' }}>☰</span>
-        <button type="button" style={chip} onClick={() => setCity(cities[(cities.indexOf(city) + 1) % cities.length])}>{city === 'all' ? 'City' : city} ⌄</button>
+        <span style={{ ...chip, cursor: 'default', display: 'flex', alignItems: 'center' }}><Ico name="menu" size={15} /></span>
+        <button type="button" style={chip} onClick={() => setCity(cities[(cities.indexOf(city) + 1) % cities.length])}>{city === 'all' ? 'City' : city} <Ico name="down" size={12} weight={2.6} style={{ display: 'inline-block', verticalAlign: '-1px' }} /></button>
         {['Reserve', 'Order', 'Open now'].map((t) => <span key={t} style={{ ...chip, cursor: 'default' }}>{t}</span>)}
       </div>
       <div style={{ color: '#1f6f78', fontWeight: 600, fontSize: 13, margin: '8px 0 2px' }}>↓↑ Score</div>

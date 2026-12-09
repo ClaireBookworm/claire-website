@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Ico } from './glyphs';
 import { WEEKS } from '../../../lib/radio';
 import { RADIO } from './apps';
 
@@ -105,7 +106,7 @@ export default function RadioApp({ phone }) {
             <span style={{ width: 60, flex: 'none', fontFamily: vt, fontSize: 19, color: C.text, whiteSpace: 'nowrap' }}>{x.wk}</span>
             <span style={{ flex: 1, minWidth: 0, fontSize: 14, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.theme}</span>
             <span style={{ fontFamily: vt, fontSize: 16, color: C.dim }}>{x.date}</span>
-            <span style={{ color: '#5f6f8c' }}>›</span>
+            <span style={{ color: '#5f6f8c' }}><Ico name="right" size={13} weight={2.6} /></span>
           </button>
         ))}
       </div>

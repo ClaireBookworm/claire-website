@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Ico } from './glyphs';
 import { useRouter } from 'next/router';
 import s from './calm.module.css';
 import WormLayer from './WormLayer';
@@ -28,7 +29,7 @@ const SIZES = {
   about: [640, 700], projects: [920, 640], writing: [980, 680], notes: [920, 660],
   radio: [800, 600], recs: [480, 330], terminal: [600, 420], contact: [460, 320], photos: [860, 640],
   // more apps open as windows too, phone-shaped except claude (desktop layout)
-  aboutos: [470, 560], trash: [760, 480], downloads: [760, 480], safari: [820, 600],
+  aboutos: [300, 540], trash: [760, 480], downloads: [760, 480], safari: [820, 600],
   claudeapp: [920, 660], spotify: [460, 680], messages: [820, 560], films: [460, 680], beli: [440, 660], flights: [460, 660], polytopia: [460, 620], rides: [420, 660], vault: [400, 460], calendar: [460, 640],
 };
 const MIN_W = 360;
@@ -37,7 +38,7 @@ const MIN_H = 240;
 const DESK_DOCK = ['about', 'projects', 'writing', 'notes', 'recs', 'claudeapp', 'messages', 'safari', 'spotify'];
 // desktop icons, all on the right edge
 const DESK_ICONS = ['downloads', 'radio', 'terminal', 'photos', 'htmaa', 'films', 'beli', 'flights', 'polytopia', 'rides', 'vault'];
-const TITLE = { writing: 'cold-brew-blog', notes: 'notes/', projects: 'projects/', aboutos: 'About Claire OS', trash: 'Trash', downloads: 'Downloads', safari: 'Safari' };
+const TITLE = { writing: 'cold-brew-blog', notes: 'notes/', projects: 'projects/', aboutos: '\u00a0', trash: 'Trash', downloads: 'Downloads', safari: 'Safari' };
 // mac-only system apps (not in APPS / MORE_APPS)
 const SYS = { safari: { id: 'safari', label: 'safari' }, downloads: { id: 'downloads', label: 'downloads' }, trash: { id: 'trash', label: 'trash' }, aboutos: { id: 'aboutos', label: 'claire os' } };
 
@@ -323,7 +324,7 @@ export default function Desktop({ os, route, path, light, setLight }) {
     }
     if (w.id === 'projects') return <ProjectsBody />;
     if (w.id === 'photos') return <PhotosBody />;
-    if (w.id === 'aboutos') return <AboutOS />;
+    if (w.id === 'aboutos') return <AboutOS dark={!light} onMore={() => launch('about')} />;
     if (w.id === 'trash') return <TrashWindow onApp={launch} />;
     if (w.id === 'downloads') return <DownloadsWindow onApp={launch} />;
     if (w.id === 'safari') return <SafariWindow posts={posts} onOpenPost={(id) => router.push(`/posts/${id}`, undefined, { scroll: false })} />;
@@ -551,9 +552,9 @@ export default function Desktop({ os, route, path, light, setLight }) {
         {wins.map((w) => {
           // the window takes the app's own background, so no light edge shows around dark apps
           const wm = moreById(w.id);
-          const winBg = w.id === 'radio' ? '#11151f' : wm && wm.theme ? themeOf(wm).bg : undefined;
+          const winBg = w.id === 'radio' ? '#11151f' : w.id === 'aboutos' ? (light ? '#ececec' : '#2b2b2e') : wm && wm.theme ? themeOf(wm).bg : undefined;
           const darkApp = w.id === 'terminal' || (winBg && parseInt(winBg.slice(1, 3), 16) + parseInt(winBg.slice(3, 5), 16) + parseInt(winBg.slice(5, 7), 16) < 300);
-          const cls = [s.win, w.anim === 'none' ? s.winStill : '', w.leaving === 'close' ? s.winClose : '', w.leaving === 'min' ? s.winMin : '', w.id === topWin?.id ? '' : s.winBack, darkApp ? s.winDark : ''].join(' ');
+          const cls = [s.win, w.anim === 'none' ? s.winStill : '', w.leaving === 'close' ? s.winClose : '', w.leaving === 'min' ? s.winMin : '', w.id === topWin?.id ? '' : s.winBack, darkApp ? s.winDark : '', w.id === 'aboutos' ? s.winFlat : ''].join(' ');
           const docApp = ['writing', 'notes', 'projects', 'photos'].includes(w.id);
           return (
             <div
@@ -566,9 +567,9 @@ export default function Desktop({ os, route, path, light, setLight }) {
             >
               <div className={s.titlebar} {...handles(w.id, 'move')} onDoubleClick={() => toggleMax(w.id)}>
                 <div className={s.lights}>
-                  <button type="button" className={s.light} style={{ background: '#ff6f91' }} onClick={() => remove(w.id, 'close')} aria-label="close">×</button>
-                  <button type="button" className={s.light} style={{ background: '#ffd84d' }} onClick={() => remove(w.id, 'min')} aria-label="minimize">–</button>
-                  <button type="button" className={s.light} style={{ background: '#6fe0b0' }} onClick={() => toggleMax(w.id)} aria-label={w.max ? 'restore size' : 'fill the screen'}>+</button>
+                  <button type="button" className={s.light} style={{ background: '#ff6f91' }} onClick={() => remove(w.id, 'close')} aria-label="close"><Ico name="close" size={9} weight={3.2} /></button>
+                  <button type="button" className={s.light} style={{ background: '#ffd84d' }} onClick={() => remove(w.id, 'min')} aria-label="minimize"><Ico name="minus" size={9} weight={3.2} /></button>
+                  <button type="button" className={s.light} style={{ background: '#6fe0b0' }} onClick={() => toggleMax(w.id)} aria-label={w.max ? 'restore size' : 'fill the screen'}><Ico name="expand" size={8} /></button>
                 </div>
                 <span className={s.winTitle}>{title(w)}</span>
               </div>
@@ -610,6 +611,18 @@ export default function Desktop({ os, route, path, light, setLight }) {
               <span className={s.dot} style={{ opacity: live.some((w) => w.id === 'trash') ? 1 : 0 }} />
             </button>
           </nav>
+        </div>
+        {/* WEBRING: the overengineeRING embed, in the bottom-right corner */}
+        <div className={`${s.ring} ${s.glass}`}>
+          <iframe
+            src={`https://overengineering.kognise.dev/embed/claire?${light
+              ? 'text_color=%236b6385&link_color=%23d0703e&on_link_color=%23fffaf0'
+              : 'text_color=%238fa6e3&link_color=%23ffb38a&on_link_color=%230b1530'}&border_color=transparent&font_size=11.5px`}
+            title="overengineeRING webring"
+            width="296"
+            height="80"
+            frameBorder="0"
+          />
         </div>
         <Launchpad open={pad} onClose={() => setPad(false)} onOpen={(id) => { setPad(false); launch(id); }} />
         {spot ? <Spotlight open={spot} onClose={() => setSpot(false)} posts={posts} notes={notes} onApp={(id) => launch(id)} onRoute={(u) => router.push(u, undefined, { scroll: false })} /> : null}

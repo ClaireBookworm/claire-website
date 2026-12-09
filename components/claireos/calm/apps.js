@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Ico } from './glyphs';
 import dynamic from 'next/dynamic';
 import { PixelIcon, NIGHT } from './pixelIcons';
 
@@ -279,7 +280,7 @@ export function WindowBody({ id, posts, notes, actions }) {
 // ---------------- phone app pages (iOS-style inset grouped lists) ----------------
 const group = { background: '#fff', borderRadius: 14, margin: '0 16px 24px', overflow: 'hidden' };
 const prow = { display: 'flex', alignItems: 'center', gap: 12, minHeight: 50, padding: '10px 16px', borderBottom: '0.5px solid rgba(60,60,67,.18)', textDecoration: 'none', color: '#1d1430', fontSize: 16 };
-const chev = <span aria-hidden="true" style={{ color: 'rgba(60,60,67,.35)', fontSize: 20, marginLeft: 'auto', lineHeight: 1 }}>›</span>;
+const chev = <span aria-hidden="true" style={{ color: 'rgba(60,60,67,.35)', marginLeft: 'auto' }}><Ico name="right" size={15} weight={2.6} /></span>;
 const caption = { fontSize: 13, color: 'rgba(60,60,67,.6)', textTransform: 'uppercase', letterSpacing: '.02em', margin: '0 32px 7px' };
 
 export function PhoneBody({ id, posts, notes, actions }) {

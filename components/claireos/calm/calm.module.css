@@ -295,6 +295,7 @@ button.popRow:hover {
 .winDark .winTitle {
   color: #c9c2e6;
 }
+.winFlat .titlebar, .winFlat.winBack .titlebar { background: transparent; border-bottom-color: transparent; }
 .winStill {
   animation: none;
 }
@@ -421,6 +422,22 @@ button.popRow:hover {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+.ring {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 5;
+  border-radius: 14px;
+  background: rgba(11, 21, 48, 0.55);
+  border-color: rgba(143, 166, 227, 0.22);
+  overflow: hidden;
+  line-height: 0;
+}
+.ring iframe { display: block; border: 0; color-scheme: normal; }
+/* the dock needs the room on narrower screens */
+@media (max-width: 1260px) { .ring { display: none; } }
+.dayMode .ring { background: rgba(250, 247, 240, 0.6); border-color: rgba(42, 36, 64, 0.12); }
 
 /* ---------- dock ---------- */
 .dockWrap {
