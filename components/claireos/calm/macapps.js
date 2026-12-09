@@ -64,6 +64,8 @@ const TRASH = [
 ];
 
 const DOWNLOADS = [
+  { name: 'claire_resume.pdf', kind: 'PDF document', note: 'my resume. it also lives at clairebookworm.com/resume.', href: '/resume',
+    preview: <object data="/claire_resume.pdf#toolbar=0&navpanes=0&view=FitH" type="application/pdf" aria-label="resume preview" style={{ width: '100%', height: 260, borderRadius: 8, border: '1px solid #e4e2ea', display: 'block', background: '#fff' }}><a href="/resume" target="_blank" rel="noreferrer">open the resume</a></object> },
   ...[['blonk-cover', 'blonk, my htmaa final project'], ['htmaa-chair', 'cnc’d chair that’s also a bookshelf'], ['htmaa-bracelet', '3d-scanned + printed bracelet'], ['htmaa-pcb', 'a milled pcb'], ['htmaa-edm', 'edm’d puzzle, wildcard week'], ['angelhacks', 'angelhacks'], ['sinerider', 'sinerider']]
     .map(([f, note]) => ({ name: `${f}.webp`, kind: 'WebP image', note, preview: <img src={`/projects/${f}.webp`} alt="" style={{ width: '100%', borderRadius: 8, display: 'block' }} /> })),
   { name: 'PRISM preprint.pdf', kind: 'PDF (opens biorxiv)', note: 'the e11 bio paper i made figures for.', href: (PROJECTS.find((p) => p.title === 'E11 Bio') || { links: [{}] }).links[0].href, icon: 'notes' },
@@ -71,60 +73,68 @@ const DOWNLOADS = [
   { name: 'clairebookworm.jpg', kind: 'JPEG image', note: 'me, as batman pikachu.', preview: <img src="/clairebookworm.jpg" alt="" style={{ width: '60%', borderRadius: 12, display: 'block', margin: '0 auto' }} /> },
 ];
 
-function Finder({ title, items, footer }) {
+// the desktop's icons, as a finder list (opens the app)
+const DESKTOP_ITEMS = [
+  ['downloads', 'downloads', 'folder'], ['radio', 'radio', 'application'], ['films', 'letterboxd', 'application'], ['beli', 'beli', 'application'],
+  ['flights', 'flighty', 'application'], ['polytopia', 'polytopia', 'application'], ['rides', 'lyft', 'application'], ['vault', '1pass', 'application'],
+  ['terminal', 'terminal', 'application'], ['photos', 'photos', 'folder'],
+];
+
+function Finder({ start, onApp }) {
+  const [loc, setLoc] = useState(start);
   const [sel, setSel] = useState(0);
-  const it = items[sel];
+  const [tried, setTried] = useState(0);
+  const go = (l) => { setLoc(l); setSel(0); };
+  const items = loc === 'Trash' ? TRASH : loc === 'Downloads' ? DOWNLOADS
+    : DESKTOP_ITEMS.map(([id, name, kind]) => ({ name, kind, icon: id, note: kind === 'folder' ? 'a folder on the desktop.' : 'an app on the desktop.', open: () => (id === 'downloads' ? go('Downloads') : onApp(id)) }));
+  const it = items[Math.min(sel, items.length - 1)];
   const glyph = (x) => (x.icon ? <PixelIcon id={x.icon} size={20} /> : x.kind === 'folder' ? <PixelIcon id="downloads" size={20} /> : <PixelIcon id="photos" size={20} />);
+  const openIt = (x) => (x.open ? x.open() : x.href ? window.open(x.href, '_blank', 'noopener') : null);
+  const lines = ['are you sure? these are memories.', 'no. i’m sentimental.', 'the trash is load-bearing.'];
   return (
     <div style={{ display: 'flex', height: '100%', fontFamily: mac.sans, color: mac.ink, fontSize: 13, background: mac.bg }}>
       <div style={{ width: 150, flex: 'none', background: mac.side, borderRight: `1px solid ${mac.line}`, padding: '12px 8px' }}>
         <div style={{ fontSize: 11, color: mac.sub, padding: '0 8px 6px', fontWeight: 600 }}>Favorites</div>
         {['Desktop', 'Downloads', 'Trash'].map((f) => (
-          <div key={f} style={{ padding: '5px 8px', borderRadius: 6, background: f === title ? '#dfe3f3' : 'none', display: 'flex', alignItems: 'center', gap: 7 }}>
+          <button key={f} type="button" onClick={() => go(f)} style={{ width: '100%', border: 0, font: 'inherit', color: mac.ink, cursor: 'pointer', textAlign: 'left', padding: '5px 8px', borderRadius: 6, background: f === loc ? '#dfe3f3' : 'none', display: 'flex', alignItems: 'center', gap: 7 }}>
             <PixelIcon id={f === 'Trash' ? 'trash' : f === 'Downloads' ? 'downloads' : 'photos'} size={15} />{f}
-          </div>
+          </button>
         ))}
       </div>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', fontSize: 11.5, color: mac.sub, padding: '8px 14px', borderBottom: `1px solid ${mac.line}` }}><span style={{ flex: 1 }}>Name</span><span style={{ width: 120 }}>Kind</span></div>
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {items.map((x, i) => (
-            <button key={x.name} type="button" onClick={() => setSel(i)} onDoubleClick={() => x.href && window.open(x.href, '_blank', 'noopener')}
+            <button key={x.name} type="button" onClick={() => setSel(i)} onDoubleClick={() => openIt(x)}
               style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', border: 0, font: 'inherit', textAlign: 'left', padding: '5px 14px', cursor: 'default', background: i === sel ? mac.blue : i % 2 ? '#f7f7fa' : '#fff', color: i === sel ? '#fff' : mac.ink }}>
               {glyph(x)}<span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.name}</span><span style={{ width: 120, opacity: 0.7 }}>{x.kind}</span>
             </button>
           ))}
         </div>
-        {footer}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 14px', borderTop: `1px solid ${mac.line}`, fontSize: 12, color: mac.sub }}>
+          <span>{items.length} items{loc === 'Trash' ? ', removed in the dec 2026 redesign' : ' · double-click to open'}</span>
+          {loc === 'Trash' ? (
+            <>
+              <span style={{ marginLeft: 'auto', color: '#c2187a' }}>{tried ? lines[Math.min(tried - 1, lines.length - 1)] : ''}</span>
+              <button type="button" onClick={() => setTried((t) => t + 1)} style={{ border: `1px solid ${mac.line}`, background: '#fff', borderRadius: 6, padding: '3px 10px', font: 'inherit', cursor: 'pointer' }}>Empty</button>
+            </>
+          ) : null}
+        </div>
       </div>
       <div style={{ width: 230, flex: 'none', borderLeft: `1px solid ${mac.line}`, padding: 14, overflowY: 'auto', background: '#fbfbfd' }}>
         {it.preview || <div style={{ display: 'flex', justifyContent: 'center', padding: '14px 0' }}>{it.icon ? <PixelIcon id={it.icon} size={72} /> : null}</div>}
         <div style={{ fontWeight: 600, marginTop: 12, wordBreak: 'break-word' }}>{it.name}</div>
         <div style={{ color: mac.sub, fontSize: 12, marginTop: 2 }}>{it.kind}</div>
         <div style={{ marginTop: 10, lineHeight: 1.45 }}>{it.note}</div>
+        {it.open ? <button type="button" onClick={it.open} style={{ marginTop: 10, border: 0, background: 'none', padding: 0, font: 'inherit', color: mac.blue, cursor: 'pointer' }}>open</button> : null}
         {it.href ? <a href={it.href} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 10, color: mac.blue }}>open ↗</a> : null}
       </div>
     </div>
   );
 }
 
-export function TrashWindow() {
-  const [tried, setTried] = useState(0);
-  const lines = ['are you sure? these are memories.', 'no. i’m sentimental.', 'the trash is load-bearing.'];
-  return (
-    <Finder title="Trash" items={TRASH} footer={(
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 14px', borderTop: `1px solid ${mac.line}`, fontSize: 12 }}>
-        <span style={{ color: mac.sub }}>{TRASH.length} items, removed in the dec 2026 redesign</span>
-        <span style={{ marginLeft: 'auto', color: '#c2187a' }}>{tried ? lines[Math.min(tried - 1, lines.length - 1)] : ''}</span>
-        <button type="button" onClick={() => setTried((t) => t + 1)} style={{ border: `1px solid ${mac.line}`, background: '#fff', borderRadius: 6, padding: '3px 10px', font: 'inherit', cursor: 'pointer' }}>Empty</button>
-      </div>
-    )} />
-  );
-}
-
-export function DownloadsWindow() {
-  return <Finder title="Downloads" items={DOWNLOADS} footer={<div style={{ padding: '8px 14px', borderTop: `1px solid ${mac.line}`, fontSize: 12, color: mac.sub }}>{DOWNLOADS.length} items · double-click the pdf to open it</div>} />;
-}
+export const TrashWindow = ({ onApp }) => <Finder start="Trash" onApp={onApp} />;
+export const DownloadsWindow = ({ onApp }) => <Finder start="Downloads" onApp={onApp} />;
 
 /* ---------- safari ---------- */
 export function SafariWindow({ posts, onOpenPost }) {

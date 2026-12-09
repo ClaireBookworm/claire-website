@@ -8,7 +8,7 @@ export const APPS = [
   { id: 'about', label: 'about', title: 'about_me.txt', color: '#5fd3e6', d: 'M5 5h14v14H5z M9 10h.01 M15 10h.01 M9 15h6' },
   { id: 'projects', label: 'projects', title: 'projects/', color: '#6fe0b0', d: 'M3 7h6l2 2h10v10H3z' },
   { id: 'writing', label: 'writing', title: 'cold-brew-blog', color: '#ffb36b', d: 'M4 20l4-1 11-11-3-3L5 16z' },
-  { id: 'radio', label: 'radio', title: 'radio', color: '#ff6ec7', d: 'M4 9h16v11H4z M8 9l8-5 M14 13h3 M14 16h3' },
+  { id: 'radio', label: 'radio', title: 'radio', color: '#ff6ec7', d: 'M4 9h16v11H4z M8 9l8-5 M14 13h3 M14 16h3', dock: false },
   { id: 'recs', label: 'recs', title: 'recs', color: '#ffd84d', d: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z' },
   { id: 'notes', label: 'notes', title: 'notes/', color: '#b9a6ff', d: 'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h3' },
   { id: 'terminal', label: 'terminal', title: 'terminal — claire@os', color: '#2a2440', fg: '#9cf0c8', d: 'M4 6l6 6-6 6 M12 18h8', dock: false }, // a desktop icon now

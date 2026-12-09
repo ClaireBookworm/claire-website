@@ -15,7 +15,7 @@
 .wall {
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgba(11, 21, 48, 0.48), rgba(11, 21, 48, 0.48)), url('/wall/neurons-phone.png') center bottom / cover no-repeat, #0b1530; /* a navy veil dims the art a little */
+  background: linear-gradient(rgba(11, 21, 48, 0.64), rgba(11, 21, 48, 0.64)), url('/wall/neurons-phone.png') center bottom / cover no-repeat, #0b1530; /* a navy veil dims the art a little */
   image-rendering: pixelated;
 }
 .sun {
@@ -67,7 +67,7 @@
   align-items: center;
   padding: max(40px, env(safe-area-inset-top)) 16px 0;
   touch-action: none; /* the swipe is ours, not the browser's */
-  background: linear-gradient(rgba(11, 21, 48, 0.48), rgba(11, 21, 48, 0.48)), url('/wall/neurons-phone.png') center bottom / cover no-repeat, #0b1530; /* a navy veil dims the art a little */
+  background: linear-gradient(rgba(11, 21, 48, 0.64), rgba(11, 21, 48, 0.64)), url('/wall/neurons-phone.png') center bottom / cover no-repeat, #0b1530; /* a navy veil dims the art a little */
   image-rendering: pixelated;
   will-change: transform;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
@@ -517,7 +517,6 @@
     display: inline-block; flex: none; align-self: center;
     font-size: 12px; padding: 4px 9px; border-radius: 999px;
     background: rgba(255, 179, 138, 0.16); color: #ffb38a;
-    animation: moreNudge 2.6s ease-in-out infinite;
   }
   .intro { display: -webkit-box !important; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px !important; }
   .grid { row-gap: 12px; margin-top: 14px; }
@@ -530,7 +529,7 @@
    home content and dock phone-width in the middle, and slim the lock down */
 @media (orientation: landscape) and (max-height: 500px) {
   .wall, .lock {
-    background: linear-gradient(rgba(11, 21, 48, 0.48), rgba(11, 21, 48, 0.48)), url('/wall/neurons-desk.png') center bottom / cover no-repeat, #0b1530;
+    background: linear-gradient(rgba(11, 21, 48, 0.64), rgba(11, 21, 48, 0.64)), url('/wall/neurons-desk.png') center bottom / cover no-repeat, #0b1530;
   }
   .home { padding-left: max(20px, calc(50% - 330px)); padding-right: max(20px, calc(50% - 330px)); }
   .grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
@@ -542,5 +541,3 @@
   .stack { margin-top: 12px; }
   .stack > :not(:first-child) { display: none; }
 }
-@keyframes moreNudge { 0%, 75%, 100% { transform: translateX(0); } 85% { transform: translateX(3px); } }
-@media (prefers-reduced-motion: reduce) { .moreHint { animation: none; } }

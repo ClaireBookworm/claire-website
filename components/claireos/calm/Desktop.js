@@ -4,7 +4,7 @@ import s from './calm.module.css';
 import VaporwaveBackdrop from '../VaporwaveBackdrop';
 import WormLayer from './WormLayer';
 import { IdleWorm, randomWormColor } from './Worm';
-import { APPS, DOCK_APPS, appById, AppIcon, WindowBody, ON_REPEAT, RADIO, NOW_LINE, READING } from './apps';
+import { APPS, appById, AppIcon, WindowBody, ON_REPEAT, RADIO, NOW_LINE, READING } from './apps';
 import LockPlayer from './LockPlayer';
 import { Launchpad, LaunchpadIcon, moreById, MorePreview, MoreIcon, DeskIcon } from './more';
 import { ReaderBody, ProjectsBody, PhotosBody } from './docs';
@@ -27,6 +27,10 @@ const SIZES = {
 };
 const MIN_W = 360;
 const MIN_H = 240;
+// the desktop dock, left to right (trash and the launchpad sit after a divider)
+const DESK_DOCK = ['about', 'projects', 'writing', 'notes', 'recs', 'claudeapp', 'messages', 'safari', 'spotify'];
+// desktop icons, all on the right edge
+const DESK_ICONS = ['downloads', 'radio', 'terminal', 'photos', 'htmaa', 'films', 'beli', 'flights', 'polytopia', 'rides', 'vault'];
 const TITLE = { writing: 'cold-brew-blog', notes: 'notes/', projects: 'projects/', aboutos: 'About Claire OS', trash: 'Trash', downloads: 'Downloads', safari: 'Safari' };
 // mac-only system apps (not in APPS / MORE_APPS)
 const SYS = { safari: { id: 'safari', label: 'safari' }, downloads: { id: 'downloads', label: 'downloads' }, trash: { id: 'trash', label: 'trash' }, aboutos: { id: 'aboutos', label: 'claire os' } };
@@ -87,9 +91,6 @@ export default function Desktop({ os, route, path, party, setParty }) {
   });
 
   const iconEls = useRef({});
-  const glanceEl = useRef(null);
-  // on short screens the bottom-left icons would sit on the glance text; then they join the right column
-  const [leftUp, setLeftUp] = useState(false);
   const topZ = useRef(20);
   const op = useRef(null); // current drag / resize
   const pendingAnim = useRef(null);
@@ -112,8 +113,8 @@ export default function Desktop({ os, route, path, party, setParty }) {
   // the first window (usually about) sits between the glance column and the desktop
   // icons. it may cover at most half of an icon: the right column, and the last icon
   // of the bottom-left row if the window reaches down that far.
-  const RIGHT_ICONS = ['downloads', 'films', 'beli', 'flights', 'polytopia', 'rides', 'vault'];
-  const LEFT_ICONS = ['photos', 'safari', 'claudeapp', 'messages', 'terminal'];
+  const RIGHT_ICONS = DESK_ICONS;
+  const LEFT_ICONS = []; // nothing on the left any more
   const firstPlacement = (dw, dh, A) => {
     const rect = (id) => { const el = iconEls.current[id]; return el ? el.getBoundingClientRect() : null; };
     const right = [...RIGHT_ICONS, ...LEFT_ICONS].map(rect).filter((r) => r && r.width && r.left > window.innerWidth / 2);
@@ -203,12 +204,6 @@ export default function Desktop({ os, route, path, party, setParty }) {
     }));
   }, [vp.w, vp.h]);
 
-  useEffect(() => {
-    const g = glanceEl.current;
-    if (!g) { setLeftUp(false); return; }
-    const LEFT_ROW_H = 88 + 104; // icon row height + its distance from the bottom
-    setLeftUp(g.getBoundingClientRect().bottom + 16 > vp.h - LEFT_ROW_H);
-  }, [vp.w, vp.h, glanceOn]);
 
   // ---------- the URL decides which document window is open ----------
   useEffect(() => {
@@ -314,8 +309,8 @@ export default function Desktop({ os, route, path, party, setParty }) {
     if (w.id === 'projects') return <ProjectsBody />;
     if (w.id === 'photos') return <PhotosBody />;
     if (w.id === 'aboutos') return <AboutOS />;
-    if (w.id === 'trash') return <TrashWindow />;
-    if (w.id === 'downloads') return <DownloadsWindow />;
+    if (w.id === 'trash') return <TrashWindow onApp={launch} />;
+    if (w.id === 'downloads') return <DownloadsWindow onApp={launch} />;
     if (w.id === 'safari') return <SafariWindow posts={posts} onOpenPost={(id) => router.push(`/posts/${id}`, undefined, { scroll: false })} />;
     const more = moreById(w.id);
     if (more) return <MorePreview app={more} bare wide={w.id === 'claudeapp' || w.id === 'messages'} />;
@@ -488,7 +483,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
 
         {/* GLANCE */}
         {glanceOn ? (
-          <div className={s.glance} ref={glanceEl}>
+          <div className={s.glance}>
             {party ? null : (<><div className={s.wordmark}>CLAIRE<br />OS</div><div className={s.kana}>クレア・オーエス</div></>)}
             <div className={s.glanceRows} style={party ? { marginTop: 160 } : null}>
               <div className={s.glanceRow}><span className={s.glanceKey}>now</span><span>{NOW_LINE}</span></div>
@@ -523,13 +518,13 @@ export default function Desktop({ os, route, path, party, setParty }) {
 
         {/* DESKTOP ICONS: the marks themselves, no app tiles.
             the ones i use most sit bottom-left under the glance column; the rest on the right */}
-        {(leftUp ? [['right', ['photos', 'htmaa', 'safari', 'claudeapp', 'messages', 'terminal', 'downloads', 'films', 'beli', 'flights', 'polytopia', 'rides', 'vault']]] : [['left', ['photos', 'htmaa', 'safari', 'claudeapp', 'messages', 'terminal']], ['right', ['downloads', 'films', 'beli', 'flights', 'polytopia', 'rides', 'vault']]]).map(([side, ids]) => (
+        {[['right', DESK_ICONS]].map(([side, ids]) => (
           <div key={side} className={side === 'left' ? s.foldersLeft : s.folders}>
             {ids.map((id) => {
               if (id === 'photos') {
                 return (
                   <button key={id} type="button" className={s.folder} onClick={() => launch('photos')} aria-label="open the photos folder">
-                    <span ref={(el) => { iconEls.current.photos = el; }} className={s.folderIcon}><PixelIcon id="photos" size={56} /></span>
+                    <span ref={(el) => { iconEls.current.photos = el; }} className={s.folderIcon}><PixelIcon id="photos" size={44} /></span>
                     <span className={s.folderLabel}>photos</span>
                   </button>
                 );
@@ -537,7 +532,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
               if (id === 'htmaa') {
                 return (
                   <a key={id} className={s.folder} href="https://htmaa.clairebookworm.com/" target="_blank" rel="noreferrer" aria-label="how to make (almost) anything — my fab class site, opens in a new tab" title="how to make (almost) anything" style={{ textDecoration: 'none' }}>
-                    <span className={s.folderIcon}><PixelIcon id="htmaa" size={56} /></span>
+                    <span className={s.folderIcon}><PixelIcon id="htmaa" size={44} /></span>
                     <span className={s.folderLabel}>htmaa ↗</span>
                   </a>
                 );
@@ -546,7 +541,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
               if (!a) return null;
               return (
                 <button key={id} type="button" className={s.folder} onClick={() => launch(id)} aria-label={`open ${a.label}`}>
-                  <span ref={(el) => { iconEls.current[id] = el; }} className={s.folderIcon}>{moreById(id) ? <DeskIcon app={a} /> : <PixelIcon id={id} size={56} />}</span>
+                  <span ref={(el) => { iconEls.current[id] = el; }} className={s.folderIcon}>{moreById(id) ? <DeskIcon app={a} size={44} /> : <PixelIcon id={id} size={44} />}</span>
                   <span className={s.folderLabel}>{a.label}</span>
                 </button>
               );
@@ -588,24 +583,19 @@ export default function Desktop({ os, route, path, party, setParty }) {
         {/* DOCK */}
         <div className={s.dockWrap}>
           <nav className={`${s.dock} ${s.glass}`} aria-label="apps">
-            {DOCK_APPS.map((a) => (
-              <button key={a.id} type="button" className={s.dockBtn} onClick={() => launch(a.id)} aria-label={`open ${a.label}`}>
-                <span ref={(el) => { iconEls.current[a.id] = el; }} className={`${s.dockIcon} ${bounce === a.id ? s.bounce : ''}`}>
-                  <AppIcon app={a} size={52} />
-                </span>
-                <span className={s.dockLabel}>{a.label}</span>
-                <span className={s.dot} style={{ opacity: live.some((w) => w.id === a.id) ? 1 : 0 }} />
-              </button>
-            ))}
-            {moreById('spotify') ? (
-              <button type="button" className={s.dockBtn} onClick={() => launch('spotify')} aria-label="open spotify">
-                <span ref={(el) => { iconEls.current.spotify = el; }} className={`${s.dockIcon} ${bounce === 'spotify' ? s.bounce : ''}`}>
-                  <MoreIcon app={moreById('spotify')} size={52} />
-                </span>
-                <span className={s.dockLabel}>spotify</span>
-                <span className={s.dot} style={{ opacity: live.some((w) => w.id === 'spotify') ? 1 : 0 }} />
-              </button>
-            ) : null}
+            {DESK_DOCK.map((id) => {
+              const a = appById(id) || moreById(id) || SYS[id];
+              if (!a) return null;
+              return (
+                <button key={id} type="button" className={s.dockBtn} onClick={() => launch(id)} aria-label={`open ${a.label}`}>
+                  <span ref={(el) => { iconEls.current[id] = el; }} className={`${s.dockIcon} ${bounce === id ? s.bounce : ''}`}>
+                    {moreById(id) ? <MoreIcon app={a} size={52} /> : <AppIcon app={a} size={52} />}
+                  </span>
+                  <span className={s.dockLabel}>{a.label}</span>
+                  <span className={s.dot} style={{ opacity: live.some((w) => w.id === id) ? 1 : 0 }} />
+                </button>
+              );
+            })}
             <span className={s.dockSep} aria-hidden="true" />
             <button type="button" className={s.dockBtn} onClick={() => setPad(true)} aria-label="more apps (launchpad)">
               <span className={s.dockIcon}><LaunchpadIcon size={52} /></span>
