@@ -4,7 +4,6 @@ Book jackets are cached from the Open Library Covers API. Album artwork is cache
 
 To refresh missing artwork, run `python3 scripts/fetch-table-art.py`. Existing matches are preserved. This is a build-time maintenance script; visitors do not trigger catalog searches.
 
-`oak-table.png` was generated with the built-in image-generation tool for this prototype. Prompt: Photorealistic warm medium oak library table surface, top-down orthographic, fine horizontal grain, satin matte finish, diffuse daylight, subtle wear; no objects, text, borders, room, or vignette. It is only a background texture; all real jacket images come from the catalogs above.
 
 The current backdrop, `walnut-table.jpg`, is a walnut tabletop photograph from [Kanademono](https://kanademono.design/products/dsk-k30-lft2). It is displayed once, with `cover` sizing, on the stationary viewport rather than the zoomable collection.
 
@@ -15,3 +14,5 @@ All 33 album sleeves now have matched artwork. `scripts/complete-album-art.py` r
 The optional library view uses the same real cover images. Its typographic spines are styled with colors sampled from those jackets (`lib/book-spine-colors.json`), with contrasting title lettering; they are not photographs of the physical spines. Hovering a spine reveals the actual cached front cover.
 
 `book-thief-preferred.png` is the exact domino-cover image supplied by Claire, used in both views. The library's record holder and playlist player reuse the existing album artwork and playlist links; the player opens Spotify and does not simulate audio playback.
+
+Space Grotesk is self-hosted for this page; its SIL Open Font License is included in `space-grotesk-LICENSE.txt`.

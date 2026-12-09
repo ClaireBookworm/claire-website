@@ -1,30 +1,29 @@
 import Head from 'next/head';
-import MenuBar from '../components/claireos/MenuBar';
+import Link from 'next/link';
 import RecsRoom from '../components/claireos/RecsRoom';
-import { useSkin } from '../components/claireos/SkinContext';
+import styles from '../components/claireos/RecsPage.module.css';
 
 export default function Recommendations({ recommendations }) {
-  const { dark } = useSkin();
-  return (
-    <>
-      <Head>
-        <title>recs, claire wang</title>
-        <meta property="og:title" content="recommendations — claire wang" />
-      </Head>
-      <div style={{ position: 'fixed', inset: 0, backgroundColor: '#0c63ff', backgroundImage: 'radial-gradient(rgba(255,255,255,.12) 1px, transparent 1.5px)', backgroundSize: '20px 20px', fontFamily: "'Space Grotesk',system-ui,sans-serif", overflowY: 'auto', overflowX: 'hidden' }}>
-        <MenuBar dark={false} rightLabel="recs/" />
-        <div style={{ padding: 0, display: 'flex', justifyContent: 'center' }}>
-          <RecsRoom data={recommendations} dark={dark} />
-        </div>
-      </div>
-    </>
-  );
+  return <>
+    <Head>
+      <title>recs, claire wang</title>
+      <meta name="description" content="Books, records, playlists, films, and things worth keeping around. Browse Claire’s reading table and library." />
+      <meta property="og:title" content="recommendations — claire wang" />
+      <link rel="canonical" href="https://clairebookworm.com/recs" />
+    </Head>
+    <nav className={styles.navigation} aria-label="Site navigation">
+      <Link className={styles.name} href="/">clairebookworm</Link>
+      <Link href="/">← home</Link>
+      <Link href="/gallery">projects</Link>
+      <Link href="/recs" aria-current="page">recs</Link>
+    </nav>
+    <RecsRoom data={recommendations} />
+  </>;
 }
 
 export async function getStaticProps() {
   const fs = require('fs');
   const path = require('path');
-  const filePath = path.join(process.cwd(), 'lib', 'recommendations.json');
-  const recommendations = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  const recommendations = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'lib', 'recommendations.json'), 'utf8'));
   return { props: { recommendations } };
 }
