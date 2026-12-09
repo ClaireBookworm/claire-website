@@ -1295,3 +1295,4 @@ body:has(.radio-page) {
 .cos-spot-sub { flex: none; font-size: 12px; color: rgba(201, 214, 255, .55); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cos-spot-row.on .cos-spot-sub, .cos-spot-row.on .cos-spot-snip { color: rgba(255, 255, 255, .85); }
 .cos-spot-hint, .cos-spot-empty { padding: 10px 20px 14px; font-size: 12.5px; color: rgba(201, 214, 255, .55); border-top: 1px solid rgba(143, 166, 227, .14); }
+@keyframes cosPop { from { opacity: 0; transform: translateY(-4px) scale(.97); } }

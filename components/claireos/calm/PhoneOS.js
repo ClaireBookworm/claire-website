@@ -204,8 +204,8 @@ export default function PhoneOS({ os, route, path, light, setLight }) {
       <div className={`${p.home} ${!unlocked ? p.homeLocked : ''} ${app && !closing ? p.homeBehind : ''}`} aria-hidden={!unlocked || !!app}>
         <div className={p.status}>
           <span className={p.statusTime} suppressHydrationWarning>{time}</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <button type="button" className={p.press} onClick={() => setLight(!light)} style={{ border: 0, background: 'none', color: 'inherit', font: 'inherit', fontSize: 15, padding: '6px 2px', cursor: 'pointer', opacity: 0.9 }} aria-label={light ? 'dark mode' : 'light mode'} aria-pressed={light}><Ico name={light ? 'moon' : 'sun'} size={15} /></button>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+            <button type="button" className={p.press} onClick={() => setLight(!light)} style={{ border: 0, background: 'none', color: 'inherit', font: 'inherit', fontSize: 15, padding: '6px 1px', cursor: 'pointer', opacity: 0.9 }} aria-label={light ? 'dark mode' : 'light mode'} aria-pressed={light}><Ico name={light ? 'moon' : 'sun'} size={12} /></button>
             <button type="button" className={p.press} onClick={logout} style={{ border: 0, background: 'none', color: 'inherit', font: 'inherit', fontSize: 13.5, padding: '6px 2px', cursor: 'pointer', opacity: 0.9 }} aria-label="log out (back to the lock screen)"><span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Ico name="power" size={13} weight={2.4} />log out</span></button>
           </span>
         </div>

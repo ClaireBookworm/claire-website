@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Ico } from './glyphs';
+import { GroupPfp, LetterPfp, membersOf } from './pfp';
 import { PixelIcon } from './pixelIcons';
 import { Avatar, READING, LINKS } from './apps';
 import { PEOPLE } from '../../../lib/moreApps';
@@ -248,36 +249,31 @@ export function SafariWindow({ posts, onOpenPost }) {
 }
 
 /* ---------- messages, mac layout ---------- */
-function Avatar44({ x, size = 40 }) {
-  if (x.group || x.gc) {
-    const s = size * 0.62;
-    const dot = { position: 'absolute', width: s, height: s, borderRadius: '50%', background: 'linear-gradient(180deg,#a5a9b4,#858a96)' };
-    return <span style={{ width: size, height: size, position: 'relative', flex: 'none' }}><span style={{ ...dot, left: 0, top: 0 }} /><span style={{ ...dot, right: 0, bottom: 0, border: '2px solid #fff' }} /></span>;
-  }
+function Avatar44({ x, size = 40, ring }) {
+  if (x.group || x.gc) return <GroupPfp x={x} size={size} ring={ring} />;
   return <span style={{ width: size, height: size, borderRadius: '50%', flex: 'none', background: `linear-gradient(180deg, ${x.c[0]}, ${x.c[1]})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: x.emoji ? size * 0.5 : size * 0.38, fontWeight: 600, color: 'rgba(0,0,0,.5)' }}>{x.emoji || x.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</span>;
 }
 export function MacMessages() {
   const all = [...PEOPLE.filter((x) => !x.group), ...PEOPLE.filter((x) => x.group)];
   const [sel, setSelRaw] = useState(PEOPLE.find((x) => x.url) || PEOPLE[0]);
-  const [roster, setRoster] = useState(false); // a group chat's member list, like the dropdown under a gc's name
-  const setSel = (x) => { setSelRaw(x); setRoster(false); };
+  const setSel = setSelRaw;
   const isGroup = sel.group || sel.gc;
-  const members = (sel.members || '').split(',').map((m) => m.trim()).filter(Boolean);
+  const members = membersOf(sel);
   return (
     <div style={{ display: 'flex', height: '100%', fontFamily: mac.sans, color: mac.ink, background: '#fff' }}>
       <div style={{ width: 'min(420px, 52%)', flex: 'none', background: mac.side, borderRight: `1px solid ${mac.line}`, display: 'flex', flexDirection: 'column' }}>
-        <div style={{ padding: '10px 12px 6px' }}><div style={{ background: '#e6e5ec', borderRadius: 8, padding: '5px 10px', fontSize: 13, color: mac.sub }}>⌕ Search</div></div>
+        <div style={{ padding: '10px 12px 6px' }}><div style={{ background: '#e6e5ec', borderRadius: 8, padding: '5px 10px', fontSize: 13, color: mac.sub, display: 'flex', alignItems: 'center', gap: 5 }}><Ico name="search" size={13} />Search</div></div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4, padding: '6px 8px 10px' }}>
           {PEOPLE.filter((x) => x.group).map((g) => (
             <button key={g.name} type="button" onClick={() => setSel(g)} style={{ border: 0, background: sel === g ? '#dfe3f3' : 'none', borderRadius: 10, padding: '6px 2px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, cursor: 'pointer', font: 'inherit', color: mac.ink }}>
-              <Avatar44 x={g} size={38} /><span style={{ fontSize: 10.5, lineHeight: 1.15, textAlign: 'center' }}>{g.name}</span>
+              <Avatar44 x={g} size={38} ring={sel === g ? '#dfe3f3' : mac.side} /><span style={{ fontSize: 10.5, lineHeight: 1.15, textAlign: 'center' }}>{g.name}</span>
             </button>
           ))}
         </div>
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {all.filter((x) => !x.group).map((x) => (
             <button key={x.name} type="button" onClick={() => setSel(x)} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', border: 0, font: 'inherit', textAlign: 'left', padding: '7px 12px', cursor: 'pointer', background: sel === x ? mac.blue : 'none', color: sel === x ? '#fff' : mac.ink }}>
-              <Avatar44 x={x} size={36} />
+              <Avatar44 x={x} size={36} ring={sel === x ? mac.blue : mac.side} />
               <span style={{ minWidth: 0 }}>
                 <span style={{ display: 'block', fontWeight: 600, fontSize: 13.5 }}>{x.name}</span>
                 <span style={{ display: 'block', fontSize: 12, opacity: 0.7, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.url ? domain(x.url) : x.members || ' '}</span>
@@ -289,17 +285,15 @@ export function MacMessages() {
       </div>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <div style={{ borderBottom: `1px solid ${mac.line}` }}>
-          <button type="button" onClick={() => isGroup && setRoster((v) => !v)} aria-expanded={isGroup ? roster : undefined}
-            style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, width: '100%', border: 0, background: 'none', font: 'inherit', color: mac.ink, padding: '10px 16px 8px', cursor: isGroup ? 'pointer' : 'default' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '10px 16px 10px' }}>
             <Avatar44 x={sel} size={34} />
-            <span style={{ fontWeight: 600, fontSize: 13 }}>{sel.name}{isGroup ? <Ico name={roster ? 'up' : 'right'} size={11} weight={2.6} style={{ display: 'inline-block', verticalAlign: '-1px', marginLeft: 4, color: mac.sub }} /> : null}</span>
-            {isGroup ? <span style={{ fontSize: 11.5, color: mac.sub }}>{members.length} people</span> : null}
-          </button>
-          {isGroup && roster ? (
-            <div style={{ padding: '2px 16px 12px', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
-              {members.map((m) => <span key={m} style={{ fontSize: 12.5, background: '#efeff4', borderRadius: 999, padding: '3px 10px' }}>{m}</span>)}
-            </div>
-          ) : null}
+            <span style={{ fontWeight: 600, fontSize: 13 }}>{sel.name}</span>
+            {isGroup ? (
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 10px', marginTop: 4 }}>
+                {members.map((m) => <span key={m} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: mac.sub }}><LetterPfp name={m} size={16} />{m}</span>)}
+              </div>
+            ) : null}
+          </div>
         </div>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
           {sel.url ? (

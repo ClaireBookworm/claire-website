@@ -506,6 +506,20 @@ export default function Desktop({ os, route, path, light, setLight }) {
                   ) : null}
                 </span>
               </div>
+              <div className={s.glanceRow} style={{ alignItems: 'flex-start' }}>
+                <span className={s.glanceKey}>webring</span>
+                {/* overengineeRING's own embed (prev/next are computed on their server), recolored to the column */}
+                <iframe
+                  className={s.ringFrame}
+                  src={`https://overengineering.kognise.dev/embed/claire?${light
+                    ? 'text_color=%236b6385&link_color=%23d0703e&on_link_color=%23f4f0e6'
+                    : 'text_color=%23a9b2cf&link_color=%23ffb38a&on_link_color=%230b1530'}&border_color=transparent&font_size=13px`}
+                  title="overengineeRING webring"
+                  width="330"
+                  height="80"
+                  frameBorder="0"
+                />
+              </div>
             </div>
           </div>
         ) : null}
@@ -611,18 +625,6 @@ export default function Desktop({ os, route, path, light, setLight }) {
               <span className={s.dot} style={{ opacity: live.some((w) => w.id === 'trash') ? 1 : 0 }} />
             </button>
           </nav>
-        </div>
-        {/* WEBRING: the overengineeRING embed, in the bottom-right corner */}
-        <div className={`${s.ring} ${s.glass}`}>
-          <iframe
-            src={`https://overengineering.kognise.dev/embed/claire?${light
-              ? 'text_color=%236b6385&link_color=%23d0703e&on_link_color=%23fffaf0'
-              : 'text_color=%238fa6e3&link_color=%23ffb38a&on_link_color=%230b1530'}&border_color=transparent&font_size=11.5px`}
-            title="overengineeRING webring"
-            width="296"
-            height="80"
-            frameBorder="0"
-          />
         </div>
         <Launchpad open={pad} onClose={() => setPad(false)} onOpen={(id) => { setPad(false); launch(id); }} />
         {spot ? <Spotlight open={spot} onClose={() => setSpot(false)} posts={posts} notes={notes} onApp={(id) => launch(id)} onRoute={(u) => router.push(u, undefined, { scroll: false })} /> : null}

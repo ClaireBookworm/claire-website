@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Ico } from './glyphs';
+import { GroupPfp, MemberPopup } from './pfp';
 import { ON_REPEAT } from './apps';
 import { useListening, listenLabel } from './useListening';
 import { MacMessages } from './macapps';
@@ -295,21 +296,9 @@ function LyftMini() {
 }
 
 /* ---------- messages-style: her fab people (names only for now) ---------- */
-function Initials({ name, size = 46 }) {
-  const ini = name.replace(/[^a-zA-Z &]/g, '').split(/\s|&/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-  return <span style={{ width: size, height: size, borderRadius: '50%', flex: 'none', background: 'linear-gradient(180deg,#a5a9b4,#858a96)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: size * 0.38 }}>{ini}</span>;
-}
-function GroupAvatar({ size = 46 }) {
-  const s = size * 0.6;
-  return (
-    <span style={{ width: size, height: size, position: 'relative', flex: 'none' }}>
-      <span style={{ position: 'absolute', left: 0, top: 0 }}><Initials name="·" size={s} /></span>
-      <span style={{ position: 'absolute', right: 0, bottom: 0, border: '2px solid #fff', borderRadius: '50%' }}><Initials name="·" size={s} /></span>
-    </span>
-  );
-}
 const domainOf = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 function MessagesMini({ wide }) {
+  const [pop, setPop] = useState(null); // which group's member list is open
   if (wide) return <MacMessages />; // desktop window: the mac layout
   const pinned = PEOPLE.filter((x) => x.group);
   const rest = PEOPLE.filter((x) => !x.group);
@@ -317,19 +306,22 @@ function MessagesMini({ wide }) {
   return (
     <div style={{ background: '#fff', color: '#000', padding: '0 16px 18px' }}>
       <div style={{ fontWeight: 800, fontSize: 32, letterSpacing: '-.02em', margin: '4px 0 8px' }}>Messages</div>
-      <div style={{ background: '#eeeef0', borderRadius: 10, padding: '8px 12px', color: '#8e8e93', fontSize: 15, marginBottom: 14 }}>🔍︎ Search</div>
+      <div style={{ background: '#eeeef0', borderRadius: 10, padding: '8px 12px', color: '#8e8e93', fontSize: 15, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6 }}><Ico name="search" size={15} />Search</div>
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${pinned.length}, 1fr)`, gap: 6, marginBottom: 10 }}>
-        {pinned.map((g) => (
-          <div key={g.name} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-            <GroupAvatar size={58} />
-            <span style={{ fontSize: 12, color: '#3c3c43', textAlign: 'center', lineHeight: 1.2 }}>{g.name}</span>
-          </div>
+        {pinned.map((g, i) => (
+          <span key={g.name} style={{ position: 'relative' }}>
+            <button type="button" onClick={() => setPop(pop === g.name ? null : g.name)} aria-expanded={pop === g.name} style={{ width: '100%', border: 0, background: 'none', padding: 0, font: 'inherit', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+              <GroupPfp x={g} size={58} />
+              <span style={{ fontSize: 12, color: '#3c3c43', textAlign: 'center', lineHeight: 1.2 }}>{g.name}</span>
+            </button>
+            {pop === g.name ? <MemberPopup x={g} onClose={() => setPop(null)} align={i === 0 ? 'left' : i === pinned.length - 1 ? 'right' : 'center'} /> : null}
+          </span>
         ))}
       </div>
       {rest.map((x) => {
         const inner = (
           <>
-            {x.gc ? <GroupAvatar size={44} /> : (
+            {x.gc ? <GroupPfp x={x} size={44} /> : (
               <span style={{ width: 44, height: 44, borderRadius: '50%', flex: 'none', background: `linear-gradient(180deg, ${x.c[0]}, ${x.c[1]})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: x.emoji ? 23 : 17, fontWeight: 600, color: 'rgba(0,0,0,.5)' }} aria-hidden="true">
                 {x.emoji || x.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
               </span>
@@ -341,9 +333,14 @@ function MessagesMini({ wide }) {
             </span>
           </>
         );
-        return x.url
-          ? <a key={x.name} href={x.url} target="_blank" rel="noreferrer" style={row} aria-label={`${x.name}'s website, ${domainOf(x.url)}`}>{inner}</a>
-          : <div key={x.name} style={row}>{inner}</div>;
+        if (x.url) return <a key={x.name} href={x.url} target="_blank" rel="noreferrer" style={row} aria-label={`${x.name}'s website, ${domainOf(x.url)}`}>{inner}</a>;
+        if (x.gc) return (
+          <span key={x.name} style={{ position: 'relative', display: 'block' }}>
+            <button type="button" onClick={() => setPop(pop === x.name ? null : x.name)} aria-expanded={pop === x.name} style={{ ...row, width: '100%', border: 0, background: 'none', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>{inner}</button>
+            {pop === x.name ? <MemberPopup x={x} onClose={() => setPop(null)} align="left" /> : null}
+          </span>
+        );
+        return <div key={x.name} style={row}>{inner}</div>;
       })}
       {/* colors passed as query params (the ring's own override), so the embed on my old site keeps its white-on-dark config */}
       <iframe src="https://overengineering.kognise.dev/embed/claire?text_color=%238e8e93&border_color=transparent&link_color=%230a7cff&on_link_color=%23ffffff" title="overengineeRING embed" width="100%" height="100" frameBorder="0" style={{ userSelect: 'none', display: 'block', marginTop: 16, border: 0 }} />

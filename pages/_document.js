@@ -13,6 +13,10 @@ export default function Document() {
         <link rel="stylesheet" href={FONTS} />
       </Head>
       <body>
+        {/* the webring's health check reads the raw html for its embed url, and the os renders
+            client-side, so this server-rendered copy is what keeps claire listed on the ring
+            (and gives no-js visitors the ring too) */}
+        <noscript><iframe src="https://overengineering.kognise.dev/embed/claire" title="overengineeRING webring" width="320" height="80" style={{ border: 0 }} /></noscript>
         <Main />
         <NextScript />
       </body>

@@ -246,6 +246,8 @@ button.popRow:hover {
   text-decoration-color: rgba(255, 255, 255, 0.35);
   text-underline-offset: 3px;
 }
+/* the embed pads itself 20px on every side; pull it back so its first line sits on the row */
+.ringFrame { display: block; border: 0; margin: -18px 0 -22px -20px; flex: none; }
 .glanceLink:hover {
   text-decoration-color: #fff;
 }
@@ -422,22 +424,6 @@ button.popRow:hover {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-
-.ring {
-  position: absolute;
-  right: 16px;
-  bottom: 14px;
-  z-index: 5;
-  border-radius: 14px;
-  background: rgba(11, 21, 48, 0.55);
-  border-color: rgba(143, 166, 227, 0.22);
-  overflow: hidden;
-  line-height: 0;
-}
-.ring iframe { display: block; border: 0; color-scheme: normal; }
-/* the dock needs the room on narrower screens */
-@media (max-width: 1260px) { .ring { display: none; } }
-.dayMode .ring { background: rgba(250, 247, 240, 0.6); border-color: rgba(42, 36, 64, 0.12); }
 
 /* ---------- dock ---------- */
 .dockWrap {
