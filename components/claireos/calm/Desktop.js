@@ -27,7 +27,7 @@ export const URL_APPS = { writing: '/writing', notes: '/notes', projects: '/gall
 const SIZES = {
   // about: x0.92 tall = 644, enough for the about text without scrolling down to 1280-wide screens
   about: [640, 700], projects: [920, 640], writing: [980, 680], notes: [920, 660],
-  radio: [480, 320], recs: [480, 330], terminal: [600, 420], contact: [460, 320], photos: [860, 640],
+  radio: [800, 600], recs: [480, 330], terminal: [600, 420], contact: [460, 320], photos: [860, 640],
   // more apps open as windows too, phone-shaped except claude (desktop layout)
   aboutos: [470, 560], trash: [760, 480], downloads: [760, 480], safari: [820, 600],
   claudeapp: [920, 660], spotify: [460, 680], messages: [820, 560], films: [460, 680], beli: [440, 660], flights: [460, 660], polytopia: [460, 620], rides: [420, 660], vault: [400, 460], calendar: [460, 640],
@@ -577,7 +577,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
                 </div>
                 <span className={s.winTitle}>{title(w)}</span>
               </div>
-              <div className={s.winBody} style={{ flex: 1, minHeight: 0, overflowY: docApp || ['terminal', 'claudeapp', 'messages', 'trash', 'downloads', 'safari'].includes(w.id) ? 'hidden' : 'auto' }}>
+              <div className={s.winBody} style={{ flex: 1, minHeight: 0, overflowY: docApp || ['terminal', 'claudeapp', 'messages', 'trash', 'downloads', 'safari', 'radio'].includes(w.id) ? 'hidden' : 'auto' }}>
                 {body(w)}
               </div>
               {['t', 'r', 'b', 'l', 'tl', 'tr', 'bl', 'br'].map((k) => (

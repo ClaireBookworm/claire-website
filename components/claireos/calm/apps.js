@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { PixelIcon, NIGHT } from './pixelIcons';
+
+const RadioApp = dynamic(() => import('./RadioApp'), { ssr: false });
 
 // Everything the OS can open, in one place. The desktop renders these inside
 // a window (WindowBody); the phone renders them as iOS-style pages (PhoneBody).
@@ -231,15 +234,7 @@ export function WindowBody({ id, posts, notes, actions }) {
       </div>
     );
   }
-  if (id === 'radio') {
-    return (
-      <div style={{ padding: '30px 28px', textAlign: 'center' }}>
-        <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 34 }}>{RADIO.name}</div>
-        <div style={{ fontSize: 15, color: '#5b4f72', marginTop: 6 }}>my weekly radio show · {RADIO.when}</div>
-        <a href="/radio" style={{ display: 'inline-block', marginTop: 22, background: '#2f5bff', color: '#fff', textDecoration: 'none', padding: '12px 22px', borderRadius: 999, fontSize: 15 }}>launch the player →</a>
-      </div>
-    );
-  }
+  if (id === 'radio') return <RadioApp />;
   if (id === 'recs') {
     return (
       <div style={{ padding: '30px 28px', textAlign: 'center' }}>
@@ -338,6 +333,7 @@ export function PhoneBody({ id, posts, notes, actions }) {
       </div>
     );
   }
+  if (id === 'radio') return <RadioApp phone />;
   if (id === 'radio' || id === 'recs') {
     const radio = id === 'radio';
     return (

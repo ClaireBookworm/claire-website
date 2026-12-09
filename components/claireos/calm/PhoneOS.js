@@ -304,9 +304,9 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
 
       {/* APP — zooms out of its icon */}
       {cur ? (
-        <div className={`${p.app} ${closing ? p.appOut : ''}`} style={{ ...(more ? { background: themeOf(more).bg, color: themeOf(more).fg } : {}), '--ox': origin.x, '--oy': origin.y, animation: !animate && !closing ? 'none' : undefined, ...(appDrag ? { transform: `translateY(${appDrag * 0.6}px) scale(${Math.max(0.82, 1 + appDrag / 1400)})`, borderRadius: 28, transition: 'none' } : {}) }} role="dialog" aria-label={cur.title || cur.label} data-more={more ? 'yes' : undefined}>
+        <div className={`${p.app} ${closing ? p.appOut : ''}`} style={{ ...(more ? { background: themeOf(more).bg, color: themeOf(more).fg } : app === 'radio' ? { background: '#11151f', color: '#e6ecff' } : {}), '--ox': origin.x, '--oy': origin.y, animation: !animate && !closing ? 'none' : undefined, ...(appDrag ? { transform: `translateY(${appDrag * 0.6}px) scale(${Math.max(0.82, 1 + appDrag / 1400)})`, borderRadius: 28, transition: 'none' } : {}) }} role="dialog" aria-label={cur.title || cur.label} data-more={more ? 'yes' : undefined}>
           <div className={p.nav}>
-            <button type="button" className={p.back} onClick={back.go} style={more ? { color: themeOf(more).fg } : undefined}><span style={{ fontSize: 26, lineHeight: 1, marginTop: -2 }}>‹</span> {back.label}</button>
+            <button type="button" className={p.back} onClick={back.go} style={more ? { color: themeOf(more).fg } : app === 'radio' ? { color: '#8fc8ff' } : undefined}><span style={{ fontSize: 26, lineHeight: 1, marginTop: -2 }}>‹</span> {back.label}</button>
             {single || more ? null : <div className={p.largeTitle}>{cur.label}</div>}
           </div>
           <div className={p.appScroll} key={single && docs[app] ? docs[app].id : app}>
