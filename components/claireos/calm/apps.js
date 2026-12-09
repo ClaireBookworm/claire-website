@@ -72,40 +72,89 @@ const rowLink = { display: 'flex', alignItems: 'baseline', gap: 14, padding: '11
 const footLink = { display: 'inline-block', marginTop: 14, fontSize: 14, ...link };
 
 // ---------------- terminal: commands as buttons, typing still works ----------------
+const MAN = {
+  whoami: 'whoami: who runs this os.',
+  ls: 'ls: list the apps on this computer.',
+  open: 'open <app>: opens any app by name. try `open letterboxd` or `open radio`.',
+  cat: 'cat latest-post: the newest thing i wrote.',
+  cowsay: 'cowsay <words>: a cow says your words.',
+  mail: 'mail claire: my email.',
+  sudo: 'sudo: you are not in the sudoers file.',
+  clear: 'clear: clears the screen.',
+  fortune: 'fortune: a small piece of advice.',
+  neofetch: 'neofetch: system info, with a worm.',
+  claire: 'CLAIRE(1)\n  claire wang — neuro + cs @ MIT (on leave), thiel fellow, sf.\n  builds brain-computer interfaces, emulates worms, runs a radio show.\n  SEE ALSO: open about, open writing',
+};
+const FORTUNES = ['DFTBA!', 'go to the concert. you will not regret the concert.', 'write the bad first draft.', 'long drives fix most things.', 'the worm is always watching.', 'ask the dumb question.', 'dance with gusto.'];
+function cow(words) {
+  const t = words || 'moo';
+  const bar = '-'.repeat(t.length + 2);
+  return ` ${'_'.repeat(t.length + 2)}\n< ${t} >\n ${bar}\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )\\/\\\n                ||----w |\n                ||     ||`;
+}
+
 export function Terminal({ actions, posts, compact }) {
-  const [lines, setLines] = useState([{ t: 'sys', v: 'claire os — tap a command, or type one.' }]);
+  const [lines, setLines] = useState([{ t: 'sys', v: "claire os — tap a command, or type one. try 'help'." }]);
   const [cmd, setCmd] = useState('');
-  const out = (arr) => setLines((l) => [...l, ...arr].slice(-30));
+  const [hist, setHist] = useState([]);
+  const out = (arr) => setLines((l) => [...l, ...arr].slice(-40));
   const run = (raw) => {
     const line = (raw || '').trim();
     if (!line) return;
+    setHist((h) => [...h, line].slice(-50));
     const [c, ...rest] = line.split(/\s+/);
-    const arg = rest.join(' ').toLowerCase();
+    const argRaw = rest.join(' ');
+    const arg = argRaw.toLowerCase();
     const say = [{ t: 'in', v: `claire@os ~ % ${line}` }];
+    const o = (v) => say.push({ t: 'out', v });
+    const e = (v) => say.push({ t: 'err', v });
     switch (c.toLowerCase()) {
-      case 'whoami': say.push({ t: 'out', v: "hi ^-^. I'm claire! i'm making next-gen brain-computer interfaces that help us understand and work with the brain better! i also enjoy concerts, long drives, fancy jeans, and dancing with gusto." }); break;
-      case 'ls': say.push({ t: 'out', v: 'about  projects/  writing/  radio  recs/  notes/  photos/  contact' }); break;
+      case 'whoami': o("hi ^-^. I'm claire! i'm making next-gen brain-computer interfaces that help us understand and work with the brain better! i also enjoy concerts, long drives, fancy jeans, and dancing with gusto."); break;
+      case 'ls': o((actions.names || []).join('  ')); break;
+      case 'pwd': o('/Users/claire'); break;
+      case 'cd': o(arg ? `you're already where you need to be.` : '~'); break;
       case 'cat':
-        if (arg.startsWith('latest')) say.push({ t: 'out', v: posts && posts[0] ? `newest post: “${posts[0].title}”` : 'no posts yet' });
-        else say.push({ t: 'err', v: `cat: ${arg || '(nothing)'}: try 'cat latest-post'` });
+        if (arg.startsWith('latest')) o(posts && posts[0] ? `newest post: “${posts[0].title}”` : 'no posts yet');
+        else e(`cat: ${arg || '(nothing)'}: try 'cat latest-post'`);
         break;
-      case 'open':
-        if (appById(arg)) { say.push({ t: 'out', v: `opening ${arg}…` }); setTimeout(() => actions.open(arg), 250); }
-        else say.push({ t: 'err', v: `can't open '${arg}'. try: ${APPS.map((a) => a.id).join(', ')}` });
+      case 'open': {
+        const id = actions.resolve ? actions.resolve(arg) : (appById(arg) ? arg : null);
+        if (!arg) e('open what? try `open radio`');
+        else if (!id) e(`can't find an app called '${argRaw}'. try 'ls'.`);
+        else if (!actions.canOpen || actions.canOpen(id)) { o(`opening ${argRaw}…`); setTimeout(() => actions.open(id), 250); }
+        else e(`${argRaw} only lives on the desktop version.`);
         break;
-      case 'mail': case 'contact': case 'email': say.push({ t: 'out', v: EMAIL }); break;
-      case 'party': actions.party(true); say.push({ t: 'out', v: 'party mode on ✦' }); break;
-      case 'calm': actions.party(false); say.push({ t: 'out', v: 'calm mode on' }); break;
-      case 'bleachers': say.push({ t: 'out', v: '♫ BLEACHERS FOREVER ♫' }); break;
-      case 'sudo': say.push({ t: 'out', v: 'nice try ☺' }); break;
+      }
+      case 'mail': case 'contact': case 'email': o(EMAIL); break;
+      case 'cowsay': o(cow(argRaw)); break;
+      case 'cow': o(cow('moo')); break;
+      case 'man':
+        if (!arg) e('what manual page do you want? try `man claire`');
+        else o(MAN[arg] || `no manual entry for ${argRaw}`);
+        break;
+      case 'sudo': e(`claire is not in the sudoers file. this incident will be reported.`); break;
+      case 'rm': o(arg.includes('-rf') ? 'nice try. everything is still here ☺' : 'rm: i don’t delete things. check the trash.'); break;
+      case 'exit': case 'logout': case 'quit': o('there is no escape. (ok fine: close the window.)'); break;
+      case 'vim': case 'vi': case 'emacs': case 'nano': o(`you are now stuck in ${c.toLowerCase()} forever. (jk. :q)`); break;
+      case ':q': case ':wq': o('see? you got out.'); break;
+      case 'fortune': o(FORTUNES[Math.floor(Math.random() * FORTUNES.length)]); break;
+      case 'date': o(new Date().toString()); break;
+      case 'echo': o(argRaw); break;
+      case 'history': o(hist.length ? hist.map((h, i) => `${i + 1}  ${h}`).join('\n') : '(empty)'); break;
+      case 'uname': o('ClaireOS 2.0 "neurons" brain_x86 (one human brain, ~86 billion neurons)'); break;
+      case 'neofetch': o('    ~~@      claire@os\n   ~~~       os: claire os 2.0 neurons\n  ~~         shell: zsh-ish\n             reading: diaspora, greg egan\n             mood: DFTBA'); break;
+      case 'ping': o(`PING ${argRaw || 'claire'}: 64 bytes, time=0.1ms. they're here.`); break;
+      case 'hi': case 'hello': case 'hey': o('hi!! ^-^'); break;
+      case 'coffee': o('☕ brewing… cold brew takes 12 hours. try `open writing` meanwhile.'); break;
+      case 'bleachers': o('♫ BLEACHERS FOREVER ♫'); break;
+      case 'worm': o('~~~~@  hello'); break;
       case 'clear': setLines([]); return;
-      case 'help': say.push({ t: 'out', v: 'whoami · ls · cat latest-post · open <app> · mail claire · party · calm · clear' }); break;
-      default: say.push({ t: 'err', v: `command not found: ${c}` });
+      case 'help': o('whoami · ls · open <app> · cat latest-post · mail claire · cowsay <words> · man <cmd> · fortune · neofetch · clear'); break;
+      default: e(`command not found: ${c}`);
     }
     out(say);
   };
   const col = { in: '#9fd9ff', out: '#9cf0c8', sys: '#6a8f80', err: '#ff8a8a' };
-  const btns = ['whoami', 'ls', 'cat latest-post', 'open writing', 'mail claire', 'party'];
+  const btns = ['whoami', 'ls', 'open radio', 'cat latest-post', 'cowsay hi', 'mail claire'];
   return (
     <div style={{ background: '#110d1c', color: '#9cf0c8', fontFamily: "'VT323', monospace", fontSize: 18, padding: compact ? 14 : 16, borderRadius: compact ? 14 : 0, minHeight: compact ? 300 : 0, height: compact ? 'auto' : '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -114,7 +163,7 @@ export function Terminal({ actions, posts, compact }) {
         ))}
       </div>
       <div style={{ flex: 1, minHeight: compact ? 150 : 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', userSelect: 'text' }}>
-        {lines.slice(-14).map((l, i) => <div key={i} style={{ color: col[l.t], lineHeight: 1.25, whiteSpace: 'pre-wrap' }}>{l.v}</div>)}
+        {lines.slice(-24).map((l, i) => <div key={i} style={{ color: col[l.t], lineHeight: 1.25, whiteSpace: 'pre-wrap' }}>{l.v}</div>)}
       </div>
       <form onSubmit={(e) => { e.preventDefault(); const v = cmd; setCmd(''); run(v); }} style={{ display: 'flex', gap: 8, alignItems: 'center', borderTop: '1px solid #262038', paddingTop: 8 }}>
         <span style={{ color: '#ff6ec7' }}>claire@os ~ %</span>

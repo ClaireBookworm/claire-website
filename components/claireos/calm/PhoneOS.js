@@ -7,6 +7,7 @@ import { APPS, appById, AppIcon, PhoneBody, Avatar, NOW_LINE, READING, ABOUT_INT
 import { PixelIcon, NIGHT } from './pixelIcons';
 import LockPlayer from './LockPlayer';
 import { MORE_APPS, moreById, MorePreview, MoreIcon, themeOf } from './more';
+import { resolveApp, APP_NAMES, DESKTOP_ONLY } from './appNames';
 import { PhoneReader, ProjectsBody, PhotosBody } from './docs';
 import { URL_APPS } from './Desktop';
 import { useListening, listenLabel, fromLine } from './useListening';
@@ -77,6 +78,21 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
       setOrigin({ x: '50%', y: '60%' });
     }
   };
+
+  // the on-screen keyboard (terminal) shouldn't scroll the whole phone: keep the
+  // page pinned and size the phone to what's visible above the keyboard
+  useEffect(() => {
+    const vv = typeof window !== 'undefined' && window.visualViewport;
+    if (!vv) return undefined;
+    const fit = () => {
+      document.documentElement.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+      if (window.scrollY || vv.offsetTop) window.scrollTo(0, 0);
+    };
+    fit();
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); document.documentElement.style.removeProperty('--vvh'); };
+  }, []);
 
   const openAppAt = (id, el) => {
     setOriginFrom(el);
@@ -166,7 +182,7 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
   const more = app ? moreById(app) : null;
   const cur = app ? (appById(app) || more) : null;
   const single = route && route.single && route.app === app;
-  const actions = { open: (id) => openAppAt(id, null), party: setParty, feed: () => {} };
+  const actions = { open: (id) => openAppAt(id, null), resolve: resolveApp, names: APP_NAMES.filter((n) => !['safari', 'downloads', 'trash'].includes(n)), canOpen: (id) => !DESKTOP_ONLY.includes(id), feed: () => {} };
 
   const appBody = () => {
     if (app === 'writing') return <PhoneReader kind="writing" list={posts} doc={docs.writing} single={single} />;

@@ -10,6 +10,7 @@ import { Launchpad, LaunchpadIcon, moreById, MorePreview, MoreIcon, DeskIcon } f
 import { ReaderBody, ProjectsBody, PhotosBody } from './docs';
 import { PixelIcon } from './pixelIcons';
 import Spotlight from './Spotlight';
+import { resolveApp, APP_NAMES } from './appNames';
 import { AboutOS, TrashWindow, DownloadsWindow, SafariWindow } from './macapps';
 import { useListening, listenLabel, fromLine, ago } from './useListening';
 
@@ -290,7 +291,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
   const endOp = () => { op.current = null; setDragging(false); };
   const handles = (id, kind) => ({ onPointerDown: (e) => startOp(e, id, kind), onPointerMove: moveOp, onPointerUp: endOp, onPointerCancel: endOp });
 
-  const actions = { open: launch, party: setParty, feed: () => {} };
+  const actions = { open: launch, resolve: resolveApp, names: APP_NAMES, feed: () => {} };
   const getSpots = () => APPS.map((a) => iconCenter(a.id)).concat(wins.map((w) => ({ x: w.x + w.w / 2, y: w.y + 80 })));
 
   const time = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
