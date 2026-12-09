@@ -29,6 +29,9 @@ export const LINKS = [
   { label: 'spotify', href: 'https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s' },
   { label: 'goodreads', href: 'https://www.goodreads.com/clairebookworm' },
   { label: 'instagram', href: 'https://instagram.com/clairebookworm' },
+  { label: 'linkedin', href: 'https://www.linkedin.com/in/claire-bookworm/' },
+  { label: 'youtube', href: 'https://www.youtube.com/channel/UCxu_RGPnVSEke61ebevOJPA' },
+  { label: 'musicboard', href: 'https://musicboard.app/clairebookworm' },
 ];
 export const EMAIL = 'claire [at] angelhacks [dot] org';
 export const ON_REPEAT = [
