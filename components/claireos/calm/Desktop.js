@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import s from './calm.module.css';
-import VaporwaveBackdrop from '../VaporwaveBackdrop';
 import WormLayer from './WormLayer';
 import { IdleWorm, randomWormColor } from './Worm';
 import { APPS, appById, AppIcon, WindowBody, ON_REPEAT, RADIO, NOW_LINE, READING } from './apps';
@@ -62,7 +61,7 @@ function useViewport() {
   return vp;
 }
 
-export default function Desktop({ os, route, path, party, setParty }) {
+export default function Desktop({ os, route, path, light, setLight }) {
   const router = useRouter();
   const now = useNow(10000);
   const vp = useViewport();
@@ -88,7 +87,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
   const [menu, setMenu] = useState(null); // open menu-bar menu
   const [docs, setDocs] = useState({});
   const [dragging, setDragging] = useState(false);
-  // worm cursor on/off (remembered). Party mode still lives in the terminal.
+  // worm cursor on/off (remembered)
   const [wormOn, setWormOn] = useState(() => {
     try { return window.localStorage.getItem('claireos-worm') !== '0'; } catch (e) { return true; }
   });
@@ -358,7 +357,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
       { label: 'Show Desktop', off: !topWin, do: minimizeAll },
       '-',
       { label: 'Worm Cursor', check: wormOn, do: toggleWorm },
-      { label: 'Party Mode', check: party, do: () => setParty(!party) },
+      { label: 'Light Mode', check: light, do: () => setLight(!light) },
     ] },
     { key: 'go', label: 'Go', items: [
       { label: 'Writing', do: () => launch('writing') },
@@ -395,11 +394,9 @@ export default function Desktop({ os, route, path, party, setParty }) {
   };
 
   return (
-    <div className={s.root}>
+    <div className={`${s.root} ${light ? s.dayMode : ''}`}>
       <div className={`${s.desk} ${unlocked ? '' : s.deskLocked}`}>
-        {party ? <VaporwaveBackdrop titleSize="60px" /> : (
-          <div className={s.wall} aria-hidden="true" />
-        )}
+        <div className={s.wall} aria-hidden="true" />
 
         {/* MENU BAR */}
         <div className={s.menubar}>
@@ -480,19 +477,12 @@ export default function Desktop({ os, route, path, party, setParty }) {
           ) : null}
         </div>
 
-        {party ? (
-          <div className={s.marquee} aria-hidden="true">
-            <div className={s.marqueeTrack}>
-              {[0, 1].map((k) => <span key={k} style={{ paddingRight: 60 }}>{ON_REPEAT.map((t) => `♪ ${t.artist} — ${t.track}`).join('   ✦   ')}   ✦   </span>)}
-            </div>
-          </div>
-        ) : null}
 
         {/* GLANCE */}
         {glanceOn ? (
           <div className={s.glance}>
-            {party ? null : (<><div className={s.wordmark}>CLAIRE<br />OS</div><div className={s.kana}>クレア・オーエス</div></>)}
-            <div className={s.glanceRows} style={party ? { marginTop: 160 } : null}>
+            <div className={s.wordmark}>CLAIRE<br />OS</div><div className={s.kana}>クレア・オーエス</div>
+            <div className={s.glanceRows}>
               <div className={s.glanceRow}><span className={s.glanceKey}>now</span><span>{NOW_LINE}</span></div>
               {latest ? (
                 <div className={s.glanceRow}><span className={s.glanceKey}>wrote</span><button type="button" className={s.glanceLink} onClick={() => { pendingAnim.current = 'writing'; router.push(`/posts/${latest.id}`, undefined, { scroll: false }); }} style={{ fontFamily: "'Newsreader', serif", fontSize: 18 }}>“{latest.title}”</button></div>
@@ -518,7 +508,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
           </div>
         ) : null}
 
-        <div className={s.sticker} aria-hidden="true" style={{ top: party ? 72 : 60 }}>
+        <div className={s.sticker} aria-hidden="true" style={{ top: 60 }}>
           <div style={{ color: '#ffd27a', fontWeight: 700, fontSize: 19, letterSpacing: '.04em' }}>BLEACHERS</div>
           <div style={{ color: '#ff8fb8', fontSize: 10, letterSpacing: '.5em', marginTop: 3 }}>FOREVER</div>
         </div>
@@ -558,7 +548,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
 
         {/* WINDOWS */}
         {wins.map((w) => {
-          const cls = [s.win, party ? s.winParty : '', w.anim === 'none' ? s.winStill : '', w.leaving === 'close' ? s.winClose : '', w.leaving === 'min' ? s.winMin : '', w.id === topWin?.id ? '' : s.winBack, w.id === 'terminal' ? s.winDark : ''].join(' ');
+          const cls = [s.win, w.anim === 'none' ? s.winStill : '', w.leaving === 'close' ? s.winClose : '', w.leaving === 'min' ? s.winMin : '', w.id === topWin?.id ? '' : s.winBack, w.id === 'terminal' ? s.winDark : ''].join(' ');
           const docApp = ['writing', 'notes', 'projects', 'photos'].includes(w.id);
           return (
             <div

@@ -6,12 +6,12 @@ import PhoneOS from './PhoneOS';
 // moving between /, /writing, /posts/…, /notes, /gallery keeps your windows,
 // worm and lock state — the route only decides which window is in front.
 
-const PARTY_KEY = 'claireos-party';
+const LIGHT_KEY = 'claireos-light';
 const WALL = '#0b1530'; // shown for a frame before we know phone vs desktop
 
 export default function ClaireOS({ os, route, path }) {
   const [mode, setMode] = useState(null); // decided on the client
-  const [party, setPartyState] = useState(false);
+  const [light, setLightState] = useState(false); // light mode (View menu); dark is the default
   const [data, setData] = useState(os);
 
   useEffect(() => { if (os) setData(os); }, [os]);
@@ -31,17 +31,25 @@ export default function ClaireOS({ os, route, path }) {
     const touch = () => { try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
     const pick = () => setMode(window.innerWidth < 760 || (window.innerHeight < 500 && touch()) ? 'phone' : 'desktop');
     pick();
-    try { setPartyState(window.localStorage.getItem(PARTY_KEY) === '1'); } catch (e) { /* ignore */ }
+    try { setLightState(window.localStorage.getItem(LIGHT_KEY) === '1'); } catch (e) { /* ignore */ }
     window.addEventListener('resize', pick);
     return () => window.removeEventListener('resize', pick);
   }, []);
 
-  const setParty = (on) => {
-    setPartyState(on);
-    try { window.localStorage.setItem(PARTY_KEY, on ? '1' : '0'); } catch (e) { /* ignore */ }
+  const setLight = (on) => {
+    setLightState(on);
+    try { window.localStorage.setItem(LIGHT_KEY, on ? '1' : '0'); } catch (e) { /* ignore */ }
   };
+  // the page behind the os and safari's bars follow the theme
+  useEffect(() => {
+    const c = light ? '#f4f0e6' : WALL;
+    document.documentElement.style.backgroundColor = c;
+    document.body.style.backgroundColor = c;
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', c);
+  }, [light]);
 
-  const props = { os: data || { posts: [], notes: [] }, route: route || {}, path, party, setParty };
+  const props = { os: data || { posts: [], notes: [] }, route: route || {}, path, light, setLight };
   if (mode === 'phone') return <PhoneOS {...props} />;
   if (mode === 'desktop') return <Desktop {...props} />;
   return <div style={{ position: 'fixed', inset: 0, background: WALL }} />;

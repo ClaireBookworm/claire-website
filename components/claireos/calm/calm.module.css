@@ -888,3 +888,25 @@ button.popRow:hover {
   .login { padding-top: 10px; margin-bottom: 3.5vh; gap: 8px; }
   .avatar { width: 56px; height: 56px; }
 }
+
+/* ---------- light mode (View → Light Mode) ---------- */
+.dayMode .wall {
+  background: linear-gradient(rgba(244, 240, 230, 0.35), rgba(244, 240, 230, 0.35)), url('/wall/neurons-desk-light.png') center bottom / cover no-repeat, #f4f0e6;
+}
+.dayMode .menubar { background: rgba(250, 247, 240, 0.72); color: #2a2440; border-bottom-color: rgba(42, 36, 64, 0.08); }
+.dayMode .glance { color: #2a2440; text-shadow: 0 0 3px #f4f0e6, 0 0 8px #f4f0e6, 0 0 14px #f4f0e6; }
+.dayMode .wordmark { color: #2a2440; text-shadow: 5px 5px 0 #ffb38a; }
+.dayMode .kana { color: #6b6385; }
+.dayMode .glanceKey { color: #d0703e; }
+.dayMode .glanceLink { text-decoration-color: rgba(42, 36, 64, 0.3); }
+.dayMode .glanceLink:hover { text-decoration-color: #2a2440; }
+.dayMode .folder { color: #2a2440; }
+.dayMode .folder:hover, .dayMode .folder:focus-visible { background: rgba(42, 36, 64, 0.07); }
+.dayMode .folderLabel { text-shadow: 0 0 3px #f4f0e6, 0 0 6px #f4f0e6; }
+.dayMode .dock { background: rgba(250, 247, 240, 0.6); border-color: rgba(42, 36, 64, 0.12); }
+.dayMode .dockLabel { color: #2a2440; text-shadow: none; }
+.dayMode .dot { background: rgba(42, 36, 64, 0.7); }
+.dayMode .dockSep { background: rgba(42, 36, 64, 0.18); }
+.dayMode .sticker { background: #fffaf0; }
+.dayMode .sticker div:first-child { color: #c07a1e !important; }
+.dayMode .sticker div:last-child { color: #d2508a !important; }

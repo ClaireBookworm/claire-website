@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import p from './phone.module.css';
-import VaporwaveBackdrop from '../VaporwaveBackdrop';
 import { randomWormColor } from './Worm';
 import { APPS, appById, AppIcon, PhoneBody, Avatar, NOW_LINE, READING, ABOUT_INTRO, TILE_SHADOW } from './apps';
 import { PixelIcon, NIGHT } from './pixelIcons';
@@ -18,7 +17,7 @@ const PAGE1_MORE = ['messages', 'claudeapp']; // more-apps promoted to the first
 const PAGE2_APPS = ['terminal']; // os apps demoted to the second page
 const tile = () => undefined; // tiles are uniform navy now (AppIcon)
 
-export default function PhoneOS({ os, route, path, party, setParty }) {
+export default function PhoneOS({ os, route, path, light, setLight }) {
   const router = useRouter();
   const posts = os.posts || [];
   const notes = os.notes || [];
@@ -197,14 +196,17 @@ export default function PhoneOS({ os, route, path, party, setParty }) {
     : { label: 'home', go: closeApp };
 
   return (
-    <div ref={rootRef} className={p.phone} onPointerDown={onTap}>
-      {party ? <VaporwaveBackdrop titleSize="34px" /> : <div className={p.wall} aria-hidden="true" />}
+    <div ref={rootRef} className={`${p.phone} ${light ? p.dayMode : ''}`} onPointerDown={onTap}>
+      <div className={p.wall} aria-hidden="true" />
 
       {/* HOME */}
       <div className={`${p.home} ${!unlocked ? p.homeLocked : ''} ${app && !closing ? p.homeBehind : ''}`} aria-hidden={!unlocked || !!app}>
         <div className={p.status}>
           <span className={p.statusTime} suppressHydrationWarning>{time}</span>
-          <button type="button" className={p.press} onClick={logout} style={{ border: 0, background: 'none', color: '#fff', font: 'inherit', fontSize: 13.5, padding: '6px 2px', cursor: 'pointer', opacity: 0.9 }} aria-label="log out (back to the lock screen)">⏻ log out</button>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <button type="button" className={p.press} onClick={() => setLight(!light)} style={{ border: 0, background: 'none', color: 'inherit', font: 'inherit', fontSize: 15, padding: '6px 2px', cursor: 'pointer', opacity: 0.9 }} aria-label={light ? 'dark mode' : 'light mode'} aria-pressed={light}>{light ? '☾' : '☀︎'}</button>
+            <button type="button" className={p.press} onClick={logout} style={{ border: 0, background: 'none', color: 'inherit', font: 'inherit', fontSize: 13.5, padding: '6px 2px', cursor: 'pointer', opacity: 0.9 }} aria-label="log out (back to the lock screen)">⏻ log out</button>
+          </span>
         </div>
 
         {/* the listening "island" — tap to expand */}
