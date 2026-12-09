@@ -137,8 +137,51 @@ export const TrashWindow = ({ onApp }) => <Finder start="Trash" onApp={onApp} />
 export const DownloadsWindow = ({ onApp }) => <Finder start="Downloads" onApp={onApp} />;
 
 /* ---------- safari ---------- */
+const ago = (iso) => {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (!isFinite(s)) return '';
+  if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`;
+  if (s < 7200) return '1 hour ago';
+  if (s < 86400) return `${Math.round(s / 3600)} hours ago`;
+  if (s < 86400 * 2) return '1 day ago';
+  if (s < 86400 * 14) return `${Math.round(s / 86400)} days ago`;
+  return `${Math.round(s / (86400 * 7))} weeks ago`;
+};
+// curius.app's own look: warm paper, lora titles, quiet grey meta, highlights as quotes
+const cu = { bg: '#fbf9f4', ink: '#2c2a26', sub: '#8a857a', line: '#ebe6db', accent: '#6a8f5a', serif: "Lora, 'Newsreader', Georgia, serif" };
+function CuriusPage() {
+  const [links, setLinks] = useState(null);
+  useEffect(() => {
+    fetch('/api/curius').then((r) => r.json()).then((d) => setLinks(d.links || [])).catch(() => setLinks([]));
+  }, []);
+  return (
+    <div style={{ background: cu.bg, minHeight: '100%', color: cu.ink }}>
+      <div style={{ maxWidth: 640, margin: '0 auto', padding: '26px 28px 40px' }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+          <span style={{ fontFamily: cu.serif, fontSize: 26 }}>Claire Wang</span>
+          <span style={{ fontSize: 13, color: cu.sub }}>· what i’ve been reading</span>
+        </div>
+        <div style={{ display: 'flex', gap: 16, fontSize: 13, color: cu.sub, margin: '10px 0 14px', borderBottom: `1px solid ${cu.line}`, paddingBottom: 10 }}>
+          <span style={{ color: cu.ink, fontWeight: 600 }}>Pages</span><span>Notes</span><span>Favorites</span><span>To Read</span>
+        </div>
+        {links == null ? <div style={{ color: cu.sub, fontSize: 14, padding: '20px 0' }}>loading curius…</div> : null}
+        {links && links.length === 0 ? <div style={{ color: cu.sub, fontSize: 14, padding: '20px 0' }}>couldn’t reach curius right now. <a href="https://curius.app/claire-wang" target="_blank" rel="noreferrer" style={{ color: cu.accent }}>open it directly ↗</a></div> : null}
+        {(links || []).map((l) => (
+          <div key={l.url + l.at} style={{ padding: '12px 0', borderBottom: `1px solid ${cu.line}` }}>
+            <a href={l.url} target="_blank" rel="noreferrer" style={{ fontFamily: cu.serif, fontSize: 16.5, lineHeight: 1.35, color: cu.ink, textDecoration: 'none' }}>{l.title}</a>
+            <div style={{ fontSize: 12.5, color: cu.sub, marginTop: 3 }}>{domain(l.url).split('/')[0].replace(/^www\./, '')} · {ago(l.at)}{l.count ? ` · ${l.count} highlight${l.count > 1 ? 's' : ''}` : ''}</div>
+            {l.highlights.map((h) => <div key={h} style={{ marginTop: 6, borderLeft: `3px solid #e8d9a8`, padding: '1px 0 1px 10px', fontSize: 13.5, lineHeight: 1.45, color: '#55514a' }}>{h}</div>)}
+          </div>
+        ))}
+        <a href="https://curius.app/claire-wang" target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 16, fontSize: 13, color: cu.accent }}>see everything on curius ↗</a>
+      </div>
+    </div>
+  );
+}
+
 export function SafariWindow({ posts, onOpenPost }) {
   const [url, setUrl] = useState('');
+  const [tab, setTab] = useState('curius');
   const friends = PEOPLE.filter((x) => x.url);
   const mine = [{ name: 'htmaa', url: 'https://htmaa.clairebookworm.com/' }, ...LINKS.map((l) => ({ name: l.label, url: l.href }))];
   const go = (e) => {
@@ -153,27 +196,37 @@ export function SafariWindow({ posts, onOpenPost }) {
       <span style={{ display: 'block', fontSize: 11.5, marginTop: 5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.name}</span>
     </a>
   );
+  const tabs = [['curius', 'curius.app/claire-wang'], ['start', 'Favorites']];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', fontFamily: mac.sans, color: mac.ink, background: '#f6f6f9' }}>
-      <form onSubmit={go} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 14px', background: '#ecebf1', borderBottom: `1px solid ${mac.line}` }}>
+      <form onSubmit={go} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 14px', background: '#ecebf1' }}>
         <span style={{ color: mac.sub, fontSize: 16, letterSpacing: 4 }}>‹ ›</span>
-        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Search or enter website name" aria-label="address bar" style={{ flex: 1, border: 0, borderRadius: 8, padding: '6px 12px', font: 'inherit', fontSize: 13, background: '#fff', textAlign: 'center', outline: 'none' }} />
+        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder={tab === 'curius' ? 'curius.app/claire-wang' : 'Search or enter website name'} aria-label="address bar" style={{ flex: 1, border: 0, borderRadius: 8, padding: '6px 12px', font: 'inherit', fontSize: 13, background: '#fff', textAlign: 'center', outline: 'none' }} />
         <span style={{ color: mac.sub, fontSize: 14 }}>⤴︎</span>
       </form>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '22px 30px' }}>
-        <div style={{ fontWeight: 700, fontSize: 18 }}>Favorites</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px 6px', marginTop: 12 }}>{friends.map(tile)}</div>
-        <div style={{ fontWeight: 700, fontSize: 18, marginTop: 24 }}>Mine</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px 6px', marginTop: 12 }}>{mine.map(tile)}</div>
-        <div style={{ fontWeight: 700, fontSize: 18, marginTop: 24 }}>Reading List</div>
-        <div style={{ marginTop: 8, background: '#fff', borderRadius: 12, overflow: 'hidden', border: `1px solid ${mac.line}` }}>
-          <div style={{ padding: '10px 14px', borderBottom: `1px solid ${mac.line}`, fontSize: 13.5 }}><b style={{ fontWeight: 600 }}>{READING.title}</b> <span style={{ color: mac.sub }}>· {READING.author} · reading now</span></div>
-          {(posts || []).slice(0, 3).map((p) => (
-            <button key={p.id} type="button" onClick={() => onOpenPost(p.id)} style={{ display: 'flex', width: '100%', textAlign: 'left', border: 0, borderBottom: `1px solid ${mac.line}`, background: 'none', font: 'inherit', fontSize: 13.5, padding: '10px 14px', cursor: 'pointer', color: mac.ink }}>
-              <span style={{ flex: 1 }}>{p.title}</span><span style={{ color: mac.sub, fontSize: 12 }}>my blog · {p.date}</span>
-            </button>
-          ))}
-        </div>
+      <div style={{ display: 'flex', background: '#e4e3ea', borderBottom: `1px solid ${mac.line}` }}>
+        {tabs.map(([k, label]) => (
+          <button key={k} type="button" onClick={() => setTab(k)} style={{ flex: 1, border: 0, borderRight: `1px solid ${mac.line}`, padding: '6px 10px', font: 'inherit', fontSize: 12, cursor: 'pointer', background: tab === k ? '#f6f6f9' : 'transparent', color: tab === k ? mac.ink : mac.sub }}>{label}</button>
+        ))}
+      </div>
+      <div style={{ flex: 1, overflowY: 'auto' }}>
+        {tab === 'curius' ? <CuriusPage /> : (
+          <div style={{ padding: '22px 30px' }}>
+            <div style={{ fontWeight: 700, fontSize: 18 }}>Favorites</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px 6px', marginTop: 12 }}>{friends.map(tile)}</div>
+            <div style={{ fontWeight: 700, fontSize: 18, marginTop: 24 }}>Mine</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px 6px', marginTop: 12 }}>{mine.map(tile)}</div>
+            <div style={{ fontWeight: 700, fontSize: 18, marginTop: 24 }}>Reading List</div>
+            <div style={{ marginTop: 8, background: '#fff', borderRadius: 12, overflow: 'hidden', border: `1px solid ${mac.line}` }}>
+              <div style={{ padding: '10px 14px', borderBottom: `1px solid ${mac.line}`, fontSize: 13.5 }}><b style={{ fontWeight: 600 }}>{READING.title}</b> <span style={{ color: mac.sub }}>· {READING.author} · reading now</span></div>
+              {(posts || []).slice(0, 3).map((p) => (
+                <button key={p.id} type="button" onClick={() => onOpenPost(p.id)} style={{ display: 'flex', width: '100%', textAlign: 'left', border: 0, borderBottom: `1px solid ${mac.line}`, background: 'none', font: 'inherit', fontSize: 13.5, padding: '10px 14px', cursor: 'pointer', color: mac.ink }}>
+                  <span style={{ flex: 1 }}>{p.title}</span><span style={{ color: mac.sub, fontSize: 12 }}>my blog · {p.date}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
