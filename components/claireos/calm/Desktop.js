@@ -9,9 +9,15 @@ import LockPlayer from './LockPlayer';
 import { Launchpad, LaunchpadIcon, moreById, MorePreview, MoreIcon, DeskIcon } from './more';
 import { ReaderBody, ProjectsBody, PhotosBody } from './docs';
 import { PixelIcon } from './pixelIcons';
-import Spotlight from './Spotlight';
+import dynamic from 'next/dynamic';
 import { resolveApp, APP_NAMES } from './appNames';
-import { AboutOS, TrashWindow, DownloadsWindow, SafariWindow } from './macapps';
+// loaded on first use, not with the page
+const Spotlight = dynamic(() => import('./Spotlight'), { ssr: false });
+const mac = (name) => dynamic(() => import('./macapps').then((m) => m[name]), { ssr: false });
+const AboutOS = mac('AboutOS');
+const TrashWindow = mac('TrashWindow');
+const DownloadsWindow = mac('DownloadsWindow');
+const SafariWindow = mac('SafariWindow');
 import { useListening, listenLabel, fromLine, ago } from './useListening';
 
 
@@ -611,7 +617,7 @@ export default function Desktop({ os, route, path, party, setParty }) {
           </nav>
         </div>
         <Launchpad open={pad} onClose={() => setPad(false)} onOpen={(id) => { setPad(false); launch(id); }} />
-        <Spotlight open={spot} onClose={() => setSpot(false)} posts={posts} notes={notes} onApp={(id) => launch(id)} onRoute={(u) => router.push(u, undefined, { scroll: false })} />
+        {spot ? <Spotlight open={spot} onClose={() => setSpot(false)} posts={posts} notes={notes} onApp={(id) => launch(id)} onRoute={(u) => router.push(u, undefined, { scroll: false })} /> : null}
 
       </div>
 
