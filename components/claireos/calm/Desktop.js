@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import s from './calm.module.css';
 import WormLayer from './WormLayer';
 import { IdleWorm, randomWormColor } from './Worm';
 import { APPS, appById, AppIcon, WindowBody, ON_REPEAT, RADIO, NOW_LINE, READING } from './apps';
 import LockPlayer from './LockPlayer';
-import { Launchpad, LaunchpadIcon, moreById, MorePreview, MoreIcon, DeskIcon } from './more';
+import { Launchpad, LaunchpadIcon, moreById, MorePreview, MoreIcon, DeskIcon, themeOf } from './more';
 import { ReaderBody, ProjectsBody, PhotosBody } from './docs';
 import { PixelIcon } from './pixelIcons';
 import dynamic from 'next/dynamic';
@@ -81,15 +81,14 @@ export default function Desktop({ os, route, path, light, setLight }) {
   const [bounce, setBounce] = useState(null);
   const [np, setNp] = useState(false);
   const [wormColor] = useState(randomWormColor);
-  const [city, setCity] = useState(null);
   const [pad, setPad] = useState(false); // the launchpad
   const [spot, setSpot] = useState(false); // ⌘K search
   const [menu, setMenu] = useState(null); // open menu-bar menu
   const [docs, setDocs] = useState({});
   const [dragging, setDragging] = useState(false);
-  // worm cursor on/off (remembered)
+  // worm cursor: off unless the visitor turns it on (View menu); remembered
   const [wormOn, setWormOn] = useState(() => {
-    try { return window.localStorage.getItem('claireos-worm') !== '0'; } catch (e) { return true; }
+    try { return window.localStorage.getItem('claireos-worm') === '1'; } catch (e) { return false; }
   });
   const toggleWorm = () => setWormOn((on) => {
     try { window.localStorage.setItem('claireos-worm', on ? '0' : '1'); } catch (e) { /* ignore */ }
@@ -101,7 +100,6 @@ export default function Desktop({ os, route, path, light, setLight }) {
   const op = useRef(null); // current drag / resize
   const pendingAnim = useRef(null);
   const booted = useRef(false);
-  const demo = useMemo(() => typeof window !== 'undefined' && /[?&]worms=demo/.test(window.location.search), []);
   const listen = useListening();
 
   const glanceOn = vp.w >= 1180;
@@ -140,19 +138,34 @@ export default function Desktop({ os, route, path, light, setLight }) {
     const x = Math.max(lMin, Math.min(A.l + Math.max(0, (rMax - A.l - w) / 2), rMax - w));
     return { x, y, w, h };
   };
+  // window sizes: about opens at its own size beside the glance column; the
+  // phone-shaped mini apps open tall and medium; most apps take most of the screen
+  const MEDIUM = ['films', 'beli', 'flights', 'polytopia', 'rides', 'calendar'];
+  const SMALL = ['vault', 'aboutos'];
   const makeWin = (id, anim, count) => {
     const [bw, bh] = SIZES[id] || [560, 400];
-    // every window opens a little wider and a little shorter than its base size
     const dw = Math.round(bw * 1.08);
     const dh = Math.round(bh * 0.92);
     // measured now, not from state: the first window can open before state catches up
-    const A = areaFor(window.innerWidth, window.innerHeight, count === 0);
-    let w = Math.min(dw, A.r - A.l);
-    let h = Math.min(dh, A.b - A.t);
-    const off = (count % 5) * 28;
-    let x = Math.max(A.l, Math.min(A.l + Math.max(0, (A.r - A.l - w) / 2) + off, A.r - w));
-    let y = Math.max(A.t, Math.min(A.t + 12 + off, A.b - h));
-    if (count === 0) ({ x, y, w, h } = firstPlacement(dw, dh, A));
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const off = (count % 5) * 24;
+    let x; let y; let w; let h;
+    if (id === 'about') {
+      const A = areaFor(vw, vh, count === 0);
+      w = Math.min(dw, A.r - A.l);
+      h = Math.min(dh, A.b - A.t);
+      x = Math.max(A.l, Math.min(A.l + Math.max(0, (A.r - A.l - w) / 2) + off, A.r - w));
+      y = Math.max(A.t, Math.min(A.t + 12 + off, A.b - h));
+      if (count === 0) ({ x, y, w, h } = firstPlacement(dw, dh, A));
+    } else {
+      const A = areaFor(vw, vh, false);
+      const big = !MEDIUM.includes(id) && !SMALL.includes(id);
+      w = Math.min(SMALL.includes(id) ? dw : big ? Math.max(dw, Math.min(1400, (A.r - A.l) * 0.8)) : 660, A.r - A.l);
+      h = Math.min(SMALL.includes(id) ? dh : A.b - A.t - 16 - off, A.b - A.t);
+      x = Math.max(A.l, Math.min(A.l + (A.r - A.l - w) / 2 + off, A.r - w));
+      y = Math.max(A.t, Math.min(A.t + 8 + off, A.b - h));
+    }
     const c = iconCenter(id);
     topZ.current += 1;
     return { id, x, y, w, h, z: topZ.current, anim, fx: `${Math.round(c.x - (x + w / 2))}px`, fy: `${Math.round(c.y - (y + h / 2))}px`, leaving: null, max: false, prev: null, key: `${id}-${Date.now()}` };
@@ -227,7 +240,6 @@ export default function Desktop({ os, route, path, light, setLight }) {
     setUnlocked(true);
     setTimeout(() => setLockGone(true), 700);
     try { window.sessionStorage.setItem('claireos-in', '1'); } catch (e) { /* ignore */ }
-    fetch('/api/whereami').then((r) => r.json()).then((d) => { if (d && d.city) setCity(d.city); }).catch(() => {});
     booted.current = true;
     setTimeout(() => {
       if (app && app.startsWith('/')) router.push(app, undefined, { scroll: false });
@@ -251,7 +263,6 @@ export default function Desktop({ os, route, path, light, setLight }) {
     if (!startIn) return;
     const deepLink = firstPath.current && firstPath.current.split('?')[0] !== '/';
     try { window.sessionStorage.setItem('claireos-in', '1'); } catch (e) { /* ignore */ }
-    fetch('/api/whereami').then((r) => r.json()).then((d) => { if (d && d.city) setCity(d.city); }).catch(() => {});
     if (!deepLink) openLocal('about', 'none');
     setTimeout(() => { booted.current = true; }, 50);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -297,7 +308,6 @@ export default function Desktop({ os, route, path, light, setLight }) {
   const handles = (id, kind) => ({ onPointerDown: (e) => startOp(e, id, kind), onPointerMove: moveOp, onPointerUp: endOp, onPointerCancel: endOp });
 
   const actions = { open: launch, resolve: resolveApp, names: APP_NAMES, feed: () => {} };
-  const getSpots = () => APPS.map((a) => iconCenter(a.id)).concat(wins.map((w) => ({ x: w.x + w.w / 2, y: w.y + 80 })));
 
   const time = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
   const timeFull = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase();
@@ -305,7 +315,6 @@ export default function Desktop({ os, route, path, light, setLight }) {
   const latest = posts[0];
   const live = wins.filter((w) => !w.leaving);
   const topWin = live.reduce((m, w) => (!m || w.z > m.z ? w : m), null);
-  const presence = demo ? 4 : 1;
 
   const body = (w) => {
     if (w.id === 'writing' || w.id === 'notes') {
@@ -319,7 +328,7 @@ export default function Desktop({ os, route, path, light, setLight }) {
     if (w.id === 'downloads') return <DownloadsWindow onApp={launch} />;
     if (w.id === 'safari') return <SafariWindow posts={posts} onOpenPost={(id) => router.push(`/posts/${id}`, undefined, { scroll: false })} />;
     const more = moreById(w.id);
-    if (more) return <MorePreview app={more} bare wide={w.id === 'claudeapp' || w.id === 'messages'} />;
+    if (more) return <MorePreview app={more} bare wide={['claudeapp', 'messages', 'spotify'].includes(w.id)} />;
     return <WindowBody id={w.id} posts={posts} notes={notes} actions={actions} />;
   };
   // ---------- menu bar menus + keyboard ----------
@@ -426,17 +435,9 @@ export default function Desktop({ os, route, path, light, setLight }) {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>
             <span style={{ fontSize: 11, opacity: 0.6, marginLeft: 2 }}>⌘K</span>
           </button>
-          <span className={s.mbItem} title={demo ? 'simulated visitors (demo)' : 'other visitors show up here once multiplayer is on'}>
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#6fe0b0', boxShadow: '0 0 6px #6fe0b0' }} />
-            {presence === 1 ? 'just you' : `${presence} worms here`}
-          </span>
           <button type="button" className={`${s.mbItem} ${np ? s.mbOn : ''}`} onClick={() => setNp((v) => !v)} aria-expanded={np}>
             {listen.isPlaying ? <span className={s.eq} aria-hidden="true"><i /><i /><i /></span> : '♪'} {listen.artist} — {listen.track}
           </button>
-          <span className={s.mbItem} style={{ gap: 8 }}>
-            <span style={{ fontSize: 12, opacity: 0.85 }}>{wormOn ? 'worm cursor' : 'normal cursor'}</span>
-            <button type="button" className={`${s.switch} ${wormOn ? s.switchOn : ''}`} onClick={toggleWorm} aria-label={wormOn ? 'use a normal cursor' : 'use the worm cursor'} aria-pressed={wormOn}><span className={s.knob} /></button>
-          </span>
           <span className={s.mbItem}>{timeFull}</span>
           {unlocked ? (
             <button type="button" className={s.mbItem} onClick={logout} title="log out (back to the lock screen)">
@@ -548,7 +549,11 @@ export default function Desktop({ os, route, path, light, setLight }) {
 
         {/* WINDOWS */}
         {wins.map((w) => {
-          const cls = [s.win, w.anim === 'none' ? s.winStill : '', w.leaving === 'close' ? s.winClose : '', w.leaving === 'min' ? s.winMin : '', w.id === topWin?.id ? '' : s.winBack, w.id === 'terminal' ? s.winDark : ''].join(' ');
+          // the window takes the app's own background, so no light edge shows around dark apps
+          const wm = moreById(w.id);
+          const winBg = w.id === 'radio' ? '#11151f' : wm && wm.theme ? themeOf(wm).bg : undefined;
+          const darkApp = w.id === 'terminal' || (winBg && parseInt(winBg.slice(1, 3), 16) + parseInt(winBg.slice(3, 5), 16) + parseInt(winBg.slice(5, 7), 16) < 300);
+          const cls = [s.win, w.anim === 'none' ? s.winStill : '', w.leaving === 'close' ? s.winClose : '', w.leaving === 'min' ? s.winMin : '', w.id === topWin?.id ? '' : s.winBack, darkApp ? s.winDark : ''].join(' ');
           const docApp = ['writing', 'notes', 'projects', 'photos'].includes(w.id);
           return (
             <div
@@ -557,7 +562,7 @@ export default function Desktop({ os, route, path, light, setLight }) {
               aria-label={title(w)}
               className={cls}
               onPointerDownCapture={() => focus(w.id)}
-              style={{ left: w.x, top: w.y, width: w.w, height: w.h, zIndex: w.z, '--fx': w.fx, '--fy': w.fy, transition: dragging ? 'none' : undefined }}
+              style={{ left: w.x, top: w.y, width: w.w, height: w.h, zIndex: w.z, '--fx': w.fx, '--fy': w.fy, transition: dragging ? 'none' : undefined, ...(winBg ? { background: winBg } : {}) }}
             >
               <div className={s.titlebar} {...handles(w.id, 'move')} onDoubleClick={() => toggleMax(w.id)}>
                 <div className={s.lights}>
@@ -567,7 +572,7 @@ export default function Desktop({ os, route, path, light, setLight }) {
                 </div>
                 <span className={s.winTitle}>{title(w)}</span>
               </div>
-              <div className={s.winBody} style={{ flex: 1, minHeight: 0, overflowY: docApp || ['terminal', 'claudeapp', 'messages', 'trash', 'downloads', 'safari', 'radio'].includes(w.id) ? 'hidden' : 'auto' }}>
+              <div className={s.winBody} style={{ flex: 1, minHeight: 0, overflowY: docApp || ['terminal', 'claudeapp', 'messages', 'trash', 'downloads', 'safari', 'radio', 'spotify'].includes(w.id) ? 'hidden' : 'auto' }}>
                 {body(w)}
               </div>
               {['t', 'r', 'b', 'l', 'tl', 'tr', 'bl', 'br'].map((k) => (
@@ -645,7 +650,7 @@ export default function Desktop({ os, route, path, light, setLight }) {
         </div>
       )}
 
-      <WormLayer active={unlocked} color={wormColor} label={city || (demo ? 'you' : '')} demo={demo} getSpots={getSpots} showWorm={wormOn} />
+      <WormLayer active={unlocked} color={wormColor} showWorm={wormOn} />
     </div>
   );
 }

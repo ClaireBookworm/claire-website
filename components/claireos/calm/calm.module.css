@@ -277,8 +277,9 @@ button.popRow:hover {
   background: rgba(252, 250, 255, 0.86);
   -webkit-backdrop-filter: blur(30px) saturate(180%);
   backdrop-filter: blur(30px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 30px 80px rgba(12, 2, 30, 0.45), 0 0 0 0.5px rgba(20, 10, 40, 0.22);
+  /* a hairline that reads on both light and dark apps (was a bright white edge) */
+  border: 1px solid rgba(143, 166, 227, 0.16);
+  box-shadow: 0 30px 80px rgba(5, 8, 24, 0.5), 0 0 0 0.5px rgba(5, 8, 24, 0.4);
   user-select: text;
   -webkit-user-select: text;
   animation: winIn 0.5s cubic-bezier(0.2, 1, 0.3, 1) both;

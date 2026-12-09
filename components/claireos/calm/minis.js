@@ -132,7 +132,7 @@ function ClaudeMini({ wide }) {
 }
 
 /* ---------- spotify-style home: live from her account ---------- */
-function SpotifyMini() {
+function SpotifyMini({ wide }) {
   const l = useListening();
   const green = '#1ed760';
   const art = (src, size, r = 4) => (src ? <img src={src} alt="" width={size} height={size} style={{ width: size, height: size, borderRadius: r, objectFit: 'cover', flex: 'none', display: 'block' }} /> : <span style={{ width: size, height: size, borderRadius: r, flex: 'none', display: 'block', background: 'linear-gradient(135deg,#ff6ec7,#2f5bff)' }} />);
@@ -140,57 +140,96 @@ function SpotifyMini() {
     l.from && l.from.name ? { name: l.from.name, url: l.from.url, art: null } : null,
     l.lastAlbum ? { name: l.lastAlbum.name, url: l.lastAlbum.url, art: l.lastAlbum.art } : null,
     { name: 'Liked Songs', url: 'https://open.spotify.com/collection/tracks', liked: true },
-    ...ON_REPEAT.slice(0, 3).map((r) => ({ name: r.track, sub: r.artist, url: 'https://open.spotify.com/search/' + encodeURIComponent(`${r.track} ${r.artist}`) })),
-  ].filter(Boolean).slice(0, 6);
+    ...ON_REPEAT.slice(0, wide ? 5 : 3).map((r) => ({ name: r.track, sub: r.artist, url: 'https://open.spotify.com/search/' + encodeURIComponent(`${r.track} ${r.artist}`) })),
+  ].filter(Boolean).slice(0, wide ? 8 : 6);
   const recent = l.recent && l.recent.length ? l.recent : ON_REPEAT.map((r) => ({ track: r.track, artist: r.artist }));
-  return (
-    <div style={{ background: 'linear-gradient(180deg,#1f3b2c 0,#121212 160px)', color: '#fff', padding: '14px 14px 0', minHeight: 520, display: 'flex', flexDirection: 'column' }}>
+  const card = wide ? 150 : 112;
+  const heading = (txt) => (
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, margin: '22px 0 10px' }}>
+      <span style={{ fontWeight: 800, fontSize: wide ? 22 : 19 }}>{txt}</span>
+      <span style={{ fontSize: 11.5, color: '#9a9a9a' }}>opens spotify ↗</span>
+    </div>
+  );
+  const shelf = (items, render) => (
+    <div style={wide ? { display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${card}px, 1fr))`, gap: 16 } : { display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 6 }}>{items.map(render)}</div>
+  );
+  const cardEl = (key, url, src, title, subtitle) => (
+    <a key={key} href={url} target="_blank" rel="noreferrer" style={{ width: wide ? 'auto' : card, flex: 'none', color: '#fff', textDecoration: 'none', padding: wide ? 10 : 0, borderRadius: 8, background: wide ? 'rgba(255,255,255,.03)' : 'none' }}>
+      {wide ? <span style={{ display: 'block', aspectRatio: '1', borderRadius: 6, overflow: 'hidden' }}>{src ? <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : <span style={{ display: 'block', width: '100%', height: '100%', background: 'linear-gradient(135deg,#ff6ec7,#2f5bff)' }} />}</span> : art(src, card, 4)}
+      <span style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginTop: 6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
+      <span style={{ display: 'block', fontSize: 11.5, color: '#b3b3b3', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{subtitle}</span>
+    </a>
+  );
+  const player = (
+    <a href={l.url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 10, background: wide ? '#181818' : '#3a2a4a', borderRadius: wide ? 0 : 8, padding: wide ? '10px 16px' : 7, margin: wide ? 0 : '14px 0 12px', color: '#fff', textDecoration: 'none', position: 'relative', overflow: 'hidden', borderTop: wide ? '1px solid #282828' : 0 }}>
+      {art(l.art || l.artBig, wide ? 48 : 38, 4)}
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.track}</span>
+        <span style={{ display: 'block', fontSize: 12, color: '#cfcfcf' }}>{l.artist} · <span style={{ color: green }}>{listenLabel(l)}</span></span>
+      </span>
+      <span style={{ fontSize: 20, paddingRight: 6 }}>{l.isPlaying ? '❚❚' : '▶'}</span>
+      <span style={{ position: 'absolute', left: wide ? 16 : 7, right: wide ? 16 : 7, bottom: 2, height: 2, background: 'rgba(255,255,255,.25)', borderRadius: 2 }}><span style={{ display: 'block', height: '100%', width: l.isPlaying && l.durationMs ? `${Math.min(100, ((l.progressMs || 0) / l.durationMs) * 100)}%` : '0%', background: '#fff' }} /></span>
+    </a>
+  );
+  const main = (
+    <>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 14 }}>
-        <img src="/clairebookworm.jpg" alt="" width={30} height={30} style={{ borderRadius: '50%' }} />
+        {wide ? null : <img src="/clairebookworm.jpg" alt="" width={30} height={30} style={{ borderRadius: '50%' }} />}
         {['All', 'Music', 'Podcasts'].map((c, i) => <span key={c} style={{ fontSize: 13, padding: '5px 13px', borderRadius: 999, background: i ? '#2a2a2a' : green, color: i ? '#fff' : '#000', fontWeight: 600 }}>{c}</span>)}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: wide ? 'repeat(4, 1fr)' : '1fr 1fr', gap: 7 }}>
         {tiles.map((t) => (
-          <a key={t.name} href={t.url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,.08)', borderRadius: 5, overflow: 'hidden', color: '#fff', textDecoration: 'none', height: 48 }}>
-            {t.liked ? <span style={{ width: 48, height: 48, flex: 'none', background: 'linear-gradient(135deg,#450af5,#c4efd9)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>♥</span> : art(t.art, 48, 0)}
+          <a key={t.name} href={t.url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,.08)', borderRadius: 5, overflow: 'hidden', color: '#fff', textDecoration: 'none', height: wide ? 56 : 48 }}>
+            {t.liked ? <span style={{ width: wide ? 56 : 48, height: wide ? 56 : 48, flex: 'none', background: 'linear-gradient(135deg,#450af5,#c4efd9)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>♥</span> : art(t.art, wide ? 56 : 48, 0)}
             <span style={{ fontSize: 12.5, fontWeight: 700, lineHeight: 1.2, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', paddingRight: 6 }}>{t.name}</span>
           </a>
         ))}
       </div>
       {l.playlists && l.playlists.length ? (
         <>
-          <div style={{ fontWeight: 800, fontSize: 19, margin: '20px 0 10px' }}>Your recent playlists</div>
-          <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 6 }}>
-            {l.playlists.map((pl) => (
-              <a key={pl.url} href={pl.url} target="_blank" rel="noreferrer" style={{ width: 112, flex: 'none', color: '#fff', textDecoration: 'none' }}>
-                {art(pl.art, 112, 4)}
-                <span style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginTop: 6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{pl.name}</span>
-                <span style={{ display: 'block', fontSize: 11.5, color: '#b3b3b3' }}>Playlist</span>
+          {heading('Your recent playlists')}
+          {shelf(l.playlists, (pl) => cardEl(pl.url, pl.url, pl.art, pl.name, 'Playlist'))}
+        </>
+      ) : null}
+      {heading('Recently played')}
+      {shelf(recent, (r) => cardEl(r.track + r.artist, r.url || l.url, r.art, r.track, r.artist))}
+    </>
+  );
+  if (wide) {
+    const lib = [
+      { name: 'Liked Songs', sub: 'Playlist', url: 'https://open.spotify.com/collection/tracks', liked: true },
+      ...(l.playlists || []).map((pl) => ({ name: pl.name, sub: 'Playlist · clairebookworm', url: pl.url, art: pl.art })),
+      ...(l.lastAlbum ? [{ name: l.lastAlbum.name, sub: `Album · ${l.lastAlbum.artist}`, url: l.lastAlbum.url, art: l.lastAlbum.art }] : []),
+    ];
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#000', color: '#fff' }}>
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 8, padding: 8 }}>
+          <div style={{ width: 250, flex: 'none', background: '#121212', borderRadius: 8, padding: '14px 10px', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 6px 12px' }}>
+              <img src="/clairebookworm.jpg" alt="" width={26} height={26} style={{ borderRadius: '50%' }} />
+              <span style={{ fontWeight: 700, fontSize: 15 }}>Your Library</span>
+            </div>
+            {lib.map((x) => (
+              <a key={x.url + x.name} href={x.url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 6, borderRadius: 6, color: '#fff', textDecoration: 'none' }}>
+                {x.liked ? <span style={{ width: 44, height: 44, flex: 'none', borderRadius: 4, background: 'linear-gradient(135deg,#450af5,#c4efd9)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>♥</span> : art(x.art, 44, 4)}
+                <span style={{ minWidth: 0 }}>
+                  <span style={{ display: 'block', fontSize: 13.5, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.name}</span>
+                  <span style={{ display: 'block', fontSize: 12, color: '#a7a7a7', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.sub}</span>
+                </span>
               </a>
             ))}
           </div>
-        </>
-      ) : null}
-      <div style={{ fontWeight: 800, fontSize: 19, margin: '20px 0 10px' }}>Recently played</div>
-      <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 6 }}>
-        {recent.map((r) => (
-          <a key={r.track + r.artist} href={r.url || l.url} target="_blank" rel="noreferrer" style={{ width: 112, flex: 'none', color: '#fff', textDecoration: 'none' }}>
-            {art(r.art, 112, 4)}
-            <span style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginTop: 6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.track}</span>
-            <span style={{ display: 'block', fontSize: 11.5, color: '#b3b3b3', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.artist}</span>
-          </a>
-        ))}
+          <div style={{ flex: 1, minWidth: 0, overflowY: 'auto', borderRadius: 8, padding: '16px 22px 24px', background: 'linear-gradient(180deg,#1f3b2c 0,#121212 220px)' }}>{main}</div>
+        </div>
+        {player}
       </div>
+    );
+  }
+  return (
+    <div style={{ background: 'linear-gradient(180deg,#1f3b2c 0,#121212 160px)', color: '#fff', padding: '14px 14px 0', minHeight: 520, display: 'flex', flexDirection: 'column' }}>
+      {main}
       <div style={{ flex: 1 }} />
-      <a href={l.url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#3a2a4a', borderRadius: 8, padding: 7, margin: '14px 0 12px', color: '#fff', textDecoration: 'none', position: 'relative', overflow: 'hidden' }}>
-        {art(l.art || l.artBig, 38, 4)}
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.track}</span>
-          <span style={{ display: 'block', fontSize: 12, color: '#cfcfcf' }}>{l.artist} · <span style={{ color: green }}>{listenLabel(l)}</span></span>
-        </span>
-        <span style={{ fontSize: 20, paddingRight: 6 }}>{l.isPlaying ? '❚❚' : '▶'}</span>
-        <span style={{ position: 'absolute', left: 7, right: 7, bottom: 2, height: 2, background: 'rgba(255,255,255,.25)', borderRadius: 2 }}><span style={{ display: 'block', height: '100%', width: l.isPlaying && l.durationMs ? `${Math.min(100, ((l.progressMs || 0) / l.durationMs) * 100)}%` : '0%', background: '#fff' }} /></span>
-      </a>
+      {player}
     </div>
   );
 }
