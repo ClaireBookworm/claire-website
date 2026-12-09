@@ -226,7 +226,7 @@ export function WindowBody({ id, posts, notes, actions }) {
   if (id === 'writing') {
     return (
       <div style={{ padding: '6px 24px 22px' }}>
-        <div style={{ fontSize: 13, color: '#5b4f72', padding: '10px 0 4px' }}>essays, notes, and bad music reviews</div>
+        <a href="https://clairebookworm.substack.com" target="_blank" rel="noreferrer" style={{ display: 'block', fontSize: 13, color: '#5b4f72', padding: '10px 0 4px' }}>also on my substack!</a>
         {posts.map((p) => (
           <a key={p.id} href={`/posts/${p.id}`} style={rowLink}>
             <span style={{ flex: 1, fontFamily: "'Newsreader', serif", fontSize: 19, lineHeight: 1.2 }}>{p.title}</span>
@@ -242,7 +242,7 @@ export function WindowBody({ id, posts, notes, actions }) {
     return (
       <div style={{ padding: '30px 28px', textAlign: 'center' }}>
         <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 30 }}>the shelf</div>
-        <div style={{ fontSize: 15, color: '#5b4f72', marginTop: 6 }}>books · films · records · mixtapes i keep pushing on people</div>
+        <div style={{ fontSize: 15, color: '#5b4f72', marginTop: 6 }}>some of my favorite books, films, albums, and playlists that I love to recommend</div>
         <div style={{ fontSize: 14.5, marginTop: 16 }}><span style={{ color: '#7a6f92' }}>reading now ·</span> <i>{READING.title}</i> by {READING.author}</div>
         <a href="/recs" style={{ display: 'inline-block', marginTop: 22, background: '#ffd84d', color: '#1d1430', textDecoration: 'none', padding: '12px 22px', borderRadius: 999, fontSize: 15 }}>open the shelf →</a>
       </div>
@@ -342,7 +342,7 @@ export function PhoneBody({ id, posts, notes, actions }) {
     return (
       <div style={{ ...group, padding: '26px 20px', textAlign: 'center' }}>
         <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 28 }}>{radio ? RADIO.name : 'the shelf'}</div>
-        <div style={{ fontSize: 15, color: 'rgba(60,60,67,.7)', marginTop: 6 }}>{radio ? RADIO.when : 'books · films · records · mixtapes'}</div>
+        <div style={{ fontSize: 15, color: 'rgba(60,60,67,.7)', marginTop: 6 }}>{radio ? RADIO.when : 'some of my favorite books, films, albums, and playlists that I love to recommend'}</div>
         {radio ? null : <div style={{ fontSize: 15, marginTop: 12 }}>reading now · <i>{READING.title}</i> by {READING.author}</div>}
         <a href={radio ? '/radio' : '/recs'} style={{ display: 'block', marginTop: 20, background: radio ? '#2f5bff' : '#ffd84d', color: radio ? '#fff' : '#1d1430', textDecoration: 'none', padding: '14px', borderRadius: 14, fontSize: 16, fontWeight: 600 }}>{radio ? 'launch the player' : 'open the shelf'}</a>
       </div>

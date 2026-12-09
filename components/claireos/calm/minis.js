@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ON_REPEAT } from './apps';
 import { useListening, listenLabel } from './useListening';
 import { MacMessages } from './macapps';
-import { LYFT, PEOPLE, FILMS, BELI, RESTAURANTS, CALENDAR, AIRPORTS, TRIPS, CITY, PASSPORT } from '../../../lib/moreApps';
+import { LYFT, PEOPLE, FILMS, WATCHLIST, BELI, RESTAURANTS, CALENDAR, AIRPORTS, TRIPS, CITY, PASSPORT } from '../../../lib/moreApps';
 import { CLAUDE_CHATS } from '../../../lib/claudeChats';
 
 // The little imitation apps. Loaded only when one is opened (see MORE_APPS in
@@ -277,7 +277,7 @@ function LyftMini() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#f1eff3', borderRadius: 999, padding: '12px 16px', fontWeight: 700, fontSize: 17 }}>
           <span style={{ color: pink }}>●</span>{to ? <span>To: {to.name}</span> : 'Where to?'}
         </div>
-        <div style={{ fontSize: 12, color: '#6b6478', letterSpacing: '.06em', margin: '12px 0 2px' }}>CLAIRE’S FAVORITE SPOTS</div>
+        <div style={{ fontSize: 12, color: '#6b6478', letterSpacing: '.06em', margin: '12px 0 2px' }}>RECENT DESTINATIONS</div>
         {LYFT.places.map((pl) => (
           <button key={pl.name} type="button" onClick={() => setTo(pl)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', border: 0, borderBottom: '1px solid #eee', background: to === pl ? '#faf0fa' : 'none', padding: '11px 4px', textAlign: 'left', cursor: 'pointer', font: 'inherit', color: '#1a1225' }}>
             <span style={{ width: 34, height: 34, borderRadius: '50%', background: '#f1eff3', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>📍</span>
@@ -335,7 +335,7 @@ function MessagesMini({ wide }) {
             )}
             <span style={{ flex: 1, minWidth: 0, borderBottom: '1px solid #e5e5ea', padding: '10px 0 13px', display: 'flex', alignItems: 'baseline', gap: 8 }}>
               <b style={{ fontWeight: 600, fontSize: 16.5, flex: 'none' }}>{x.name}</b>
-              {x.url ? <span style={{ fontSize: 12.5, color: '#0a7cff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{domainOf(x.url)} ↗</span> : null}
+              {x.url ? <span style={{ fontSize: 12.5, color: '#0a7cff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{domainOf(x.url)} ↗</span> : x.members ? <span style={{ fontSize: 12.5, color: '#8e8e93', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{x.members}</span> : null}
               <span style={{ marginLeft: 'auto', color: '#c7c7cc', fontSize: 16, flex: 'none' }}>›</span>
             </span>
           </>
@@ -368,8 +368,8 @@ function FilmsMini() {
     <div style={{ background: lb.bg, borderRadius: 14, padding: '14px 14px 16px', color: lb.text }}>
       <div style={{ textAlign: 'center', color: lb.white, fontWeight: 700, fontSize: 16, marginBottom: 10 }}>clairebookworm</div>
       <div style={{ display: 'flex', background: '#2c3440', borderRadius: 9, padding: 3, marginBottom: 14 }}>
-        {['Profile', 'Diary', 'Lists', 'Watchlist'].map((t) => (
-          <button key={t} type="button" onClick={() => setTab(t === 'Watchlist' || t === 'Lists' ? tab : t)} style={{ flex: 1, border: 0, borderRadius: 7, padding: '5px 0', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', background: t === tab ? '#456' : 'transparent', color: t === tab ? '#fff' : lb.text }}>{t}</button>
+        {['Profile', 'Diary', 'Watchlist'].map((t) => (
+          <button key={t} type="button" onClick={() => setTab(t)} style={{ flex: 1, border: 0, borderRadius: 7, padding: '5px 0', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', background: t === tab ? '#456' : 'transparent', color: t === tab ? '#fff' : lb.text }}>{t}</button>
         ))}
       </div>
       {tab === 'Profile' ? (
@@ -393,6 +393,14 @@ function FilmsMini() {
             </span>
             <span style={{ color: lb.green, fontSize: 10, letterSpacing: '-.05em' }}>★★★★★</span>
           </div>
+        </>
+      ) : tab === 'Watchlist' ? (
+        <>
+          {label(`WANT TO SEE · ${WATCHLIST.length} FILMS`)}
+          {WATCHLIST.map(([t, y]) => (
+            <div key={t + y} style={{ padding: '6px 0', borderBottom: `1px solid ${lb.line}`, color: '#def', fontSize: 14 }}>{t} <span style={{ color: '#678', fontSize: 12 }}>{y}</span></div>
+          ))}
+          <a href="https://letterboxd.com/clairebookworm/watchlist/" target="_blank" rel="noreferrer" style={{ display: 'block', marginTop: 12, fontSize: 12.5, color: lb.green, textDecoration: 'none' }}>open on letterboxd ↗</a>
         </>
       ) : (
         <>

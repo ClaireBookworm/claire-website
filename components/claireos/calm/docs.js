@@ -122,7 +122,7 @@ export function ReaderBody({ kind, list, doc, view }) {
       <aside style={{ width: 270, flex: 'none', background: notesUI.side, borderRight: `1px solid ${notesUI.line}`, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
         <div style={{ padding: '12px 14px 8px', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <span style={{ fontWeight: 700, fontSize: 19, color: notesUI.ink }}>{k.label}</span>
-          <span style={{ fontSize: 12, color: notesUI.sub }}>{kind === 'writing' ? 'essays + bad music reviews' : 'a working scratchpad'}</span>
+          {kind === 'writing' ? <a href="https://clairebookworm.substack.com" target="_blank" rel="noreferrer" style={{ fontSize: 12, color: notesUI.sub }}>also on my substack!</a> : null}
         </div>
         <div style={{ flex: 1, overflowY: 'auto' }}><NotesList kind={kind} list={list} current={open ? doc.id : null} /></div>
       </aside>
