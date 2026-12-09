@@ -1,0 +1,561 @@
+/* ClaireOS on a phone: lock screen → home screen → apps that zoom out of
+   their icon. Same glass + fonts as the desktop. */
+
+.phone {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--vvh, 100%);
+  overflow: hidden;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.wall {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(11, 21, 48, 0.64), rgba(11, 21, 48, 0.64)), url('/wall/neurons-phone.png') center bottom / cover no-repeat, #0b1530; /* a navy veil dims the art a little */
+  image-rendering: pixelated;
+}
+.sun {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  width: 300px;
+  height: 300px;
+  margin-left: -150px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe08a, #ff8fa8 70%);
+  opacity: 0.45;
+  -webkit-mask-image: linear-gradient(180deg, #000 0 52%, transparent 52%), repeating-linear-gradient(180deg, #000 0 12px, transparent 12px 18px);
+  mask-image: linear-gradient(180deg, #000 0 52%, transparent 52%), repeating-linear-gradient(180deg, #000 0 12px, transparent 12px 18px);
+}
+
+.glass {
+  position: relative;
+  background: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 12px rgba(12, 2, 30, 0.12);
+}
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 40%);
+  pointer-events: none;
+}
+.press {
+  transition: transform 0.22s cubic-bezier(0.3, 1.5, 0.5, 1), filter 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.press:active {
+  transform: scale(0.94);
+  filter: brightness(0.92);
+}
+
+/* ---------- lock ---------- */
+.lock {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(40px, env(safe-area-inset-top)) 16px 0;
+  touch-action: none; /* the swipe is ours, not the browser's */
+  background: linear-gradient(rgba(11, 21, 48, 0.64), rgba(11, 21, 48, 0.64)), url('/wall/neurons-phone.png') center bottom / cover no-repeat, #0b1530; /* a navy veil dims the art a little */
+  image-rendering: pixelated;
+  will-change: transform;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+.lockSettle {
+  transition: transform 0.45s cubic-bezier(0.2, 1, 0.3, 1), opacity 0.45s;
+}
+.date {
+  font-size: 17px;
+  font-weight: 500;
+  opacity: 0.9;
+}
+.clock {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  font-size: 92px;
+  line-height: 1;
+  margin-top: 2px;
+  text-shadow: 0 6px 24px rgba(20, 0, 50, 0.35);
+}
+.stack {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  margin-top: 30px;
+}
+.note {
+  display: flex;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 22px;
+  text-align: left;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.4s cubic-bezier(0.2, 1.1, 0.3, 1), opacity 0.3s, margin 0.4s cubic-bezier(0.2, 1.1, 0.3, 1);
+}
+.noteIcon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.noteMeta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.noteText {
+  display: block;
+  font-size: 14.5px;
+  line-height: 1.3;
+  margin-top: 1px;
+}
+.lockBottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 44px max(10px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.lockButtons {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.circle {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  cursor: pointer;
+}
+.swipe {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 30px;
+  cursor: pointer;
+}
+.bar {
+  width: 136px;
+  height: 5px;
+  border-radius: 999px;
+  background: #fff;
+}
+.hint {
+  animation: nudge 2.4s ease-in-out infinite;
+}
+@keyframes nudge {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  80% {
+    transform: translateY(-6px);
+  }
+}
+
+/* ---------- home ---------- */
+.home {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: max(6px, env(safe-area-inset-top)) 20px 0;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.6s cubic-bezier(0.2, 1, 0.3, 1);
+}
+/* no filter here: a filtered ancestor cuts the dock's backdrop-filter off from
+   the wallpaper, so the glass looked see-through until the filter finished fading */
+.homeBehind {
+  transform: scale(0.92);
+}
+.homeLocked {
+  transform: scale(1.08);
+}
+.wordmark {
+  font-family: 'Pixelify Sans', sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  margin-top: 6px;
+  color: #e6ecff;
+  text-shadow: 3px 3px 0 #ffb38a;
+}
+.widget {
+  border-radius: 22px;
+  padding: 14px;
+  color: #fff;
+  text-decoration: none;
+  display: flex;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: 18px;
+  margin-top: 18px;
+}
+.appBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 27%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -2px 6px rgba(0, 0, 0, 0.08), 0 6px 14px rgba(10, 0, 30, 0.28);
+}
+.appLabel {
+  font-size: 12px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.dock {
+  background: rgba(11, 21, 48, 0.55) !important;
+  border-color: rgba(143, 166, 227, 0.22) !important;
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  border-radius: 34px;
+  padding: 10px 18px 7px;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ---------- app ---------- */
+.app {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: #f2f0f7;
+  color: #1d1430;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: var(--ox) var(--oy);
+  animation: appIn 0.5s cubic-bezier(0.2, 1, 0.3, 1) both;
+}
+.appOut {
+  animation: appOut 0.34s cubic-bezier(0.5, 0, 0.7, 0.4) both;
+}
+@keyframes appIn {
+  from {
+    transform: scale(0.14);
+    opacity: 0;
+    border-radius: 60px;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+    border-radius: 0;
+  }
+}
+@keyframes appOut {
+  to {
+    transform: scale(0.14);
+    opacity: 0;
+    border-radius: 60px;
+  }
+}
+.nav {
+  padding: max(6px, env(safe-area-inset-top)) 8px 0;
+  flex: none;
+}
+.back {
+  border: 0;
+  background: none;
+  color: #2f5bff;
+  font: inherit;
+  font-size: 17px;
+  padding: 8px 10px;
+  min-height: 44px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.largeTitle {
+  font-family: 'Pixelify Sans', sans-serif;
+  font-weight: 700;
+  font-size: 34px;
+  padding: 2px 16px 14px;
+}
+.appScroll {
+  overflow-x: hidden;
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: 60px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.homeBar {
+  position: absolute;
+  left: 50%;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  border: 0;
+  background: none;
+  padding: 18px 90px 8px;
+  cursor: pointer;
+  touch-action: none; /* swipe up here closes the app */
+}
+
+/* taps leave ripples */
+.ripple {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  pointer-events: none;
+  z-index: 300;
+  animation: ripple 0.8s ease-out forwards;
+}
+@keyframes ripple {
+  to {
+    transform: scale(4.5);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app,
+  .appOut,
+  .hint,
+  .ripple {
+    animation: none !important;
+  }
+}
+
+/* status row: time left, log out right, the island floats between */
+.status {
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+.statusTime {
+  font-weight: 600;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.island {
+  position: absolute;
+  top: calc(max(6px, env(safe-area-inset-top)) + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  width: 168px;
+  height: 32px;
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: width 0.45s cubic-bezier(0.3, 1.3, 0.5, 1), height 0.45s cubic-bezier(0.3, 1.3, 0.5, 1), border-radius 0.45s, padding 0.3s;
+  overflow: hidden;
+}
+.islandOpen {
+  width: calc(100% - 24px);
+  height: auto;
+  min-height: 150px;
+  border-radius: 30px;
+  padding: 14px 16px;
+  align-items: flex-start;
+}
+.islandRow {
+  display: block;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.eq {
+  display: inline-flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 12px;
+  flex: none;
+}
+.eq i {
+  width: 2.5px;
+  background: #1ed760;
+  border-radius: 2px;
+  animation: eqb 0.9s ease-in-out infinite;
+}
+.eq i:nth-child(2) { animation-delay: 0.2s; }
+.eq i:nth-child(3) { animation-delay: 0.45s; }
+@keyframes eqb {
+  0%, 100% { height: 4px; }
+  50% { height: 12px; }
+}
+
+/* a plain glass panel: no diagonal sheen */
+.flat {
+  background: rgba(255, 255, 255, 0.13);
+}
+.flat::before {
+  display: none;
+}
+
+/* home is two pages you swipe between (native scroll-snap) */
+.pager {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 0 -20px;
+  overscroll-behavior-x: contain;
+}
+.pager::-webkit-scrollbar { display: none; }
+.page {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  box-sizing: border-box;
+  padding: 0 20px 150px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.pageDots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 100px);
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  pointer-events: none;
+}
+.pageDots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  transition: background 0.2s;
+}
+.pageDots i.dotOn { background: #fff; }
+/* the lock's background is pixel art; its photos and album art are not */
+.lock img { image-rendering: auto; }
+
+/* short screens (small phones, Safari with its bars showing, landscape):
+   trim the about widget so the app grid clears the dock */
+.moreHint { display: none; }
+@media (max-height: 720px) {
+  .moreHint {
+    display: inline-block; flex: none; align-self: center;
+    font-size: 12px; padding: 4px 9px; border-radius: 999px;
+    background: rgba(255, 179, 138, 0.16); color: #ffb38a;
+  }
+  .intro { display: -webkit-box !important; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px !important; }
+  .grid { row-gap: 12px; margin-top: 14px; }
+}
+@media (max-height: 600px) {
+  .intro { display: none !important; }
+}
+
+/* phones held sideways: wide and short. use the landscape wallpaper, keep the
+   home content and dock phone-width in the middle, and slim the lock down */
+@media (orientation: landscape) and (max-height: 500px) {
+  .wall, .lock {
+    background: linear-gradient(rgba(11, 21, 48, 0.64), rgba(11, 21, 48, 0.64)), url('/wall/neurons-desk.png') center bottom / cover no-repeat, #0b1530;
+  }
+  .home { padding-left: max(20px, calc(50% - 330px)); padding-right: max(20px, calc(50% - 330px)); }
+  .grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .postPill { display: none !important; }
+  .dock { left: max(12px, calc(50% - 330px)); right: max(12px, calc(50% - 330px)); }
+  .lock { padding-top: max(14px, env(safe-area-inset-top)); }
+  .date { font-size: 14px; }
+  .clock { font-size: 58px; }
+  .stack { margin-top: 12px; }
+  .stack > :not(:first-child) { display: none; }
+}
+
+/* ---------- light mode (set from the desktop's View menu; remembered) ---------- */
+.dayMode .wall, .dayMode .lock {
+  background: linear-gradient(rgba(244, 240, 230, 0.35), rgba(244, 240, 230, 0.35)), url('/wall/neurons-phone-light.png') center bottom / cover no-repeat, #f4f0e6;
+}
+.dayMode .appLabel { color: #2a2440; text-shadow: none; }
+.dayMode .status { color: #2a2440; }
+.dayMode .dock { background: rgba(250, 247, 240, 0.6) !important; border-color: rgba(42, 36, 64, 0.12) !important; }
+.dayMode .pageDots i { background: rgba(42, 36, 64, 0.25); }
+.dayMode .pageDots i.dotOn { background: #2a2440; }
+.dayMode .date, .dayMode .clock { color: #2a2440; text-shadow: none; }
+.dayMode .widget { color: #2a2440; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .dayMode .wall, .dayMode .lock { background: linear-gradient(rgba(244, 240, 230, 0.35), rgba(244, 240, 230, 0.35)), url('/wall/neurons-desk-light.png') center bottom / cover no-repeat, #f4f0e6; }
+}

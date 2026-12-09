@@ -7,7 +7,8 @@
     "dev": "next dev",
     "edit:recs": "next dev --webpack --hostname 127.0.0.1 --port 3001",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "prebuild": "node scripts/build-search-index.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^0.1.6",
