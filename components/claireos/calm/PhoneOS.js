@@ -221,7 +221,7 @@ export default function PhoneOS({ os, route, path, light, setLight }) {
   const date = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
   const latest = posts[0];
   const notesList = [
-    { app: 'about', icon: 'about', meta: 'right now', text: NOW_LINE },
+    { app: 'about', icon: 'about', meta: 'recently!', text: NOW_LINE },
     { app: 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `most recent post: “${latest.title}”` : 'most recent post' },
     { app: 'recs', icon: 'recs', meta: 'keep reading', text: `${READING.title} by ${READING.author}` },
   ];

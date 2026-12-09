@@ -639,7 +639,7 @@ export default function Desktop({ os, route, path, light, setLight }) {
           <div className={s.notes}>
             <LockPlayer listen={listen} className={s.glass} compact={vp.h < 820} onOpen={() => unlock('spotify')} />
             {[
-              { app: 'about', icon: 'about', meta: 'right now', text: NOW_LINE },
+              { app: 'about', icon: 'about', meta: 'recently!', text: NOW_LINE },
               { app: latest ? `/posts/${latest.id}` : 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `most recent post: “${latest.title}”` : 'most recent post' },
               { app: 'recs', icon: 'recs', meta: 'keep reading', text: `${READING.title} by ${READING.author}` },
             ].map((n) => (

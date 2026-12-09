@@ -429,8 +429,8 @@ function BeliMini() {
       </div>
       <div style={{ display: 'flex', gap: 7, overflowX: 'auto', paddingBottom: 4 }}>
         <span style={{ ...chip, cursor: 'default', display: 'flex', alignItems: 'center' }}><Ico name="menu" size={15} /></span>
-        <button type="button" style={chip} onClick={() => setCity(cities[(cities.indexOf(city) + 1) % cities.length])}>{city === 'all' ? 'City' : city} <Ico name="down" size={12} weight={2.6} style={{ display: 'inline-block', verticalAlign: '-1px' }} /></button>
-        {['Reserve', 'Order', 'Open now'].map((t) => <span key={t} style={{ ...chip, cursor: 'default' }}>{t}</span>)}
+        <button type="button" className="cos-fade" style={chip} onClick={() => setCity(cities[(cities.indexOf(city) + 1) % cities.length])}>{city === 'all' ? 'City' : city} <Ico name="down" size={12} weight={2.6} style={{ display: 'inline-block', verticalAlign: '-1px' }} /></button>
+        {['Reserve', 'Order', 'Open now'].map((t) => <span key={t} aria-disabled="true" style={{ ...chip, cursor: 'default', color: '#b5b5b5', borderColor: '#e2e2e2' }}>{t}</span>)}
       </div>
       <div style={{ color: '#1f6f78', fontWeight: 600, fontSize: 13, margin: '8px 0 2px' }}>↓↑ Score</div>
       {list.map((r) => (
@@ -472,7 +472,7 @@ function FlightsMini() {
   const yr = (w) => w.split(' ')[1];
   const title = (t) => (t.path[t.path.length - 1] === t.path[0] ? `${CITY[t.path[0]]} to ${CITY[t.path[1]]} & back` : `${CITY[t.path[0]]} to ${CITY[t.path[t.path.length - 1]]}`);
   return (
-    <div style={{ borderRadius: 18, overflow: 'hidden', background: '#fff' }}>
+    <div style={{ borderRadius: 18, overflow: 'clip', background: '#fff', fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', system-ui, sans-serif" }}>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block' }} aria-label="map of trips">
         <defs>
           <radialGradient id="globe" cx="50%" cy="110%" r="95%"><stop offset="0" stopColor="#1d4a7a" /><stop offset=".7" stopColor="#0d2240" /><stop offset="1" stopColor="#050a14" /></radialGradient>
@@ -520,12 +520,15 @@ function FlightsMini() {
             </div>
           </>
         )}
-        <div style={{ display: 'flex', gap: 4, background: '#f2f2f6', borderRadius: 999, padding: 4, marginTop: 12 }}>
-          {[['flights', '✈︎', 'My Flights'], ['friends', '☺︎', 'Friends'], ['passport', '◉', 'Passport']].map(([id, ic, l]) => (
-            <button key={id} type="button" onClick={() => id !== 'friends' && setTab(id)} style={{ flex: 1, border: 0, borderRadius: 999, padding: '6px 0 5px', cursor: id === 'friends' ? 'default' : 'pointer', background: tab === id ? '#e4e6ef' : 'transparent', color: tab === id ? '#2f6bff' : '#222', fontSize: 11.5, fontWeight: 600, lineHeight: 1.2 }}>
-              <span style={{ display: 'block', fontSize: 16 }}>{ic}</span>{l}
-            </button>
-          ))}
+        {/* ios 26 "liquid glass" tab bar: a floating pill; the selected tab sits in a soft capsule */}
+        <div style={{ position: 'sticky', bottom: 10, display: 'flex', justifyContent: 'center', marginTop: 16, pointerEvents: 'none' }}>
+          <div style={{ pointerEvents: 'auto', display: 'flex', gap: 2, padding: 4, borderRadius: 999, background: 'rgba(250,250,252,.72)', WebkitBackdropFilter: 'blur(20px) saturate(180%)', backdropFilter: 'blur(20px) saturate(180%)', boxShadow: '0 8px 24px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.8)' }}>
+            {[['flights', 'plane', 'My Flights'], ['passport', 'passport', 'Passport']].map(([id, ic, l]) => (
+              <button key={id} type="button" onClick={() => setTab(id)} aria-pressed={tab === id} style={{ border: 0, borderRadius: 999, padding: '6px 22px 5px', minWidth: 96, cursor: 'pointer', background: tab === id ? 'rgba(0,0,0,.06)' : 'transparent', color: tab === id ? '#0a84ff' : '#1c1c1e', font: 'inherit', fontSize: 10.5, fontWeight: 600, letterSpacing: '.01em', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                <Ico name={ic} size={22} weight={1.9} />{l}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>

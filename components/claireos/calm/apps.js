@@ -296,7 +296,7 @@ export function PhoneBody({ id, posts, notes, actions }) {
           <div style={{ fontSize: 14, color: 'rgba(60,60,67,.7)', marginTop: 2 }}>neuro + cs @ MIT (on leave) · thiel fellow · sf</div>
           <p style={{ fontSize: 16, lineHeight: 1.5, margin: '14px 0 0', textAlign: 'left' }}>{ABOUT_INTRO}</p>
         </div>
-        <div style={caption}>right now</div>
+        <div style={caption}>recently!</div>
         <div style={group}>
           {WORK.map((w) => (
             <a key={w.where} href={w.href || undefined} target="_blank" rel="noreferrer" style={prow}><span style={{ flex: 1 }}>{w.what}</span><span style={{ color: '#2f5bff', fontSize: 15 }}>{w.where}</span></a>

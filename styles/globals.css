@@ -1299,3 +1299,5 @@ body:has(.radio-page) {
 /* phone: sliding along the home bar to the previous / next app */
 @keyframes appFromLeft { from { transform: translateX(-100%); border-radius: 28px; } to { transform: none; } }
 @keyframes appFromRight { from { transform: translateX(100%); border-radius: 28px; } to { transform: none; } }
+.cos-fade { transition: opacity .15s ease; }
+.cos-fade:hover { opacity: .6; }
