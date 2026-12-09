@@ -13,7 +13,7 @@ export function useListening() {
     return () => { on = false; clearInterval(id); };
   }, []);
   if (d && d.configured && d.track) return { live: true, ...d };
-  return { live: false, isPlaying: false, track: ON_REPEAT[0].track, artist: ON_REPEAT[0].artist, url: 'https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s', playlist: null };
+  return { live: false, repeat: d && d.repeat, isPlaying: false, track: ON_REPEAT[0].track, artist: ON_REPEAT[0].artist, url: 'https://open.spotify.com/user/rsjahryaqu08yocko5k5cfd9s', playlist: null };
 }
 
 export function ago(iso) {
@@ -36,3 +36,6 @@ export function fromLine(f) {
   if (f.recent) return f.name ? `last ${f.type}: ${f.name}` : `a recent ${f.type}`;
   return f.name ? `from the ${f.type} “${f.name}”` : `from a ${f.type}`;
 }
+
+// the on-repeat songs with whatever cover art / links the api found for them
+export const repeatList = (l) => ON_REPEAT.map((r, i) => ({ ...r, ...((l && l.repeat && l.repeat[i]) || {}) }));

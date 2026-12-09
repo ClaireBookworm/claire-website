@@ -230,6 +230,11 @@
   text-align: left;
   cursor: pointer;
 }
+/* a widget's edges sit on the outer icons' edges (a 4-column grid of 60px icons) */
+.page > .widget {
+  margin-left: calc(12.5% - 30px);
+  margin-right: calc(12.5% - 30px);
+}
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -345,6 +350,55 @@
   padding-bottom: 60px;
   user-select: text;
   -webkit-user-select: text;
+}
+/* about opens as a sheet (ios "large" detent) */
+.sheetDim {
+  position: absolute;
+  inset: 0;
+  z-index: 39;
+  background: rgba(4, 8, 20, 0.42);
+  animation: dimIn 0.3s ease both;
+}
+.sheetDimOut { animation: dimOut 0.3s ease both; }
+@keyframes dimIn { from { opacity: 0; } }
+@keyframes dimOut { to { opacity: 0; } }
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: calc(max(6px, env(safe-area-inset-top)) + 46px);
+  z-index: 40;
+  animation: sheetIn 0.42s cubic-bezier(0.2, 1, 0.3, 1) both;
+}
+.sheetOut { animation: sheetOut 0.32s cubic-bezier(0.5, 0, 0.7, 0.4) both; }
+@keyframes sheetIn { from { transform: translateY(100%); } }
+@keyframes sheetOut { to { transform: translateY(100%); } }
+.sheetCard {
+  height: 100%;
+  background: #f2f0f7;
+  color: #1d1430;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -8px 30px rgba(0, 0, 10, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.2, 1, 0.3, 1);
+}
+.grab {
+  flex: none;
+  height: 26px;
+  display: flex;
+  justify-content: center;
+  padding-top: 7px;
+  cursor: grab;
+  touch-action: none;
+}
+.grab span {
+  width: 38px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(29, 20, 48, 0.22);
 }
 .homeBar {
   position: absolute;

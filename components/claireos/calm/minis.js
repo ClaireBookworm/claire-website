@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Ico } from './glyphs';
 import { GroupPfp, MemberPopup } from './pfp';
-import { ON_REPEAT } from './apps';
-import { useListening, listenLabel } from './useListening';
+import { useListening, listenLabel, repeatList } from './useListening';
 import { MacMessages } from './macapps';
 import { LYFT, PEOPLE, FILMS, WATCHLIST, BELI, RESTAURANTS, CALENDAR, AIRPORTS, TRIPS, CITY, PASSPORT } from '../../../lib/moreApps';
 import { CLAUDE_CHATS } from '../../../lib/claudeChats';
@@ -139,12 +138,12 @@ function SpotifyMini({ wide }) {
   const green = '#1ed760';
   const art = (src, size, r = 4) => (src ? <img src={src} alt="" width={size} height={size} style={{ width: size, height: size, borderRadius: r, objectFit: 'cover', flex: 'none', display: 'block' }} /> : <span style={{ width: size, height: size, borderRadius: r, flex: 'none', display: 'block', background: 'linear-gradient(135deg,#ff6ec7,#2f5bff)' }} />);
   const tiles = [
-    l.from && l.from.name ? { name: l.from.name, url: l.from.url, art: null } : null,
+    l.from && l.from.name ? { name: l.from.name, url: l.from.url, art: l.from.art || null } : null,
     l.lastAlbum ? { name: l.lastAlbum.name, url: l.lastAlbum.url, art: l.lastAlbum.art } : null,
     { name: 'Liked Songs', url: 'https://open.spotify.com/collection/tracks', liked: true },
-    ...ON_REPEAT.slice(0, wide ? 5 : 3).map((r) => ({ name: r.track, sub: r.artist, url: 'https://open.spotify.com/search/' + encodeURIComponent(`${r.track} ${r.artist}`) })),
+    ...repeatList(l).slice(0, wide ? 5 : 3).map((r) => ({ name: r.track, sub: r.artist, art: r.art || null, url: r.url || 'https://open.spotify.com/search/' + encodeURIComponent(`${r.track} ${r.artist}`) })),
   ].filter(Boolean).slice(0, wide ? 8 : 6);
-  const recent = l.recent && l.recent.length ? l.recent : ON_REPEAT.map((r) => ({ track: r.track, artist: r.artist }));
+  const recent = l.recent && l.recent.length ? l.recent : repeatList(l).map((r) => ({ track: r.track, artist: r.artist, art: r.artBig || r.art, url: r.url }));
   const card = wide ? 150 : 112;
   const heading = (txt) => (
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, margin: '22px 0 10px' }}>

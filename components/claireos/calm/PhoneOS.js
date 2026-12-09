@@ -46,6 +46,16 @@ export default function PhoneOS({ os, route, path, light, setLight }) {
   const [appDrag, setAppDrag] = useState(0);
   const barStart = useRef(null);
   const barMoved = useRef(false);
+  const barMode = useRef(null); // 'x' (switch apps) or 'y' (go home), decided by the first few px
+  const [appDragX, setAppDragX] = useState(0);
+  // recently used apps, newest first, for swiping along the home bar like ios
+  const hist = useRef([]);
+  const histPos = useRef(0);
+  const switching = useRef(false);
+  const [slide, setSlide] = useState(null);
+  // the about sheet: dragged down from its grabber to dismiss
+  const [sheetDrag, setSheetDrag] = useState(0);
+  const sheetStart = useRef(null);
   const listen = useListening();
   const start = useRef(null);
   const rootRef = useRef(null);
@@ -101,7 +111,29 @@ export default function PhoneOS({ os, route, path, light, setLight }) {
     setClosing(false);
     setApp(id);
   };
+  // every app you open goes to the front of the list; switching along the bar
+  // walks the list without reordering it until you settle somewhere
+  useEffect(() => {
+    if (!app) return;
+    if (switching.current) { switching.current = false; return; }
+    hist.current = [app, ...hist.current.filter((x) => x !== app)];
+    histPos.current = 0;
+  }, [app]);
+  const switchApp = (dir) => {
+    const pos = histPos.current + dir;
+    if (pos < 0 || pos >= hist.current.length) return;
+    histPos.current = pos;
+    switching.current = true;
+    const id = hist.current[pos];
+    setSlide(dir > 0 ? 'fromLeft' : 'fromRight');
+    setTimeout(() => setSlide(null), 400);
+    setClosing(false);
+    if (URL_APPS[id]) { router.push(URL_APPS[id], undefined, { scroll: false }); return; }
+    if (URL_APPS[app]) router.push('/', undefined, { scroll: false });
+    setApp(id);
+  };
   const closeApp = () => {
+    if (app) { hist.current = [app, ...hist.current.filter((x) => x !== app)]; histPos.current = 0; }
     setClosing(true);
     const wasUrl = URL_APPS[app];
     setTimeout(() => { setApp(null); setClosing(false); }, 330);
@@ -136,22 +168,36 @@ export default function PhoneOS({ os, route, path, light, setLight }) {
   };
 
   // swipe up on an app's home bar to close it (the content above still scrolls)
+  // ...or slide along it to switch to the previous app (right) / back again (left)
   const barDown = (e) => {
-    barStart.current = e.clientY; barMoved.current = false;
+    barStart.current = { x: e.clientX, y: e.clientY }; barMoved.current = false; barMode.current = null;
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   };
   const barMove = (e) => {
     if (barStart.current == null) return;
-    const dy = Math.min(0, e.clientY - barStart.current);
-    if (dy < -6) barMoved.current = true;
-    setAppDrag(dy);
+    const dx = e.clientX - barStart.current.x;
+    const dy = e.clientY - barStart.current.y;
+    if (!barMode.current && Math.hypot(dx, dy) > 8) barMode.current = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (!barMode.current) return;
+    barMoved.current = true;
+    if (barMode.current === 'y') setAppDrag(Math.min(0, dy));
+    else setAppDragX(dx);
   };
   const barUp = () => {
     if (barStart.current == null) return;
     barStart.current = null;
-    const dy = appDrag;
-    setAppDrag(0);
-    if (dy < -60) closeApp();
+    const dy = appDrag; const dx = appDragX;
+    setAppDrag(0); setAppDragX(0);
+    if (barMode.current === 'y' && dy < -60) closeApp();
+    if (barMode.current === 'x' && Math.abs(dx) > 60) switchApp(dx > 0 ? 1 : -1);
+  };
+
+  const grabDown = (e) => { sheetStart.current = e.clientY; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } };
+  const grabMove = (e) => { if (sheetStart.current != null) setSheetDrag(Math.max(0, e.clientY - sheetStart.current)); };
+  const grabUp = () => {
+    if (sheetStart.current == null) return;
+    sheetStart.current = null;
+    if (sheetDrag > 110) { closeApp(); setTimeout(() => setSheetDrag(0), 360); } else setSheetDrag(0);
   };
   const barClick = () => { if (!barMoved.current) closeApp(); barMoved.current = false; };
 
@@ -305,9 +351,22 @@ export default function PhoneOS({ os, route, path, light, setLight }) {
         </div>
       </div>
 
+      {/* ABOUT — a sheet over the home screen; drag the grabber down (or tap above it) to close */}
+      {cur && app === 'about' ? (
+        <>
+          <div className={`${p.sheetDim} ${closing ? p.sheetDimOut : ''}`} onClick={closeApp} aria-hidden="true" />
+          <div className={`${p.sheet} ${closing ? p.sheetOut : ''}`} style={!animate && !closing ? { animation: 'none' } : undefined} role="dialog" aria-label="about claire">
+            <div className={p.sheetCard} style={sheetDrag ? { transform: `translateY(${sheetDrag}px)`, transition: 'none' } : undefined}>
+              <div className={p.grab} onPointerDown={grabDown} onPointerMove={grabMove} onPointerUp={grabUp} onPointerCancel={grabUp} onClick={() => { if (!sheetDrag) closeApp(); }} role="button" aria-label="close (drag down)"><span /></div>
+              <div className={p.appScroll}>{appBody()}</div>
+            </div>
+          </div>
+        </>
+      ) : null}
+
       {/* APP — zooms out of its icon */}
-      {cur ? (
-        <div className={`${p.app} ${closing ? p.appOut : ''}`} style={{ ...(more ? { background: themeOf(more).bg, color: themeOf(more).fg } : app === 'radio' ? { background: '#11151f', color: '#e6ecff' } : {}), '--ox': origin.x, '--oy': origin.y, animation: !animate && !closing ? 'none' : undefined, ...(appDrag ? { transform: `translateY(${appDrag * 0.6}px) scale(${Math.max(0.82, 1 + appDrag / 1400)})`, borderRadius: 28, transition: 'none' } : {}) }} role="dialog" aria-label={cur.title || cur.label} data-more={more ? 'yes' : undefined}>
+      {cur && app !== 'about' ? (
+        <div key={app} className={`${p.app} ${closing ? p.appOut : ''}`} style={{ ...(more ? { background: themeOf(more).bg, color: themeOf(more).fg } : app === 'radio' ? { background: '#11151f', color: '#e6ecff' } : {}), '--ox': origin.x, '--oy': origin.y, animation: slide && !closing ? `${slide === 'fromLeft' ? 'appFromLeft' : 'appFromRight'} .34s cubic-bezier(.2,1,.3,1) both` : !animate && !closing ? 'none' : undefined, ...(appDragX ? { translate: `${appDragX}px 0`, scale: `${Math.max(0.9, 1 - Math.abs(appDragX) / 2400)}`, borderRadius: 28, transition: 'none' } : {}), ...(appDrag ? { translate: `0 ${appDrag * 0.6}px`, scale: `${Math.max(0.82, 1 + appDrag / 1400)}`, borderRadius: 28, transition: 'none' } : {}) }} role="dialog" aria-label={cur.title || cur.label} data-more={more ? 'yes' : undefined}>
           <div className={p.nav}>
             <button type="button" className={p.back} onClick={back.go} style={more ? { color: themeOf(more).fg } : app === 'radio' ? { color: '#8fc8ff' } : undefined}><Ico name="left" size={22} weight={2.6} style={{ marginRight: 2 }} />{back.label}</button>
             {single || more ? null : <div className={p.largeTitle}>{cur.label}</div>}
@@ -315,7 +374,7 @@ export default function PhoneOS({ os, route, path, light, setLight }) {
           <div className={p.appScroll} key={single && docs[app] ? docs[app].id : app}>
             {appBody()}
           </div>
-          <button type="button" className={p.homeBar} onClick={barClick} onPointerDown={barDown} onPointerMove={barMove} onPointerUp={barUp} onPointerCancel={barUp} aria-label="back to home (tap or swipe up)"><span className={p.bar} style={{ display: 'block', background: more ? themeOf(more).fg : '#1d1430' }} /></button>
+          <button type="button" className={p.homeBar} onClick={barClick} onPointerDown={barDown} onPointerMove={barMove} onPointerUp={barUp} onPointerCancel={barUp} aria-label="back to home (tap or swipe up; slide sideways to switch apps)"><span className={p.bar} style={{ display: 'block', background: more ? themeOf(more).fg : '#1d1430' }} /></button>
         </div>
       ) : null}
 
@@ -333,7 +392,7 @@ export default function PhoneOS({ os, route, path, light, setLight }) {
           <div className={p.clock} suppressHydrationWarning>{time}</div>
 
           <div className={p.stack}>
-            <div style={{ marginBottom: 10 }}><LockPlayer listen={listen} className={p.glass} compact /></div>
+            <div style={{ marginBottom: 10 }}><LockPlayer listen={listen} className={p.glass} compact onOpen={() => unlock('spotify')} /></div>
             {notesList.map((n, i) => {
               const a = appById(n.icon);
               const hiddenBelow = !expanded && i > 2;

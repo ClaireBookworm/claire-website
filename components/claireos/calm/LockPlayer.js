@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ON_REPEAT } from './apps';
-import { listenLabel, fromLine } from './useListening';
+import { listenLabel, fromLine, repeatList } from './useListening';
 
 // The lock-screen music player. Live Spotify data when it's connected:
 // a playing track ticks forward from the server's progress, a finished one
@@ -26,7 +26,7 @@ const Phones = () => (
 
 const FAKE_LEN = [222000, 237000, 201000, 214000]; // toy lengths for the on-repeat list
 
-export default function LockPlayer({ listen, className = '', compact = false }) {
+export default function LockPlayer({ listen, className = '', compact = false, onOpen }) {
   const [, tick] = useState(0);
   const [toy, setToy] = useState({ i: 0, start: 0, paused: false, at: 0 });
   useEffect(() => { setToy((t) => ({ ...t, start: Date.now() })); }, []);
@@ -43,8 +43,9 @@ export default function LockPlayer({ listen, className = '', compact = false }) 
     playing = !!listen.isPlaying;
     pos = playing ? Math.min(len, (listen.progressMs || 0) + (Date.now() - (listen.at || Date.now()))) : 0;
   } else {
-    const r = ON_REPEAT[toy.i];
+    const r = repeatList(listen)[toy.i];
     ({ track, artist, album } = r);
+    art = r.artBig || r.art;
     url = listen.url;
     len = FAKE_LEN[toy.i % FAKE_LEN.length];
     playing = !toy.paused;
@@ -54,9 +55,11 @@ export default function LockPlayer({ listen, className = '', compact = false }) 
 
   const toyBtn = (fn) => (e) => {
     e.stopPropagation();
-    if (listen.live) { window.open(url, '_blank', 'noopener'); return; }
+    if (listen.live) { if (onOpen) onOpen(); else window.open(url, '_blank', 'noopener'); return; }
     setToy(fn);
   };
+  // the song opens the site's own spotify app (not open.spotify.com) when there is one
+  const openApp = (e) => { if (!onOpen) return; e.preventDefault(); e.stopPropagation(); onOpen(); };
   const skip = (d) => toyBtn((t) => ({ i: (t.i + d + ON_REPEAT.length) % ON_REPEAT.length, start: Date.now(), paused: false, at: 0 }));
   const playPause = toyBtn((t) => (t.paused
     ? { ...t, paused: false, start: Date.now() - t.at }
@@ -66,12 +69,12 @@ export default function LockPlayer({ listen, className = '', compact = false }) 
   return (
     <div className={className} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} style={{ display: 'block', width: '100%', boxSizing: 'border-box', padding: compact ? '11px 15px 4px' : '14px 16px 10px', borderRadius: 22, color: '#fff', textAlign: 'left' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <a href={url} target="_blank" rel="noreferrer" aria-label={`${track} by ${artist} on spotify`} style={{ flex: 'none', display: 'block' }}>
+        <a href={url} target="_blank" rel="noreferrer" onClick={openApp} aria-label={`${track} by ${artist} on spotify`} style={{ flex: 'none', display: 'block' }}>
           {art
             ? <img src={art} alt="" width={48} height={48} style={{ width: 48, height: 48, borderRadius: 9, display: 'block', objectFit: 'cover' }} />
             : <span aria-hidden="true" style={{ width: 48, height: 48, borderRadius: 9, display: 'block', background: 'linear-gradient(135deg,#ff6ec7,#7a5cff 55%,#2f5bff)' }} />}
         </a>
-        <a href={url} target="_blank" rel="noreferrer" style={{ flex: 1, minWidth: 0, color: '#fff', textDecoration: 'none' }}>
+        <a href={url} target="_blank" rel="noreferrer" onClick={openApp} style={{ flex: 1, minWidth: 0, color: '#fff', textDecoration: 'none' }}>
           <span style={{ display: 'block', fontSize: 11, opacity: 0.7, textTransform: 'lowercase', letterSpacing: '.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{listenLabel(listen)}{listen.live && listen.from ? ` · ${fromLine(listen.from)}` : ''}</span>
           <span style={{ display: 'block', fontWeight: 600, fontSize: 15.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{track}</span>
           <span style={{ display: 'block', fontSize: 13.5, opacity: 0.75, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{album ? `${artist} — ${album}` : artist}</span>

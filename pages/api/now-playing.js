@@ -9,6 +9,7 @@
 
 import { accessToken } from '../../lib/spotifyToken';
 import { getPlaylistData } from '../../lib/spotify';
+import { ON_REPEAT } from '../../lib/onRepeat';
 
 const API = 'https://api.spotify.com/v1';
 
@@ -107,6 +108,26 @@ async function recentPlaylists(items, token) {
   return out.filter((x) => x && x.name && !names.has(x.name) && names.add(x.name));
 }
 
+// cover art + links for the hand-written on-repeat songs, found by search and
+// kept for half a day (the list barely changes)
+let repeatCache = null; let repeatAt = 0;
+async function repeatArt(token) {
+  if (repeatCache && Date.now() - repeatAt < 12 * 3600e3) return repeatCache;
+  const out = await Promise.all(ON_REPEAT.map(async (r) => {
+    try {
+      const q = encodeURIComponent(`${r.track} ${r.artist}`);
+      const x = await fetch(`${API}/search?type=track&limit=1&q=${q}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!x.ok) return null;
+      const t = (((await x.json()).tracks || {}).items || [])[0];
+      if (!t) return null;
+      const s = shape(t);
+      return { art: s.art, artBig: s.artBig, url: s.url };
+    } catch (e) { return null; }
+  }));
+  if (out.some(Boolean)) { repeatCache = out; repeatAt = Date.now(); }
+  return out;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
   try {
@@ -124,14 +145,14 @@ export default async function handler(req, res) {
     if (now.status === 200) {
       const j = await now.json();
       if (j && j.item && j.currently_playing_type === 'track') {
-        return res.status(200).json({ configured: true, isPlaying: !!j.is_playing, progressMs: j.progress_ms || 0, at: Date.now(), ...shape(j.item), from: await source(j.context, items, token), lastAlbum: lastAlbum(items, j.item), recent: recentList(items), playlists: await recentPlaylists(items, token) });
+        return res.status(200).json({ configured: true, isPlaying: !!j.is_playing, progressMs: j.progress_ms || 0, at: Date.now(), ...shape(j.item), from: await source(j.context, items, token), lastAlbum: lastAlbum(items, j.item), recent: recentList(items), playlists: await recentPlaylists(items, token), repeat: await repeatArt(token) });
       }
     }
 
-    if (!recent.ok) return res.status(200).json({ configured: true, error: true });
+    if (!recent.ok) return res.status(200).json({ configured: true, error: true, repeat: await repeatArt(token) });
     const it = items[0];
-    if (!it) return res.status(200).json({ configured: true, empty: true });
-    return res.status(200).json({ configured: true, isPlaying: false, playedAt: it.played_at, ...shape(it.track), from: await source(it.context, items, token), lastAlbum: lastAlbum(items, it.track), recent: recentList(items), playlists: await recentPlaylists(items, token) });
+    if (!it) return res.status(200).json({ configured: true, empty: true, repeat: await repeatArt(token) });
+    return res.status(200).json({ configured: true, isPlaying: false, playedAt: it.played_at, ...shape(it.track), from: await source(it.context, items, token), lastAlbum: lastAlbum(items, it.track), recent: recentList(items), playlists: await recentPlaylists(items, token), repeat: await repeatArt(token) });
   } catch (e) {
     return res.status(200).json({ configured: true, error: true });
   }

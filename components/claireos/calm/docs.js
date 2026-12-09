@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Ico } from './glyphs';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { PROJECTS, FILTERS } from '../../../lib/projects';
 import PHOTOS from '../../../lib/photos.json';
 import CAPTIONS from '../../../lib/photoCaptions';
@@ -118,6 +119,11 @@ export function ReaderBody({ kind, list, doc, view }) {
   const scroller = useRef(null);
   useEffect(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [view, doc && doc.id]);
   const open = view === 'doc' && doc;
+  // opening the window shows the newest entry instead of an empty right pane
+  const router = useRouter();
+  useEffect(() => {
+    if (!open && list && list.length) router.replace(`${k.base}/${list[0].id}`, undefined, { scroll: false });
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div style={{ display: 'flex', height: '100%', background: '#fbfaf5' }}>
       <aside style={{ width: 270, flex: 'none', background: notesUI.side, borderRight: `1px solid ${notesUI.line}`, display: 'flex', flexDirection: 'column', minHeight: 0 }}>

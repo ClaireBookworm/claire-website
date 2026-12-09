@@ -18,7 +18,7 @@ const AboutOS = mac('AboutOS');
 const TrashWindow = mac('TrashWindow');
 const DownloadsWindow = mac('DownloadsWindow');
 const SafariWindow = mac('SafariWindow');
-import { useListening, listenLabel, fromLine, ago } from './useListening';
+import { useListening, listenLabel, fromLine, ago, repeatList } from './useListening';
 
 
 // Apps that have their own URL. Opening them navigates; the URL opens the window.
@@ -468,9 +468,9 @@ export default function Desktop({ os, route, path, light, setLight }) {
                 </>
               ) : null}
               <div style={{ padding: '6px 10px 4px', fontSize: 11.5, color: '#7a6f92', letterSpacing: '.06em' }}>ON REPEAT</div>
-              {ON_REPEAT.map((t, i) => (
+              {repeatList(listen).map((t, i) => (
                 <div key={t.track} className={s.popRow}>
-                  <span style={{ width: 30, height: 30, borderRadius: 7, flex: 'none', background: ['#ff6ec7', '#2f5bff', '#ffb36b', '#6fe0b0'][i % 4] }} />
+                  {t.art ? <img src={t.art} alt="" width={30} height={30} style={{ borderRadius: 7, flex: 'none', objectFit: 'cover' }} /> : <span style={{ width: 30, height: 30, borderRadius: 7, flex: 'none', background: ['#ff6ec7', '#2f5bff', '#ffb36b', '#6fe0b0'][i % 4] }} />}
                   <span><b style={{ fontWeight: 600 }}>{t.track}</b><br /><span style={{ color: '#7a6f92', fontSize: 12.5 }}>{t.artist}</span></span>
                 </div>
               ))}
@@ -637,7 +637,7 @@ export default function Desktop({ os, route, path, light, setLight }) {
           <div className={s.lockDate}>{date}</div>
           <div className={s.lockClock} suppressHydrationWarning>{time}</div>
           <div className={s.notes}>
-            <LockPlayer listen={listen} className={s.glass} compact={vp.h < 820} />
+            <LockPlayer listen={listen} className={s.glass} compact={vp.h < 820} onOpen={() => unlock('spotify')} />
             {[
               { app: 'about', icon: 'about', meta: 'right now', text: NOW_LINE },
               { app: latest ? `/posts/${latest.id}` : 'writing', icon: 'writing', meta: 'cold-brew-blog', text: latest ? `most recent post: “${latest.title}”` : 'most recent post' },

@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Ico } from './glyphs';
 import dynamic from 'next/dynamic';
+
 import { PixelIcon, NIGHT } from './pixelIcons';
 
 const RadioApp = dynamic(() => import('./RadioApp'), { ssr: false });
+const ShelfPreview = dynamic(() => import('./ShelfPreview'), { ssr: false });
 
 // Everything the OS can open, in one place. The desktop renders these inside
 // a window (WindowBody); the phone renders them as iOS-style pages (PhoneBody).
@@ -35,12 +37,7 @@ export const LINKS = [
   { label: 'musicboard', href: 'https://musicboard.app/clairebookworm' },
 ];
 export const EMAIL = 'claire [at] angelhacks [dot] org';
-export const ON_REPEAT = [
-  { artist: 'Bleachers', track: 'Stop Making This Hurt', album: 'Take the Sadness Out of Saturday Night' },
-  { artist: 'WILLOW', track: 'b i g f e e l i n g s', album: 'lately I feel EVERYTHING' },
-  { artist: 'Madeon', track: 'Heavy with Hoping', album: 'Good Faith' },
-  { artist: 'Japanese Breakfast', track: 'Posing for Cars', album: 'Jubilee' },
-];
+export { ON_REPEAT } from '../../../lib/onRepeat';
 export const RADIO = { name: 'Death Car for QT', when: 'Tue 12–1AM EST · 88.1 FM WMBR' };
 export const ABOUT_INTRO = 'hey! i\'m claire; thanks for stopping by ☺ — i\'m fascinated by neuroscience and computer science (& a little progress-policy work), and on leave from MIT for the thiel fellowship to build brain-computer interfaces.';
 export const READING = { title: 'diaspora', author: 'greg egan' };
@@ -181,6 +178,21 @@ export function Terminal({ actions, posts, compact }) {
 }
 
 // ---------------- desktop window bodies ----------------
+// an inline link inside running text that opens another app
+const InLink = ({ onClick, children }) => (
+  <button type="button" onClick={onClick} style={{ border: 0, background: 'none', padding: 0, font: 'inherit', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', textDecorationColor: 'rgba(47,91,255,.45)', textUnderlineOffset: 3 }}>{children}</button>
+);
+// the address stays written out as "[at]"/"[dot]" on the page; this copies the real one
+function CopyEmail() {
+  const [done, setDone] = useState(false);
+  const copy = () => {
+    const real = EMAIL.replace(' [at] ', '@').replace(' [dot] ', '.');
+    try { navigator.clipboard.writeText(real); } catch (e) { /* ignore */ }
+    setDone(true); setTimeout(() => setDone(false), 1400);
+  };
+  return <button type="button" onClick={copy} style={{ border: '1px solid rgba(47,91,255,.25)', background: 'rgba(47,91,255,.06)', color: '#2f5bff', borderRadius: 999, padding: '2px 10px', font: 'inherit', fontSize: 12.5, cursor: 'pointer', marginLeft: 4 }}>{done ? 'copied!' : 'copy'}</button>;
+}
+
 export function WindowBody({ id, posts, notes, actions }) {
   if (id === 'about') {
     return (
@@ -199,10 +211,10 @@ export function WindowBody({ id, posts, notes, actions }) {
           ))}
           <div style={{ color: '#5b4f72' }}><span>▹</span> prev: CoreOS @ Apple · ML at a few robotics places</div>
         </div>
-        <p style={{ fontSize: 15.5, lineHeight: 1.6, margin: '14px 0 0' }}>if you ever see me, i&apos;ll probably be talking about Hack Club, professing my undying love for Bleachers &amp; my Spotify playlists, ranting about books, running my weekly radio show (<em>{RADIO.name}</em>), or writing bad music reviews on my blog. <strong>DFTBA!</strong></p>
+        <p style={{ fontSize: 15.5, lineHeight: 1.6, margin: '14px 0 0' }}>if you ever see me, i&apos;ll probably be talking about Hack Club, professing my undying love for Bleachers &amp; my Spotify playlists, ranting about books, running my weekly radio show (<InLink onClick={() => actions && actions.open('radio')}><em>{RADIO.name}</em></InLink>), or writing bad music reviews on <InLink onClick={() => actions && actions.open('writing')}>my blog</InLink>. <strong>DFTBA!</strong></p>
         <div style={{ borderTop: '1px dashed rgba(29,20,48,.18)', marginTop: 20, paddingTop: 16 }}>
           <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 18 }}>say hi</div>
-          <div style={{ fontSize: 15, marginTop: 6 }}><span style={{ color: '#7a6f92' }}>email ·</span> <span style={{ userSelect: 'all' }}>{EMAIL}</span></div>
+          <div style={{ fontSize: 15, marginTop: 6, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={{ color: '#7a6f92' }}>email ·</span> <span style={{ userSelect: 'all' }}>{EMAIL}</span><CopyEmail /></div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
             {LINKS.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer" style={chip}>{l.label}</a>)}
           </div>
@@ -239,16 +251,7 @@ export function WindowBody({ id, posts, notes, actions }) {
     );
   }
   if (id === 'radio') return <RadioApp />;
-  if (id === 'recs') {
-    return (
-      <div style={{ padding: '30px 28px', textAlign: 'center' }}>
-        <div style={{ fontFamily: "'Pixelify Sans', sans-serif", fontWeight: 700, fontSize: 30 }}>the shelf</div>
-        <div style={{ fontSize: 15, color: '#5b4f72', marginTop: 6 }}>some of my favorite books, films, albums, and playlists that I love to recommend</div>
-        <div style={{ fontSize: 14.5, marginTop: 16 }}><span style={{ color: '#7a6f92' }}>reading now ·</span> <i>{READING.title}</i> by {READING.author}</div>
-        <a href="/recs" style={{ display: 'inline-block', marginTop: 22, background: '#ffd84d', color: '#1d1430', textDecoration: 'none', padding: '12px 22px', borderRadius: 999, fontSize: 15 }}>open the shelf →</a>
-      </div>
-    );
-  }
+  if (id === 'recs') return <ShelfPreview reading={READING} />;
   if (id === 'notes') {
     return (
       <div style={{ padding: '6px 24px 22px' }}>
@@ -300,11 +303,11 @@ export function PhoneBody({ id, posts, notes, actions }) {
           ))}
         </div>
         <div style={caption}>otherwise</div>
-        <div style={{ ...group, padding: '14px 16px', fontSize: 15.5, lineHeight: 1.5 }}>if you ever see me, i&apos;ll probably be talking about Hack Club, professing my undying love for Bleachers &amp; my Spotify playlists, ranting about books, running my weekly radio show (<em>{RADIO.name}</em>), or writing bad music reviews on my blog. <b>DFTBA!</b></div>
+        <div style={{ ...group, padding: '14px 16px', fontSize: 15.5, lineHeight: 1.5 }}>if you ever see me, i&apos;ll probably be talking about Hack Club, professing my undying love for Bleachers &amp; my Spotify playlists, ranting about books, running my weekly radio show (<InLink onClick={() => actions && actions.open('radio')}><em>{RADIO.name}</em></InLink>), or writing bad music reviews on <InLink onClick={() => actions && actions.open('writing')}>my blog</InLink>. <b>DFTBA!</b></div>
         <div style={caption}>elsewhere</div>
         <div style={group}>
           {LINKS.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer" style={prow}>{l.label}{chev}</a>)}
-          <div style={{ ...prow, borderBottom: 0 }}><span style={{ flex: 1 }}>email</span><span style={{ color: 'rgba(60,60,67,.7)', fontSize: 14.5, userSelect: 'text', WebkitUserSelect: 'text' }}>{EMAIL}</span></div>
+          <div style={{ ...prow, borderBottom: 0 }}><span style={{ flex: 1 }}>email</span><span style={{ color: 'rgba(60,60,67,.7)', fontSize: 14.5, userSelect: 'text', WebkitUserSelect: 'text' }}>{EMAIL}</span><CopyEmail /></div>
         </div>
       </>
     );
