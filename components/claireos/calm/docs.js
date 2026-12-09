@@ -7,7 +7,6 @@ import CAPTIONS from '../../../lib/photoCaptions';
 // Windows with real content: the writing + notes readers and the projects
 // gallery. Same data as the old full-screen pages, now living in a window.
 
-const BARS = ['#5ce6b5', '#2f5bff', '#ffd23f', '#b9a6ff', '#ff9f43', '#ff6f91'];
 
 // Reading size, remembered across posts and visits.
 const SIZES = [0.85, 1, 1.15, 1.3, 1.5];
@@ -52,47 +51,96 @@ function Article({ doc, accent, footer, pad = '40px 44px 64px' }) {
   );
 }
 
-function Dot({ i }) {
-  return <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: '50%', flex: 'none', background: BARS[i % BARS.length], marginTop: 7 }} />;
+// Notes-app look: rows grouped by year, bold title, then date + first line.
+const notesUI = { side: '#f6f4ee', line: '#e9e4d7', sel: '#fde68a', ink: '#1d1430', sub: '#8a8270' };
+const yearOf = (d) => { const m = String(d || '').match(/(19|20)\d\d/); return m ? m[0] : 'undated'; };
+function groupByYear(list) {
+  const out = [];
+  list.forEach((p) => {
+    const y = yearOf(p.date);
+    const g = out.find((x) => x.y === y);
+    if (g) g.items.push(p); else out.push({ y, items: [p] });
+  });
+  return out;
+}
+function useFilter(list) {
+  const [q, setQ] = useState('');
+  const k = q.trim().toLowerCase();
+  const shown = k ? list.filter((p) => `${p.title} ${p.excerpt || ''}`.toLowerCase().includes(k)) : list;
+  return { q, setQ, shown };
+}
+const searchBox = (f, placeholder) => (
+  <input value={f.q} onChange={(e) => f.setQ(e.target.value)} placeholder={placeholder} aria-label={placeholder}
+    style={{ width: '100%', boxSizing: 'border-box', border: 0, borderRadius: 9, background: 'rgba(118,108,80,.1)', padding: '7px 11px', font: 'inherit', fontSize: 14, color: notesUI.ink, outline: 'none' }} />
+);
+
+function NoteRow({ kind, p, on, phone, last }) {
+  const k = KINDS[kind];
+  return (
+    <Link href={`${k.base}/${p.id}`} scroll={false} className="cos-row" aria-current={on ? 'page' : undefined}
+      style={{ display: 'block', textDecoration: 'none', color: notesUI.ink, padding: phone ? '11px 16px' : '9px 12px', borderRadius: phone ? 0 : 9, background: on ? notesUI.sel : 'transparent', position: 'relative' }}>
+      <span style={{ display: 'block', fontWeight: 600, fontSize: phone ? 16.5 : 14.5, lineHeight: 1.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.title}</span>
+      <span style={{ display: 'block', fontSize: phone ? 14 : 12.5, color: notesUI.sub, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <span style={{ color: '#5f584a', marginRight: 7 }}>{p.date}</span>{p.excerpt}
+      </span>
+      {last || on ? null : <span aria-hidden="true" style={{ position: 'absolute', left: phone ? 16 : 12, right: phone ? 0 : 12, bottom: 0, height: 1, background: notesUI.line }} />}
+    </Link>
+  );
 }
 
-// The index: one row per post — colored dot, title, date.
-function IndexList({ kind, list, phone }) {
-  const k = KINDS[kind];
-  const serif = kind === 'writing';
+// The index as a notes-app list. On the phone it's the whole page; on the
+// desktop it's the sidebar next to the post.
+function NotesList({ kind, list, current, phone }) {
+  const f = useFilter(list);
+  const groups = groupByYear(f.shown);
   return (
-    <div style={phone ? { background: '#fff', borderRadius: 14, margin: '0 16px 24px', overflow: 'hidden' } : { padding: '8px 22px 24px' }}>
-      {phone ? null : <div style={{ fontSize: 13, color: '#7a6f92', padding: '10px 0 6px' }}>{kind === 'writing' ? 'essays, notes, and bad music reviews' : 'lists, recs & musings — a working scratchpad'} · {list.length}</div>}
-      {list.map((p, i) => (
-        <Link key={p.id} href={`${k.base}/${p.id}`} scroll={false} className="cos-row" style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: phone ? '12px 16px' : '11px 8px', margin: phone ? 0 : '0 -8px', borderRadius: phone ? 0 : 10, borderBottom: '1px solid rgba(29,20,48,.07)', textDecoration: 'none', color: '#1d1430' }}>
-          <Dot i={i} />
-          <span style={{ flex: 1, fontFamily: serif ? "'Newsreader', serif" : 'inherit', fontSize: serif ? 19 : 16, lineHeight: 1.25 }}>{p.title}</span>
-          <span style={{ fontSize: 12, color: '#7a6f92', whiteSpace: 'nowrap', marginTop: serif ? 4 : 2 }}>{phone ? p.date : p.meta}</span>
-        </Link>
+    <div style={phone ? { padding: '0 0 24px' } : { padding: '0 8px 12px' }}>
+      <div style={{ padding: phone ? '0 16px 14px' : '0 4px 10px' }}>{searchBox(f, 'Search')}</div>
+      {groups.map((g) => (
+        <div key={g.y}>
+          <div style={{ fontSize: phone ? 19 : 12, fontWeight: 700, color: phone ? notesUI.ink : notesUI.sub, padding: phone ? '6px 20px 8px' : '10px 12px 4px', letterSpacing: phone ? 0 : '.02em' }}>{g.y}</div>
+          <div style={phone ? { background: '#fff', borderRadius: 12, margin: '0 16px 18px', overflow: 'hidden' } : undefined}>
+            {g.items.map((p, i) => <NoteRow key={p.id} kind={kind} p={p} on={current === p.id} phone={phone} last={i === g.items.length - 1} />)}
+          </div>
+        </div>
       ))}
+      {f.shown.length === 0 ? <div style={{ padding: '20px 16px', color: notesUI.sub, fontSize: 14 }}>nothing matches “{f.q}”</div> : null}
+      <div style={{ textAlign: 'center', fontSize: 12, color: notesUI.sub, padding: '6px 0 0' }}>{list.length} {kind === 'writing' ? 'posts' : 'notes'}</div>
     </div>
   );
 }
 
-// Desktop window: the index (/writing, /notes) or a single post (/posts/…).
+// Desktop window: notes-app sidebar of posts on the left, the post on the right.
 export function ReaderBody({ kind, list, doc, view }) {
   const k = KINDS[kind];
   const ts = useTextSize();
   const scroller = useRef(null);
   useEffect(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [view, doc && doc.id]);
+  const open = view === 'doc' && doc;
   return (
-    <div ref={scroller} style={{ height: '100%', overflowY: 'auto', background: view === 'doc' ? '#fbfaf5' : 'transparent', userSelect: 'text' }}>
-      {view === 'doc' && doc ? (
-        <>
-          <div style={{ position: 'sticky', top: 0, zIndex: 1, padding: '10px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'linear-gradient(#fbfaf5 70%, rgba(251,250,245,0))' }}>
-            <Link href={kind === 'writing' ? '/writing' : '/notes'} scroll={false} style={{ display: 'inline-block', textDecoration: 'none', background: 'rgba(47,91,255,.08)', color: '#2f5bff', borderRadius: 999, padding: '6px 13px', fontSize: 13.5 }}>‹ all {k.label}</Link>
-            <SizeButtons ts={ts} />
+    <div style={{ display: 'flex', height: '100%', background: '#fbfaf5' }}>
+      <aside style={{ width: 270, flex: 'none', background: notesUI.side, borderRight: `1px solid ${notesUI.line}`, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+        <div style={{ padding: '12px 14px 8px', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+          <span style={{ fontWeight: 700, fontSize: 19, color: notesUI.ink }}>{k.label}</span>
+          <span style={{ fontSize: 12, color: notesUI.sub }}>{kind === 'writing' ? 'essays + bad music reviews' : 'a working scratchpad'}</span>
+        </div>
+        <div style={{ flex: 1, overflowY: 'auto' }}><NotesList kind={kind} list={list} current={open ? doc.id : null} /></div>
+      </aside>
+      <div ref={scroller} style={{ flex: 1, minWidth: 0, overflowY: 'auto', userSelect: 'text' }}>
+        {open ? (
+          <>
+            <div style={{ position: 'sticky', top: 0, zIndex: 1, padding: '10px 16px', display: 'flex', justifyContent: 'flex-end', background: 'linear-gradient(#fbfaf5 70%, rgba(251,250,245,0))' }}>
+              <SizeButtons ts={ts} />
+            </div>
+            <div style={{ zoom: ts.zoom }}><Article doc={doc} accent={k.accent} footer={k.footer} pad="0 44px 64px" /></div>
+          </>
+        ) : (
+          <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, color: notesUI.sub, padding: 30, textAlign: 'center' }}>
+            <span style={{ fontFamily: "'Newsreader', serif", fontSize: 26, color: notesUI.ink }}>{kind === 'writing' ? 'cold-brew-blog' : 'notes'}</span>
+            <span style={{ fontSize: 14 }}>pick a {kind === 'writing' ? 'post' : 'note'} on the left. newest is at the top.</span>
           </div>
-          <div style={{ zoom: ts.zoom }}><Article doc={doc} accent={k.accent} footer={k.footer} pad="8px 44px 64px" /></div>
-        </>
-      ) : (
-        <IndexList kind={kind} list={list} />
-      )}
+        )}
+      </div>
     </div>
   );
 }
@@ -179,7 +227,7 @@ export function PhoneReader({ kind, list, doc, single }) {
       </div>
     );
   }
-  return <IndexList kind={kind} list={list} phone />;
+  return <NotesList kind={kind} list={list} phone />;
 }
 
 // photos/: a grid of thumbnails; click one for a big view with ← → to browse.
