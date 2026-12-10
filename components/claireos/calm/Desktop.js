@@ -209,11 +209,14 @@ export default function Desktop({ os, route, path, light, setLight }) {
     if (URL_APPS[id] && route && route.app === id) router.push('/', undefined, { scroll: false });
   };
 
+  const maxed = (w) => {
+    const F = areaFor(vp.w, vp.h, false); // full screen = nearly the whole screen
+    return { ...w, prev: { x: w.x, y: w.y, w: w.w, h: w.h }, x: F.l, y: F.t, w: F.r - F.l, h: F.b - F.t, max: true, anim: 'none' };
+  };
   const toggleMax = (id) => setWins((ws) => ws.map((w) => {
     if (w.id !== id) return w;
     if (w.max && w.prev) return { ...w, ...w.prev, max: false, prev: null, anim: 'none' };
-    const F = areaFor(vp.w, vp.h, false); // full screen = nearly the whole screen
-    return { ...w, prev: { x: w.x, y: w.y, w: w.w, h: w.h }, x: F.l, y: F.t, w: F.r - F.l, h: F.b - F.t, max: true, anim: 'none' };
+    return maxed(w);
   }));
 
   useEffect(() => {
@@ -231,8 +234,11 @@ export default function Desktop({ os, route, path, light, setLight }) {
     const id = route.app;
     setDocs((d) => ({ ...d, [id]: { doc: route.doc || (d[id] && d[id].doc), view: route.single ? 'doc' : 'list' } }));
     const anim = pendingAnim.current === id || booted.current ? 'dock' : 'none';
+    const direct = !booted.current && route.single; // someone arrived on a post/note link
     pendingAnim.current = null;
     openLocal(id, anim);
+    // a shared link to one post or note opens it full screen
+    if (direct) setWins((ws) => ws.map((w) => (w.id === id && !w.max ? maxed(w) : w)));
   }, [path]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- lock screen ----------
