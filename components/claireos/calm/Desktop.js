@@ -221,6 +221,9 @@ export default function Desktop({ os, route, path, light, setLight }) {
 
   useEffect(() => {
     setWins((ws) => ws.map((w) => {
+      // a full-screen window keeps filling the screen when it resizes (browser zoom too),
+      // and when the real size replaces the 1440×900 guess on the first render
+      if (w.max) { const F = areaFor(vp.w, vp.h, false); return { ...w, x: F.l, y: F.t, w: F.r - F.l, h: F.b - F.t }; }
       const nw = Math.min(w.w, vp.w - 32);
       const nh = Math.min(w.h, vp.h - 40 - DOCK_H);
       return { ...w, w: nw, h: nh, x: Math.max(16, Math.min(w.x, vp.w - nw - 16)), y: Math.max(40, Math.min(w.y, vp.h - DOCK_H - nh)) };
