@@ -269,7 +269,7 @@ export default function PhoneOS({ os, route, path, light, setLight }) {
                 </span>
               </span>
               {listen.live && listen.from ? <a href={listen.from.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className={p.islandRow}>{fromLine(listen.from)} ↗</a> : null}
-              {listen.live && listen.lastAlbum ? <a href={listen.lastAlbum.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className={p.islandRow}>last album: {listen.lastAlbum.name} · {listen.lastAlbum.artist} ↗</a> : null}
+              {listen.live && listen.lastAlbum && !(listen.from && listen.from.url === listen.lastAlbum.url) ? <a href={listen.lastAlbum.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className={p.islandRow}>last album: {listen.lastAlbum.name} · {listen.lastAlbum.artist} ↗</a> : null}
               <a href={listen.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className={p.islandRow} style={{ color: '#1ed760' }}>open in spotify ↗</a>
             </span>
           ) : (

@@ -510,7 +510,8 @@ export default function Desktop({ os, route, path, light, setLight }) {
                       {!listen.isPlaying && listen.playedAt ? ago(listen.playedAt) : ''}
                     </span></>
                   ) : null}
-                  {listen.live && listen.lastAlbum ? (
+                  {/* skip it when the song is already playing from that same album (the line above says so) */}
+                  {listen.live && listen.lastAlbum && !(listen.from && listen.from.url === listen.lastAlbum.url) ? (
                     <><br /><span style={{ opacity: 0.75, fontSize: 14 }}>last album: <a className={s.glanceLink} href={listen.lastAlbum.url} target="_blank" rel="noreferrer">{listen.lastAlbum.name}</a> · {listen.lastAlbum.artist}</span></>
                   ) : null}
                 </span>

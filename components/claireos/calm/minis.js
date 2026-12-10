@@ -142,7 +142,7 @@ function SpotifyMini({ wide }) {
     l.lastAlbum ? { name: l.lastAlbum.name, url: l.lastAlbum.url, art: l.lastAlbum.art } : null,
     { name: 'Liked Songs', url: 'https://open.spotify.com/collection/tracks', liked: true },
     ...repeatList(l).slice(0, wide ? 5 : 3).map((r) => ({ name: r.track, sub: r.artist, art: r.art || null, url: r.url || 'https://open.spotify.com/search/' + encodeURIComponent(`${r.track} ${r.artist}`) })),
-  ].filter(Boolean).slice(0, wide ? 8 : 6);
+  ].filter(Boolean).filter((t, i, all) => all.findIndex((u) => u.url === t.url) === i).slice(0, wide ? 8 : 6); // the playing-from album and last album are often the same
   const recent = l.recent && l.recent.length ? l.recent : repeatList(l).map((r) => ({ track: r.track, artist: r.artist, art: r.artBig || r.art, url: r.url }));
   const card = wide ? 150 : 112;
   const heading = (txt) => (
